@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <title>KosherWeb — Real Estate Preview</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Frank Ruhl Libre for crisp Yiddish/Hebrew Aleph-Beis -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Leaflet (OpenStreetMap) — real listing + shtibel pin maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    .shtibel-map { height: 280px; border-radius: 14px; margin-top: 14px; position: relative; z-index: 0; isolation: isolate; background: #eef1f4; overflow: hidden; }
+    .shtibel-map .leaflet-popup-content { font-family: 'Inter', -apple-system, sans-serif; font-size: 13px; line-height: 1.45; }
+    .detail-map { height: 340px; border-radius: 14px; position: relative; z-index: 0; isolation: isolate; background: #eef1f4; overflow: hidden; }
+    .detail-map .leaflet-popup-content { font-family: 'Inter', -apple-system, sans-serif; font-size: 13px; line-height: 1.45; }
+    .mini-map { position: absolute; inset: 0; z-index: 0; isolation: isolate; background: #eef1f4; }
+    .mini-map .leaflet-popup-content { font-family: 'Inter', -apple-system, sans-serif; font-size: 13px; line-height: 1.45; }
+    .map-click-shield { position: absolute; inset: 0; z-index: 1200; cursor: pointer; }
+  </style>
+
+  <style>
+    :root {
+      --kw-blue: #4285F4;
+      --kw-red: #EA4335;
+      --kw-yellow: #FBBC04;
+      --kw-green: #34A853;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #FFFFFF;
+      color: #111827;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    .font-yiddish {
+      font-family: 'Frank Ruhl Libre', 'Arial Hebrew', serif;
+      direction: rtl;
+    }
+
+    /* Google/Gemini-style elevated pure white cards — zero hard 1px borders */
+    .g-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .g-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .g-card:active {
+      transform: scale(0.988);
+    }
+
+    /* Strictly bare black icons (#111111) with zero borders, pills, or backgrounds */
+    .bare-icon {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      width: 42px;
+      height: 42px;
+      color: #111111;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 9999px;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .bare-icon:hover { opacity: 0.58; }
+    .bare-icon:active { transform: scale(0.9); }
+
+    /* Spring entrance animation for views & expanded cards */
+    @keyframes springIn {
+      0% { opacity: 0; transform: scale(0.97) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .spring-in {
+      animation: springIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Real Estate: thin 4-color brand spinner (first-version style) */
+    .kw-color-spinner {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      background: conic-gradient(#4285F4 0deg 90deg, #FBBC04 90deg 180deg, #EA4335 180deg 270deg, #34A853 270deg 360deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+      animation: kwSpin 0.85s linear infinite;
+    }
+    @keyframes kwSpin { to { transform: rotate(360deg); } }
+
+    /* Real Estate detail: smooth zoom-in on open */
+    @keyframes listingZoom {
+      0% { opacity: 0; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .listing-zoom { animation: listingZoom 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    /* Real Estate detail: accordions */
+    .re-acc-item { background: #f8fafc; border-radius: 12px; overflow: hidden; }
+    .re-acc-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+    .re-acc-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      padding: 0 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #5f6368;
+    }
+    .re-acc-item.open .re-acc-panel { max-height: 220px; padding: 0 16px 14px; }
+    .re-acc-item .re-chev { transition: transform 0.25s ease; }
+    .re-acc-item.open .re-chev { transform: rotate(180deg); }
+
+    /* Nearby shtiblech rows in the detail */
+    .near-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+    .near-row + .near-row { border-top: 1px solid #f1f5f9; }
+
+    .preview-badge {
+      display: inline-block;
+      vertical-align: middle;
+      background: #EA4335;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- REAL ESTATE OPENING SPINNER (thin 4-color ring on frosted glass, 1s) -->
+  <div id="re-spin-overlay" class="fixed inset-0 z-[90] hidden items-center justify-center" style="background: rgba(255,255,255,0.55); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);">
+    <div class="kw-color-spinner" role="status" aria-label="Loading listing"></div>
+  </div>
+
+  <!-- PERSISTENT TOP HEADER (mirrors the live site) -->
+  <header class="sticky top-0 z-30 h-[58px] px-3 sm:px-6 flex items-center justify-between bg-white/95 backdrop-blur-md">
+    <div class="w-11 flex items-center"></div>
+    <div class="flex items-center gap-2 select-none">
+      <svg class="w-6 h-6" viewBox="0 0 260 260" fill="none">
+        <path d="M40 72 C40 66, 44 60, 50 56 L108 24 C115 20, 122 25, 119 33 L82 146 C79 154, 70 156, 62 152 L44 143 C41 141, 40 138, 40 134 Z" fill="#4285F4"/>
+        <path d="M137 25 C142 18, 152 18, 159 23 L214 60 C222 65, 222 76, 215 82 L162 122 C156 126, 148 127, 141 127 L102 127 C94 127, 90 118, 94 111 Z" fill="#EA4335"/>
+        <path d="M44 188 C42 183, 44 176, 48 171 L74 142 C80 136, 90 139, 93 147 L114 224 C116 232, 108 238, 100 234 L50 202 C46 199, 45 193, 44 188 Z" fill="#FBBC04"/>
+        <path d="M100 152 C97 145, 102 138, 110 138 L153 138 C160 138, 166 141, 171 146 L216 184 C223 190, 222 201, 214 205 L147 236 C139 240, 129 236, 126 228 Z" fill="#34A853"/>
+        <path d="M188 128 C182 124, 182 115, 188 111 L219 94 C226 90, 234 95, 234 103 L234 150 C234 158, 225 163, 218 158 Z" fill="#FBBC04"/>
+      </svg>
+      <span class="text-[19px] font-semibold tracking-tight text-slate-900">KosherWeb</span>
+    </div>
+    <div class="flex items-center">
+      <span class="preview-badge">PREVIEW</span>
+    </div>
+  </header>
+
+  <main class="w-full max-w-[1040px] mx-auto px-4 sm:px-6 pb-20">
+
+    <!-- ======================= VIEW: REAL LISTINGS (PREVIEW) ======================= -->
+    <section id="view-housing" class="pt-4 space-y-6 spring-in">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-[26px] sm:text-[30px] font-bold tracking-tight text-slate-900">The Home of Housing <span class="preview-badge ml-2">PREVIEW</span></h2>
+          <p class="text-[13.5px] text-slate-500 mt-1">Sample listings from today's check — the live feed will replace these with all current listings.</p>
+        </div>
+      </div>
+
+      <!-- Listing Cards -->
+      <div id="housing-list" class="space-y-4"></div>
+
+      <p class="text-[12px] leading-relaxed text-slate-400 pt-2">Preview page — not the live site. Three real listings from a check on Dec 22, 2026. Walking distances &amp; times computed with OSRM foot routing on OpenStreetMap data. The live feed will bring every current listing with the same full details.</p>
+    </section>
+
+    <!-- ======================= VIEW: LISTING DETAIL (PREVIEW) ======================= -->
+    <section id="view-listing" class="hidden pt-4">
+      <div id="re-detail"></div>
+    </section>
+
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    // Real listings from the Dec 22, 2026 check — real addresses, prices, specs.
+    // House coordinates geocoded via Nominatim + US Census and cross-checked.
+    // Walking distances/times: OSRM foot routing (FOSSGIS OSRM instance,
+    // routing.openstreetmap.de/routed-foot), computed Dec 22, 2026.
+    const LISTINGS = [
+      {
+        addr: "189 Quackenbush Ave", city: "Monsey, NY 10952", area: "Monsey", zip: "10952",
+        price: "$3,800,000", specs: "5 Bed • 4 Bath • 3,900 Sqft", status: "For Sale",
+        lat: 41.100783, lng: -74.066488,
+        closest: { n: "זוועהיל", min: 27 },
+        near: [
+          { n: "זוועהיל", a: "101 W Maple Ave, Monsey, NY 10952", min: 27, dist: "1.2 mi" },
+          { n: "ראמען", a: "12 Roman Blvd, Monsey, NY 10952", min: 29, dist: "1.4 mi" },
+          { n: "בעיטס", a: "152 Bates Dr, Monsey, NY 10952", min: 35, dist: "1.6 mi" }
+        ]
+      },
+      {
+        addr: "11 Terrace Ave", city: "Spring Valley, NY 10977", area: "Spring Valley", zip: "10977",
+        price: "$165,000", specs: "3 Bed • 1 Bath • 1,248 Sqft", status: "For Sale",
+        lat: null, lng: null,
+        closest: null,
+        near: [
+          { n: "וויאלא", a: "15 Widman Ct, Spring Valley, NY 10977" },
+          { n: "רידזש", a: "50 S Main St, Spring Valley, NY 10977" }
+        ]
+      },
+      {
+        addr: "108 Division Ave #26", city: "Brooklyn, NY 11211", area: "Williamsburg", zip: "11211",
+        price: "$305,000", specs: "3 Bed • 1 Bath • 900 Sqft", status: "Foreclosure",
+        lat: 40.707441, lng: -73.963513,
+        closest: { n: "צמח דוד", min: 8 },
+        near: [
+          { n: "צמח דוד", a: "571 Bedford Ave, Brooklyn, NY 11211", min: 8, dist: "0.3 mi" },
+          { n: "ספענסער", a: "50 Spencer St, Brooklyn, NY 11205", min: 20, dist: "0.9 mi" }
+        ]
+      }
+    ];
+
+    // Shtibel pins — verified street addresses only (same data as the live site).
+    const SHTIBEL_PINS = {
+      "Monsey": [
+        { n: 'פעיקען', a: '27 Paiken Dr, Spring Valley, NY 10977', lat: 41.119238, lng: -74.052519 },
+        { n: 'פרענסיס', a: '43 Francis Place, Monsey, NY 10952', lat: 41.123793, lng: -74.060170 },
+        { n: 'ראמען', a: '12 Roman Blvd, Monsey, NY 10952', lat: 41.114377, lng: -74.064847 },
+        { n: 'וועסלי היללס', a: '110 McNamara Rd, Spring Valley, NY 10977', lat: 41.154843, lng: -74.053691 },
+        { n: 'בעיטס', a: '152 Bates Dr, Monsey, NY 10952', lat: 41.112938, lng: -74.082577 },
+        { n: 'קארלטאן', a: '14 Carlton Rd, Monsey, NY 10952', lat: 41.123224, lng: -74.071430 },
+        { n: 'זוועהיל', a: '101 W Maple Ave, Monsey, NY 10952', lat: 41.116044, lng: -74.069343 },
+        { n: 'אנ"ש', a: '2 Langeries Dr, Monsey, NY 10952', lat: 41.132297, lng: -74.066278 },
+        { n: 'עירמאנט', a: '25 S Monsey Rd, Monsey, NY 10952', lat: 41.096423, lng: -74.082298 }
+      ],
+      "Spring Valley": [
+        { n: 'וויאלא', a: '15 Widman Ct, Spring Valley, NY 10977', lat: 41.126268, lng: -74.055843 },
+        { n: 'רידזש', a: '50 S Main St, Spring Valley, NY 10977', lat: 41.107774, lng: -74.044035 }
+      ],
+      "Williamsburg": [
+        { n: 'צמח דוד', a: '571 Bedford Ave, Brooklyn, NY 11211', lat: 40.704106, lng: -73.960712 },
+        { n: 'ספענסער', a: '50 Spencer St, Brooklyn, NY 11205', lat: 40.697445, lng: -73.955856 }
+      ]
+    };
+
+    const OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+    const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+
+    function shtibelPopup(p) {
+      return '<div style="text-align:center"><div dir="rtl" style="font-weight:700;font-size:14px;margin-bottom:2px;">' + p.n + '</div><div>' + p.a + '</div></div>';
+    }
+
+    // ---------- Listing cards ----------
+    const miniMaps = [];
+    function renderHousingList() {
+      document.getElementById("housing-list").innerHTML = LISTINGS.map((l, i) => `
+        <div class="g-card p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-stretch justify-between cursor-pointer" onclick="openListing(${i})">
+          <div class="flex flex-col sm:flex-row gap-4 flex-1">
+            <div class="w-full sm:w-64 aspect-video rounded-2xl overflow-hidden bg-slate-100 shrink-0 relative">
+              ${l.lat !== null
+                ? `<div id="mini-map-${i}" class="mini-map" aria-label="Map of ${l.addr}"></div><div class="map-click-shield"></div>`
+                : `<div class="w-full h-full flex flex-col items-center justify-center gap-1.5" style="background:#eef1f4;">
+                     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                     <span class="text-[12px] font-medium text-slate-500 px-3 text-center">Map pin pending — address verification</span>
+                   </div>`}
+            </div>
+            <div class="flex flex-col justify-center">
+              <span class="text-[11.5px] font-semibold uppercase tracking-wider text-emerald-700">${l.area} • ${l.zip}</span>
+              <h3 class="text-[18px] font-bold text-slate-900 mt-0.5">${l.addr}</h3>
+              <p class="text-[13px] text-slate-500 mt-0.5">${l.specs}</p>
+              <p class="text-[20px] font-bold text-slate-900 mt-1.5">${l.price}</p>
+              ${l.closest
+                ? `<p class="text-[12.5px] leading-relaxed text-slate-500 mt-1.5">Closest shtibel: <span dir="rtl" class="font-semibold text-slate-700">${l.closest.n}</span> — <span class="font-semibold text-slate-700">${l.closest.min} min walk</span></p>`
+                : `<p class="text-[12px] leading-relaxed text-slate-400 mt-1.5">Shtiblech in this area: <span dir="rtl">${l.near.map(x => x.n).join(" · ")}</span></p>`}
+            </div>
+          </div>
+          <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-2 shrink-0 sm:min-w-[160px]">
+            <span class="text-[12px] font-medium text-slate-500">From the Dec 22 check</span>
+            <button class="px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-semibold cursor-pointer">View Details</button>
+          </div>
+        </div>
+      `).join("");
+
+      LISTINGS.forEach((l, i) => {
+        if (l.lat === null || typeof L === "undefined") return;
+        const el = document.getElementById("mini-map-" + i);
+        if (!el) return;
+        const map = L.map(el, { scrollWheelZoom: false, dragging: false, doubleClickZoom: false, zoomControl: false });
+        L.tileLayer(OSM_TILES, { maxZoom: 19, attribution: OSM_ATTR }).addTo(map);
+        L.marker([l.lat, l.lng]).addTo(map)
+          .bindPopup('<div style="text-align:center"><div style="font-weight:700;font-size:14px;margin-bottom:2px;">This home</div><div>' + l.addr + ', ' + l.city + '</div></div>');
+        map.setView([l.lat, l.lng], 15);
+        miniMaps.push(map);
+        setTimeout(() => { try { map.invalidateSize(); map.setView([l.lat, l.lng], 15); } catch (e) {} }, 300);
+      });
+    }
+
+    // ---------- Listing detail ----------
+    let reSpinTimer = null;
+    window.openListing = function(idx) {
+      if (reSpinTimer) return;
+      const ov = document.getElementById("re-spin-overlay");
+      ov.classList.remove("hidden");
+      ov.classList.add("flex");
+      reSpinTimer = setTimeout(() => {
+        reSpinTimer = null;
+        ov.classList.add("hidden");
+        ov.classList.remove("flex");
+        renderListingDetail(idx);
+        document.getElementById("view-housing").classList.add("hidden");
+        document.getElementById("view-listing").classList.remove("hidden");
+        window.scrollTo(0, 0);
+        initDetailMap(LISTINGS[idx]);
+      }, 1000);
+    };
+
+    window.backToListings = function() {
+      document.getElementById("view-listing").classList.add("hidden");
+      document.getElementById("view-housing").classList.remove("hidden");
+      window.scrollTo(0, 0);
+      setTimeout(() => miniMaps.forEach(m => { try { m.invalidateSize(); } catch (e) {} }), 200);
+    };
+
+    window.toggleReAcc = function(btn) {
+      btn.parentElement.classList.toggle("open");
+    };
+
+    let detailMap = null;
+    function initDetailMap(l) {
+      const el = document.getElementById("detail-map");
+      if (!el || typeof L === "undefined") return;
+      if (detailMap) { try { detailMap.remove(); } catch (e) {} detailMap = null; }
+      const map = L.map(el, { scrollWheelZoom: false });
+      detailMap = map;
+      L.tileLayer(OSM_TILES, { maxZoom: 19, attribution: OSM_ATTR }).addTo(map);
+      const pts = [];
+      if (l.lat !== null) {
+        L.marker([l.lat, l.lng]).addTo(map)
+          .bindPopup('<div style="text-align:center"><div style="font-weight:700;font-size:14px;margin-bottom:2px;">This home</div><div>' + l.addr + ', ' + l.city + '</div></div>');
+        pts.push([l.lat, l.lng]);
+      }
+      (SHTIBEL_PINS[l.area] || []).forEach(p => {
+        L.marker([p.lat, p.lng]).addTo(map).bindPopup(shtibelPopup(p));
+        pts.push([p.lat, p.lng]);
+      });
+      const frame = () => {
+        if (pts.length === 1) map.setView(pts[0], 15);
+        else if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [30, 30] });
+      };
+      frame();
+      setTimeout(() => { try { map.invalidateSize(); frame(); } catch (e) {} }, 160);
+      setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 580);
+    }
+
+    function renderListingDetail(idx) {
+      const l = LISTINGS[idx];
+      const fullAddr = `${l.addr}, ${l.city}`;
+      const pills = l.specs.split("•").map(s => s.trim()).concat([`ZIP ${l.zip}`]);
+      const badge = l.status === "Foreclosure"
+        ? `<span class="inline-block text-[12px] font-semibold text-[#b91c1c] bg-[#fee2e2] px-2.5 py-1 rounded-full mb-2.5">Foreclosure</span>`
+        : `<span class="inline-block text-[12px] font-semibold text-[#15803d] bg-[#dcfce7] px-2.5 py-1 rounded-full mb-2.5">For Sale</span>`;
+      const facts = `${fullAddr} — offered at ${l.price}. ${l.specs}. Status: ${l.status} (from the Dec 22, 2026 check).`;
+      const location = l.closest
+        ? `Located in ${l.area} • ${l.zip}. Closest shtibel: ${l.near[0].n} (${l.near[0].a}) — a ${l.near[0].min}-minute walk, ${l.near[0].dist}, routed on real streets.`
+        : `Located in ${l.area} • ${l.zip}. The shtiblech in this area are listed below with their addresses.`;
+      const acc = [facts, location];
+      const accTitles = ["Property Facts", "Location & Community"];
+
+      document.getElementById("re-detail").innerHTML = `
+      <div class="listing-zoom">
+        <div class="flex items-center gap-2.5 mb-4">
+          <button onclick="backToListings()" class="bare-icon" aria-label="Back to listings">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+          <span class="text-[14px] text-slate-500">Real Estate / <strong class="text-slate-900 font-semibold">${l.area} · ${l.zip}</strong></span>
+          <span class="preview-badge ml-1">PREVIEW</span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-7 items-start">
+          <div class="min-w-0">
+            <div class="g-card p-4">
+              <div class="flex items-center gap-2 text-[13px] font-semibold text-slate-500 mb-2.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                ${fullAddr}
+              </div>
+              <div id="detail-map" class="detail-map" aria-label="Map of this home and nearby shtiblech"></div>
+              <p class="text-[12px] text-slate-400 mt-2.5">${l.lat !== null ? "House pin on this home's real address, with the shtiblech of this area around it." : "Shtiblech of this area — this home's own pin will appear once its address is verified."}</p>
+            </div>
+          </div>
+          <aside class="flex flex-col gap-[18px] min-w-0">
+            <div class="g-card p-6">
+              ${badge}
+              <h1 class="text-[26px] font-bold tracking-tight leading-[1.2] text-slate-900">${fullAddr}</h1>
+              <div class="text-[28px] font-bold mt-2 text-slate-900">${l.price}</div>
+              <div class="flex flex-wrap gap-2.5 mt-4">
+                ${pills.map(p => `<span class="bg-[#f4f6f8] text-slate-900 text-[13px] font-medium px-3 py-2 rounded-[10px]">${p}</span>`).join("")}
+              </div>
+              <div class="mt-[18px] flex flex-col gap-2">
+                ${accTitles.map((t, i) => `
+                <div class="re-acc-item ${i === 0 ? 'open' : ''}">
+                  <button class="re-acc-btn" onclick="toggleReAcc(this)">${t}<span class="re-chev">▾</span></button>
+                  <div class="re-acc-panel">${acc[i]}</div>
+                </div>`).join("")}
+              </div>
+            </div>
+            <div class="g-card p-5 sm:p-6">
+              <h3 class="text-[15px] font-semibold text-slate-900 mb-1.5">Nearby shtiblech</h3>
+              <div>
+                ${l.near.map(x => `
+                <div class="near-row">
+                  <div class="min-w-0">
+                    <div class="text-[14.5px] font-semibold text-slate-900"><span dir="rtl">${x.n}</span></div>
+                    <div class="text-[12px] text-slate-500">${x.a}</div>
+                  </div>
+                  ${x.min ? `<div class="text-[13.5px] font-bold text-slate-900 whitespace-nowrap">${x.min} min · ${x.dist}</div>` : ""}
+                </div>`).join("")}
+              </div>
+              ${l.closest ? "" : `<p class="text-[12px] leading-relaxed text-slate-400 mt-2">Walking times will appear once this home's address is verified.</p>`}
+            </div>
+          </aside>
+        </div>
+      </div>`;
+    }
+
+    renderHousingList();
+  </script>
+</body>
+</html>
