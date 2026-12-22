@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KosherWeb — Local Deals & Selection Grid</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --grid-bg: #eef3f8;
+      --tile-bg: rgba(255, 255, 255, 0.86);
+      --text: #111111;
+      --muted: #5f6368;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+      --accent: #1f2421;
+      --badge-red: #dc4c41;
+      --deal-bg: #fef3c7;
+      --deal-text: #92400e;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.12), transparent 38%),
+        var(--grid-bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Bare 3-Icon Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: #111111;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+      animation: fadeUp 0.28s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Price Pill (replaces per-card prices) */
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-price-pill {
+      background: #111111;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 3-Column Selection Grid (Price-Free Tiles) */
+    .selection-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .tile {
+      background: var(--tile-bg);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      border-radius: var(--radius-md);
+      aspect-ratio: 1 / 1;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      overflow: hidden;
+    }
+
+    .tile:hover {
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.09);
+    }
+
+    .tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+
+    /* Detail Card View (Matches Editorial Deal Card) */
+    .detail-card {
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .detail-img-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #f5f5f4;
+    }
+
+    .detail-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .detail-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .price-main {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .discount-pill {
+      background: var(--badge-red);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .deal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      background: var(--deal-bg);
+      color: var(--deal-text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .colors-label {
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .colors-label strong {
+      color: var(--text);
+    }
+
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .swatch.active {
+      border-color: #111111;
+      transform: scale(1.1);
+    }
+
+    .highlights {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .highlights span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      margin-top: 20px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 20px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .cta-btn:hover {
+      opacity: 0.93;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.99);
+    }
+
+    .cta-main {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .cta-sub {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #111111;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .detail-card {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .selection-grid {
+        gap: 10px;
+      }
+      .tile {
+        padding: 10px;
+        border-radius: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Bare 3-Icon Header -->
+  <header class="header">
+    <div class="header-left">
+      <button class="icon-btn" id="backBtn" aria-label="Back" onclick="handleBack()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </button>
+      <span id="breadcrumb">Baby &amp; Gear / Local Deals</span>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" aria-label="Search" onclick="showToast('Search opened')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+      </button>
+      <button class="icon-btn" aria-label="Menu" onclick="showToast('Menu opened')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- View 1: Selection Grid (Price-Free Tiles) -->
+  <main id="selectionView" class="view active">
+    <div class="section-bar">
+      <h1 class="section-title">Local Deals · All Picks</h1>
+      <span class="section-price-pill">All Items $10.00</span>
+    </div>
+
+    <div class="selection-grid" id="grid"></div>
+  </main>
+
+  <!-- View 2: Product Detail Deal Card -->
+  <main id="detailView" class="view">
+    <section class="detail-card">
+      <div class="detail-img-wrap">
+        <img id="detailImg" src="" alt="" />
+      </div>
+      <div>
+        <h2 class="detail-title" id="detailTitle"></h2>
+        <div class="detail-sub" id="detailSub">Kosher Shop • Everyday Low Pricing • New Square</div>
+
+        <div class="price-row">
+          <span class="price-main" id="detailPrice">$10.00</span>
+          <span class="discount-pill" id="detailDiscount">10% OFF • Reg. $11.49</span>
+        </div>
+
+        <div class="deal-pill">
+          <span>★</span>
+          <span id="detailDeal">Deal of the Week • Multi-buy: 2 for $18.00</span>
+        </div>
+
+        <div class="colors-label">
+          <strong>Colors:</strong> <span id="detailColorsText">Burgundy, Mauve, Ochre, Earth Grey</span>
+        </div>
+        <div class="swatches" id="swatchRow"></div>
+
+        <div class="highlights" id="detailHighlights">
+          <span>✓ Soft cotton blend</span>
+          <span>✓ Everyday quality</span>
+          <span>✓ Ready for pickup</span>
+        </div>
+
+        <button class="cta-btn" onclick="showToast('Added to cart for free pickup!')">
+          <span class="cta-main" id="ctaMain">Add to Cart • $10.00</span>
+          <span class="cta-sub">Store Pickup: Kosher Shop Depot • Free</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const items = [
+      {
+        title: "Winter Baby Knitted Bonnet & Earcap",
+        price: "$10.00",
+        discount: "12% OFF • Reg. $11.49",
+        deal: "Deal of the Week • Multi-buy: 2 for $18.00",
+        colors: "Burgundy, Mauve, Ochre, Earth Grey",
+        swatches: ["#7a2e42", "#b38896", "#c8963e", "#6b7280"],
+        highlights: ["Soft cotton blend", "Retains warmth", "Ages 0-12M"],
+        img: "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Classic Minimalist Everyday Watch",
+        price: "$10.00",
+        discount: "20% OFF • Reg. $12.50",
+        deal: "Section Special • While supplies last",
+        colors: "Silver, Matte Black, Slate",
+        swatches: ["#cbd5e1", "#111827", "#64748b"],
+        highlights: ["Quartz movement", "Adjustable strap", "Gift boxed"],
+        img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Ribbed Cotton Knit Beanie Hat",
+        price: "$10.00",
+        discount: "15% OFF • Reg. $11.80",
+        deal: "Multi-buy: 2 for $18.00",
+        colors: "Charcoal, Oatmeal, Navy",
+        swatches: ["#374151", "#d6ccc2", "#1e3a8a"],
+        highlights: ["Breathable knit", "Stretch fit", "Machine washable"],
+        img: "https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Soft Fleece Cozy Baby Socks Set",
+        price: "$10.00",
+        discount: "10% OFF • Reg. $11.00",
+        deal: "3-Pack Value Bundle",
+        colors: "Cream, Taupe, Blush",
+        swatches: ["#f5f5f4", "#a8a29e", "#d8b4fe"],
+        highlights: ["Non-slip grips", "Gentle elastic", "3-pair set"],
+        img: "https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Stainless Steel Travel Tumbler",
+        price: "$10.00",
+        discount: "18% OFF • Reg. $12.20",
+        deal: "Community Deal • Free pickup",
+        colors: "Forest, Black, Sand",
+        swatches: ["#14532d", "#111111", "#d6d3d1"],
+        highlights: ["Insulated lid", "BPA-free", "16 oz size"],
+        img: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Woven Storage Basket Organizer",
+        price: "$10.00",
+        discount: "10% OFF • Reg. $11.25",
+        deal: "Home Essential • Local pick",
+        colors: "Natural, Ivory, Grey",
+        swatches: ["#c2a878", "#f3f4f6", "#9ca3af"],
+        highlights: ["Sturdy handles", "Foldable design", "Nursery safe"],
+        img: "https://images.unsplash.com/photo-1595515106969-1ce29566ff1c?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Canvas Everyday Tote Bag",
+        price: "$10.00",
+        discount: "16% OFF • Reg. $11.99",
+        deal: "Multi-buy: 2 for $18.00",
+        colors: "Natural, Olive, Black",
+        swatches: ["#e7e5e4", "#4d7c0f", "#18181b"],
+        highlights: ["Heavyweight canvas", "Inner pocket", "Reusable"],
+        img: "https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Ceramic Matte Coffee Mug",
+        price: "$10.00",
+        discount: "10% OFF • Reg. $11.00",
+        deal: "Kitchen Deal • In stock",
+        colors: "Stone, Clay, Slate Blue",
+        swatches: ["#d6d3d1", "#b45309", "#475569"],
+        highlights: ["Dishwasher safe", "Comfort grip", "12 oz"],
+        img: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        title: "Minimalist Leather Card Wallet",
+        price: "$10.00",
+        discount: "20% OFF • Reg. $12.50",
+        deal: "Top Local Bargain",
+        colors: "Espresso, Tan, Black",
+        swatches: ["#451a03", "#b45309", "#111827"],
+        highlights: ["Slim profile", "6 card slots", "Gift ready"],
+        img: "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80"
+      }
+    ];
+
+    const grid = document.getElementById("grid");
+    items.forEach((item, index) => {
+      const tile = document.createElement("button");
+      tile.className = "tile";
+      tile.setAttribute("aria-label", item.title);
+      tile.innerHTML = `<img src="${item.img}" alt="${item.title}" loading="lazy" />`;
+      tile.onclick = () => openDetail(index);
+      grid.appendChild(tile);
+    });
+
+    function openDetail(index) {
+      const item = items[index];
+      document.getElementById("detailImg").src = item.img;
+      document.getElementById("detailImg").alt = item.title;
+      document.getElementById("detailTitle").textContent = item.title;
+      document.getElementById("detailPrice").textContent = item.price;
+      document.getElementById("detailDiscount").textContent = item.discount;
+      document.getElementById("detailDeal").textContent = item.deal;
+      document.getElementById("detailColorsText").textContent = item.colors;
+      document.getElementById("ctaMain").textContent = `Add to Cart • ${item.price}`;
+
+      const swatchRow = document.getElementById("swatchRow");
+      swatchRow.innerHTML = "";
+      item.swatches.forEach((color, i) => {
+        const s = document.createElement("button");
+        s.className = "swatch" + (i === 0 ? " active" : "");
+        s.style.background = color;
+        s.onclick = () => {
+          document.querySelectorAll(".swatch").forEach(el => el.classList.remove("active"));
+          s.classList.add("active");
+        };
+        swatchRow.appendChild(s);
+      });
+
+      const hl = document.getElementById("detailHighlights");
+      hl.innerHTML = item.highlights.map(h => `<span>✓ ${h}</span>`).join("");
+
+      document.getElementById("selectionView").classList.remove("active");
+      document.getElementById("detailView").classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleBack() {
+      const detailActive = document.getElementById("detailView").classList.contains("active");
+      if (detailActive) {
+        document.getElementById("detailView").classList.remove("active");
+        document.getElementById("selectionView").classList.add("active");
+      } else {
+        showToast("Back to KosherWeb Home");
+      }
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+  </script>
+</body>
+</html>
