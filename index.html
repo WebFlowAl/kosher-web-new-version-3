@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <title>KosherWeb — New Square, NY 10977</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Frank Ruhl Libre for crisp Yiddish/Hebrew Aleph-Beis -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --kw-blue: #4285F4;
+      --kw-red: #EA4335;
+      --kw-yellow: #FBBC04;
+      --kw-green: #34A853;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #FFFFFF;
+      color: #111827;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    .font-yiddish {
+      font-family: 'Frank Ruhl Libre', 'Arial Hebrew', serif;
+      direction: rtl;
+    }
+
+    /* Google/Gemini-style elevated pure white cards — zero hard 1px borders */
+    .g-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .g-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .g-card:active {
+      transform: scale(0.988);
+    }
+
+    /* Pill search bar matching real Google proportions */
+    .g-search-pill {
+      background: #FFFFFF;
+      border-radius: 9999px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.03);
+      transition: box-shadow 0.22s ease, transform 0.22s ease;
+    }
+
+    .g-search-pill:hover,
+    .g-search-pill:focus-within {
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09), 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Store-label tile inside horizontal scrollable strip */
+    .store-tile {
+      background: #F8F9FA;
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .store-tile:hover {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+    }
+
+    /* Strictly bare black icons (#111111) with zero borders, pills, or backgrounds */
+    .bare-icon {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      width: 42px;
+      height: 42px;
+      color: #111111;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 9999px;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .bare-icon:hover { opacity: 0.58; }
+    .bare-icon:active { transform: scale(0.9); }
+
+    /* Snappy 0.5s pure white splash screen */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+    }
+
+    #splash-screen.splash-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #splash-k {
+      width: 110px;
+      height: 110px;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.08));
+    }
+
+    /* Subtle welcome fade text */
+    #welcome-line {
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    /* Spring entrance animation for views & expanded cards */
+    @keyframes springIn {
+      0% { opacity: 0; transform: scale(0.97) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .spring-in {
+      animation: springIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Smooth horizontal scroll hiding scrollbars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Gentle edge fade hint on scrollable store-label rows */
+    .scroll-fade-right {
+      -webkit-mask-image: linear-gradient(to right, black 82%, transparent 100%);
+      mask-image: linear-gradient(to right, black 82%, transparent 100%);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- =========================================================================
+       1. SNAPPY 0.5-SECOND PURE WHITE SPLASH SCREEN
+       ========================================================================= -->
+  <div id="splash-screen" aria-label="Loading KosherWeb">
+    <svg id="splash-k" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sp-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop id="sp-b1" offset="0%" stop-color="#4285F4" />
+          <stop id="sp-b2" offset="100%" stop-color="#1A73E8" />
+        </linearGradient>
+        <linearGradient id="sp-red" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop id="sp-r1" offset="0%" stop-color="#EA4335" />
+          <stop id="sp-r2" offset="100%" stop-color="#D93025" />
+        </linearGradient>
+        <linearGradient id="sp-yellow" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop id="sp-y1" offset="0%" stop-color="#FBBC04" />
+          <stop id="sp-y2" offset="100%" stop-color="#F29900" />
+        </linearGradient>
+        <linearGradient id="sp-green" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop id="sp-g1" offset="0%" stop-color="#34A853" />
+          <stop id="sp-g2" offset="100%" stop-color="#1E8E3E" />
+        </linearGradient>
+        <linearGradient id="sp-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+          <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.08" />
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0" />
+        </linearGradient>
+      </defs>
+      <!-- Left Vertical Glass Facet -->
+      <path d="M40 72 C40 66, 44 60, 50 56 L108 24 C115 20, 122 25, 119 33 L82 146 C79 154, 70 156, 62 152 L44 143 C41 141, 40 138, 40 134 Z" fill="url(#sp-blue)" />
+      <path d="M45 70 L108 32 L78 132 L46 122 Z" fill="url(#sp-sheen)" />
+      <!-- Upper Right Facet -->
+      <path d="M137 25 C142 18, 152 18, 159 23 L214 60 C222 65, 222 76, 215 82 L162 122 C156 126, 148 127, 141 127 L102 127 C94 127, 90 118, 94 111 Z" fill="url(#sp-red)" />
+      <path d="M142 30 L207 64 L156 108 L104 116 Z" fill="url(#sp-sheen)" />
+      <!-- Lower Left Facet -->
+      <path d="M44 188 C42 183, 44 176, 48 171 L74 142 C80 136, 90 139, 93 147 L114 224 C116 232, 108 238, 100 234 L50 202 C46 199, 45 193, 44 188 Z" fill="url(#sp-yellow)" />
+      <path d="M51 186 L76 148 L98 214 Z" fill="url(#sp-sheen)" />
+      <!-- Lower Right Facet -->
+      <path d="M100 152 C97 145, 102 138, 110 138 L153 138 C160 138, 166 141, 171 146 L216 184 C223 190, 222 201, 214 205 L147 236 C139 240, 129 236, 126 228 Z" fill="url(#sp-green)" />
+      <path d="M108 148 L156 145 L205 184 L142 222 Z" fill="url(#sp-sheen)" />
+      <!-- Small Accent Facet -->
+      <path d="M188 128 C182 124, 182 115, 188 111 L219 94 C226 90, 234 95, 234 103 L234 150 C234 158, 225 163, 218 158 Z" fill="url(#sp-yellow)" />
+    </svg>
+    <p id="welcome-line" class="mt-4 text-[14px] font-medium text-slate-500 tracking-wide">Welcome to KosherWeb</p>
+  </div>
+
+  <!-- TOAST NOTIFICATION PILL (Zero alert/confirm) -->
+  <div id="kw-toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[80] px-5 py-2.5 rounded-full bg-slate-900 text-white text-[13px] font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 -translate-y-2">
+    Ready
+  </div>
+
+  <!-- =========================================================================
+       2. PERSISTENT TOP HEADER (Strictly 3 bare black icons #111111)
+       ========================================================================= -->
+  <header class="sticky top-0 z-30 h-[58px] px-3 sm:px-6 flex items-center justify-between bg-white/95 backdrop-blur-md">
+    <!-- Left: Bare Black Back Arrow (hidden on Home, visible on inner views) -->
+    <div class="w-11 flex items-center">
+      <button id="btn-back" class="bare-icon hidden" aria-label="Back to Home">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5"></path>
+          <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Center: Compact wordmark (appears only on inner views) -->
+    <button id="header-wordmark" class="hidden items-center gap-2 cursor-pointer focus:outline-none" onclick="navigateTo('home')">
+      <svg class="w-6 h-6" viewBox="0 0 260 260" fill="none">
+        <path d="M40 72 C40 66, 44 60, 50 56 L108 24 C115 20, 122 25, 119 33 L82 146 C79 154, 70 156, 62 152 L44 143 C41 141, 40 138, 40 134 Z" fill="#4285F4"/>
+        <path d="M137 25 C142 18, 152 18, 159 23 L214 60 C222 65, 222 76, 215 82 L162 122 C156 126, 148 127, 141 127 L102 127 C94 127, 90 118, 94 111 Z" fill="#EA4335"/>
+        <path d="M44 188 C42 183, 44 176, 48 171 L74 142 C80 136, 90 139, 93 147 L114 224 C116 232, 108 238, 100 234 L50 202 C46 199, 45 193, 44 188 Z" fill="#FBBC04"/>
+        <path d="M100 152 C97 145, 102 138, 110 138 L153 138 C160 138, 166 141, 171 146 L216 184 C223 190, 222 201, 214 205 L147 236 C139 240, 129 236, 126 228 Z" fill="#34A853"/>
+        <path d="M188 128 C182 124, 182 115, 188 111 L219 94 C226 90, 234 95, 234 103 L234 150 C234 158, 225 163, 218 158 Z" fill="#FBBC04"/>
+      </svg>
+      <span class="text-[19px] font-semibold tracking-tight text-slate-900">KosherWeb</span>
+    </button>
+
+    <!-- Right: Strictly 3 bare black icons (Search, Bell, Menu) -->
+    <div class="flex items-center gap-0.5">
+      <button id="btn-search-open" class="bare-icon" aria-label="Search">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="M21 21l-4.3-4.3"></path>
+        </svg>
+      </button>
+      <button id="btn-bell-open" class="bare-icon" aria-label="Notifications">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+      </button>
+      <button id="btn-menu-open" class="bare-icon" aria-label="Menu">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="1.9"></circle>
+          <circle cx="12" cy="12" r="1.9"></circle>
+          <circle cx="12" cy="19" r="1.9"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       3. MAIN CONTENT VIEWS
+       ========================================================================= -->
+  <main class="w-full max-w-[1040px] mx-auto px-4 sm:px-6 pb-20">
+
+    <!-- ======================= VIEW: HOME HUB ======================= -->
+    <section id="view-home" class="pt-4 sm:pt-8 space-y-8">
+      <!-- Centered K + KosherWeb Logo Lockup above Search Bar -->
+      <div class="flex flex-col items-center text-center space-y-5">
+        <div class="flex items-center gap-3 select-none">
+          <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 72 C40 66, 44 60, 50 56 L108 24 C115 20, 122 25, 119 33 L82 146 C79 154, 70 156, 62 152 L44 143 C41 141, 40 138, 40 134 Z" fill="#4285F4"/>
+            <path d="M137 25 C142 18, 152 18, 159 23 L214 60 C222 65, 222 76, 215 82 L162 122 C156 126, 148 127, 141 127 L102 127 C94 127, 90 118, 94 111 Z" fill="#EA4335"/>
+            <path d="M44 188 C42 183, 44 176, 48 171 L74 142 C80 136, 90 139, 93 147 L114 224 C116 232, 108 238, 100 234 L50 202 C46 199, 45 193, 44 188 Z" fill="#FBBC04"/>
+            <path d="M100 152 C97 145, 102 138, 110 138 L153 138 C160 138, 166 141, 171 146 L216 184 C223 190, 222 201, 214 205 L147 236 C139 240, 129 236, 126 228 Z" fill="#34A853"/>
+            <path d="M188 128 C182 124, 182 115, 188 111 L219 94 C226 90, 234 95, 234 103 L234 150 C234 158, 225 163, 218 158 Z" fill="#FBBC04"/>
+          </svg>
+          <div class="text-left">
+            <h1 class="text-[32px] sm:text-[40px] leading-none font-bold tracking-[-0.03em] text-slate-900">
+              KosherWeb
+            </h1>
+            <p class="mt-1 text-[12px] sm:text-[12.5px] font-medium text-slate-500">
+              New Square • Community Directory • Kosher Shop Verified
+            </p>
+          </div>
+        </div>
+
+        <!-- Clean Pill Search Bar -->
+        <div class="w-full max-w-[600px] space-y-2.5">
+          <button type="button" onclick="openSearch()" class="w-full h-[52px] px-5 g-search-pill flex items-center gap-3.5 text-left cursor-text">
+            <svg class="text-slate-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="M21 21l-4.3-4.3"></path>
+            </svg>
+            <span class="text-[15px] text-slate-400 flex-1 truncate">Search all local services, stores &amp; brokers...</span>
+          </button>
+          <p class="text-[12px] text-slate-500 font-medium">Tap to explore • Over 340 verified local providers</p>
+        </div>
+      </div>
+
+      <!-- LEAD 2x2 ELEVATED WHITE CARD GRID (NO Grocery, Pantry, or Bakery) -->
+      <div id="home-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ======================= VIEW: CAR LEASES ======================= -->
+    <section id="view-cars" class="hidden pt-4 space-y-6 spring-in">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-[26px] sm:text-[30px] font-bold tracking-tight text-slate-900">Car Leases &amp; Auto Specials</h2>
+          <p class="text-[13.5px] text-slate-500">78 Deals Available • New Square (10977) Verified Partners</p>
+        </div>
+        <button id="btn-cars-back" onclick="showCarsGrid()" class="hidden self-start sm:self-auto px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-[13px] font-semibold cursor-pointer">
+          ← All Vehicles
+        </button>
+      </div>
+
+      <!-- Multi-box Selection Grid (6 Vehicles) -->
+      <div id="cars-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+
+      <!-- Smooth Expanded Big Detail & Quote Card -->
+      <div id="cars-detail" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start spring-in">
+        <div id="cars-side-list" class="lg:col-span-5 grid grid-cols-2 gap-3 order-2 lg:order-1"></div>
+        <div class="lg:col-span-7 g-card p-6 sm:p-7 space-y-5 order-1 lg:order-2 lg:sticky lg:top-20">
+          <div class="w-full aspect-[16/10] rounded-2xl overflow-hidden bg-slate-50">
+            <img id="car-det-img" src="" alt="Vehicle" class="w-full h-full object-cover" />
+          </div>
+          <div>
+            <p class="text-[12px] font-semibold uppercase tracking-wider text-blue-600">Kosher Shop Verified Lease</p>
+            <h3 id="car-det-model" class="text-[26px] font-bold text-slate-900 mt-0.5">Toyota Sienna XLE</h3>
+            <p class="text-[28px] font-bold text-slate-900 mt-1"><span id="car-det-price">$539</span> <span class="text-[16px] font-normal text-slate-500">/ mo</span></p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-4 space-y-2.5 text-[14px]">
+            <div class="flex justify-between"><span class="text-slate-500">Lease Terms</span><span id="car-det-terms" class="font-semibold text-slate-900">36 Months</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Due at Signing</span><span id="car-det-due" class="font-semibold text-slate-900">$2,990</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Annual Mileage</span><span id="car-det-miles" class="font-semibold text-slate-900">10,000 mi/yr</span></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="showToast('Online quote request submitted!')" class="w-full py-3.5 rounded-2xl bg-[#34A853] hover:bg-[#2d9249] text-white font-semibold text-[14.5px] shadow-sm cursor-pointer">
+              Get Online Quote
+            </button>
+            <button onclick="showToast('Dialing (845) 555-0190...')" class="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-semibold text-[14.5px] cursor-pointer">
+              Call (845) 555-0190
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW: BABY & GEAR ======================= -->
+    <section id="view-baby" class="hidden pt-4 space-y-6 spring-in">
+      <div>
+        <h2 class="text-[26px] sm:text-[30px] font-bold tracking-tight text-slate-900">Baby Products &amp; Gear</h2>
+        <p class="text-[13.5px] text-slate-500">Powered by Kosher Shop • Curated Essentials, Travel &amp; Nursery</p>
+      </div>
+      <div id="baby-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ======================= VIEW: REAL ESTATE ======================= -->
+    <section id="view-housing" class="hidden pt-4 space-y-6 spring-in">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-[26px] sm:text-[30px] font-bold tracking-tight text-slate-900">The Home of Housing</h2>
+          <p class="text-[13.5px] text-slate-500">Active listings, apartments, commercial &amp; brokerage</p>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input id="zip-input" type="text" value="10977" placeholder="ZIP e.g. 10977" class="flex-1 sm:w-36 h-10 px-4 rounded-full bg-slate-100 text-[13.5px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-200" />
+          <button onclick="filterHousingZip()" class="px-5 h-10 rounded-full bg-slate-900 text-white text-[13px] font-semibold cursor-pointer">Go</button>
+        </div>
+      </div>
+
+      <!-- Neighborhood Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="housing-filters"></div>
+
+      <!-- Listing Cards -->
+      <div id="housing-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ======================= VIEW: SAMEACH (YIDDISH) ======================= -->
+    <section id="view-sameach" class="hidden pt-4 space-y-6 spring-in">
+      <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+        <div>
+          <div class="flex flex-wrap items-baseline gap-2.5">
+            <h2 class="text-[26px] sm:text-[30px] font-bold tracking-tight text-slate-900">Sameach</h2>
+            <span class="font-yiddish text-[24px] sm:text-[28px] font-bold text-slate-800">אלע סקווירא סערוויסעס</span>
+          </div>
+          <p class="text-[13.5px] text-slate-500 mt-1">Simcha services, event halls, catering &amp; bookings • Masked as Kosher Shop</p>
+        </div>
+      </div>
+      <div id="sameach-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ======================= VIEW: APPLIANCES (From Menu / Peek Row) ======================= -->
+    <section id="view-appliances" class="hidden pt-4 space-y-6 spring-in">
+      <div>
+        <h2 class="text-[26px] sm:text-[30px] font-bold tracking-tight text-slate-900">Appliances &amp; Home Equipment</h2>
+        <p class="text-[13.5px] text-slate-500">Verified Home Equipment • Kosher Shop</p>
+      </div>
+      <div id="appliances-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ======================= VIEW: COMMERCIAL TRADES / WEBSITES ======================= -->
+    <section id="view-trades" class="hidden pt-4 space-y-6 spring-in">
+      <div>
+        <h2 class="text-[26px] sm:text-[30px] font-bold tracking-tight text-slate-900">Commercial Services &amp; Trades</h2>
+        <p class="text-[13.5px] text-slate-500">Verified local directory &amp; partner websites • New Square (10977)</p>
+      </div>
+      <div id="trades-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       4. CONTACT BROKER MODAL
+       ========================================================================= -->
+  <div id="broker-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/25 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md g-card p-6 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-600">Direct Connect</p>
+          <h3 id="bm-title" class="text-[20px] font-bold text-slate-900">Property Inquiry</h3>
+        </div>
+        <button onclick="closeBrokerModal()" class="bare-icon" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="bm-sub" class="text-[13px] text-slate-500">Connect directly with the verified Kosher Shop broker.</p>
+      <input id="bm-phone" type="tel" placeholder="Your phone number (e.g. 845-555-0142)" class="w-full h-11 px-4 rounded-xl bg-slate-100 text-[14px] focus:outline-none focus:ring-2 focus:ring-blue-200" />
+      <button onclick="submitBrokerModal()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-[14px] cursor-pointer">
+        Request Callback
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       5. FULL-SCREEN AUTO-FOCUSED SEARCH OVERLAY
+       ========================================================================= -->
+  <div id="search-overlay" class="fixed inset-0 z-50 hidden flex-col bg-white p-4 sm:p-6">
+    <div class="w-full max-w-2xl mx-auto space-y-5 flex flex-col max-h-full">
+      <div class="flex items-center gap-3 h-[54px] px-5 g-search-pill">
+        <svg class="text-slate-600 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="search-input" type="text" placeholder="Search cars, baby gear, housing, Sameach services..." class="w-full bg-transparent text-[15.5px] text-slate-900 placeholder-slate-400 focus:outline-none" autofocus />
+        <button onclick="clearSearch()" class="text-[12px] font-semibold text-slate-400 hover:text-slate-700 cursor-pointer">Clear</button>
+        <button onclick="closeSearch()" class="bare-icon shrink-0" aria-label="Close Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="search-results" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 pb-8"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       6. FROSTED SLIDE-OUT MENU DRAWER (⋮)
+       ========================================================================= -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-slate-900/15 backdrop-blur-[2px] hidden opacity-0 transition-opacity duration-300" onclick="closeDrawer()"></div>
+  <aside id="menu-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-[min(320px,88vw)] bg-white/95 backdrop-blur-xl shadow-2xl p-6 flex flex-col justify-between transform translate-x-full transition-transform duration-300">
+    <div class="space-y-6">
+      <div class="flex items-center justify-between">
+        <span class="text-[17px] font-bold text-slate-900">KosherWeb Menu</span>
+        <button onclick="closeDrawer()" class="bare-icon" aria-label="Close Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-1.5">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-2 pb-1">Sections</p>
+        <button onclick="drawerGo('home')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Home Hub</button>
+        <button onclick="drawerGo('cars')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Car Leases &amp; Auto Specials</button>
+        <button onclick="drawerGo('baby')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Baby Products &amp; Gear</button>
+        <button onclick="drawerGo('housing')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">The Home of Housing</button>
+        <button onclick="drawerGo('sameach')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 flex items-center justify-between cursor-pointer">
+          <span>Sameach</span>
+          <span class="font-yiddish text-[15px] text-slate-600">אלע סקווירא סערוויסעס</span>
+        </button>
+      </div>
+
+      <div class="space-y-1.5">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-2 pb-1">More</p>
+        <button onclick="drawerGo('appliances')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Appliances</button>
+        <button onclick="drawerGo('trades')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Websites &amp; Trades Directory</button>
+        <button onclick="closeDrawer(); showToast('No unread notifications')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Notifications</button>
+        <button onclick="closeDrawer(); showToast('Saved items: 4 bookmarked')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Saved Items</button>
+      </div>
+    </div>
+
+    <div class="rounded-2xl bg-slate-50 p-4 text-[12px] text-slate-500">
+      <p class="font-semibold text-slate-800">New Square, NY 10977</p>
+      <p class="mt-0.5">All third-party partners verified under Kosher Shop.</p>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       7. APPLICATION LOGIC & DATA
+       ========================================================================= -->
+  <script>
+    // Lead 2x2 Home Grid + Peeking Next Row (Strictly NO Grocery, Pantry, or Bakery)
+    const HOME_CARDS = [
+      {
+        id: "cars",
+        title: "Car Leases & Auto Specials",
+        yiddish: "",
+        desc: "Community lease specials, minivans & SUVs • From $429/mo",
+        color: "#4285F4",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>`,
+        stores: [
+          { name: "Plaza Auto", badge: "Kosher Shop" },
+          { name: "Royal Leasing", badge: "Verified" },
+          { name: "Apex Auto", badge: "Local" },
+          { name: "Skvere Leasing", badge: "Kosher Shop" },
+          { name: "Tri-State Auto", badge: "Verified" }
+        ]
+      },
+      {
+        id: "baby",
+        title: "Baby Products & Gear",
+        yiddish: "",
+        desc: "Strollers, car seats, nursery gear & essentials • From $10.00",
+        color: "#EA4335",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M5 7h12l2 7H7L5 7Z"/><path d="M5 7 3 4H1"/><path d="M11 7V4a3 3 0 0 1 6 0v3"/></svg>`,
+        stores: [
+          { name: "Baby Kosher", badge: "Kosher Shop" },
+          { name: "Nursery Depot", badge: "Verified" },
+          { name: "Little Steps", badge: "Local" },
+          { name: "Toddler Gear", badge: "Kosher Shop" },
+          { name: "Crib & Co.", badge: "Verified" }
+        ]
+      },
+      {
+        id: "housing",
+        title: "The Home of Housing • Real Estate",
+        yiddish: "",
+        desc: "Active listings, apartments, commercial & brokerage • Explore Map",
+        color: "#34A853",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M16 10h.01M8 10h.01M12 14h.01M16 14h.01M8 14h.01"/></svg>`,
+        stores: [
+          { name: "Rockland Key", badge: "Kosher Shop" },
+          { name: "Mandel Realty", badge: "Verified" },
+          { name: "Skvere Homes", badge: "Local" },
+          { name: "Direct Connect", badge: "Kosher Shop" },
+          { name: "Route 59 Prop", badge: "Verified" }
+        ]
+      },
+      {
+        id: "sameach",
+        title: "Sameach",
+        yiddish: "אלע סקווירא סערוויסעס",
+        desc: "Simcha services, catering, event halls & packages • Bookings",
+        color: "#FBBC04",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 .9-4.5 4.4 1 6.2L12 16.5 6.5 19.5l1-6.2L3 8.9 9 8l3-6Z"/></svg>`,
+        stores: [
+          { name: "Taam Eden", badge: "Kosher Shop" },
+          { name: "Simcha Hall", badge: "Verified" },
+          { name: "Bespoke Events", badge: "Local" },
+          { name: "Skvere Music", badge: "Kosher Shop" },
+          { name: "Royal Florals", badge: "Verified" }
+        ]
+      },
+      {
+        id: "appliances",
+        title: "Appliances & Home Equipment",
+        yiddish: "",
+        desc: "Refrigerators, ranges, dishwashers & upright freezers",
+        color: "#1A73E8",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="8" y1="6" x2="8" y2="6.01"/><line x1="8" y1="14" x2="8" y2="18"/></svg>`,
+        stores: [
+          { name: "Central App", badge: "Kosher Shop" },
+          { name: "KitchenWorks", badge: "Verified" },
+          { name: "DeepFreeze", badge: "Local" },
+          { name: "Home Tech", badge: "Kosher Shop" }
+        ]
+      },
+      {
+        id: "trades",
+        title: "Commercial Services & Trades",
+        yiddish: "",
+        desc: "Electricians, CPA, plumbing, contracting & local directories",
+        color: "#5F6368",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+        stores: [
+          { name: "Avi Rosen", badge: "Verified" },
+          { name: "David Levine", badge: "Local" },
+          { name: "Skvere Builds", badge: "Kosher Shop" },
+          { name: "WebFlowAI", badge: "Verified" }
+        ]
+      }
+    ];
+
+    // 6 Lease Vehicles (Zero people/faces Unsplash photos)
+    const VEHICLES = [
+      { id: "v1", model: "Toyota Sienna XLE", price: 539, terms: "36 Months", due: "$2,990 Due at Signing", miles: "10,000 mi/yr", img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80" },
+      { id: "v2", model: "Honda Odyssey EX-L", price: 519, terms: "36 Months", due: "$2,890 Due at Signing", miles: "10,000 mi/yr", img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80" },
+      { id: "v3", model: "Toyota Highlander XLE", price: 459, terms: "36 Months", due: "$2,790 Due at Signing", miles: "10,000 mi/yr", img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80" },
+      { id: "v4", model: "Honda Pilot Sport", price: 489, terms: "36 Months", due: "$2,950 Due at Signing", miles: "10,000 mi/yr", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=800&q=80" },
+      { id: "v5", model: "Chevrolet Traverse LT", price: 429, terms: "36 Months", due: "$2,500 Due at Signing", miles: "10,000 mi/yr", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" },
+      { id: "v6", model: "Kia Carnival EX", price: 479, terms: "36 Months", due: "$2,690 Due at Signing", miles: "10,000 mi/yr", img: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80" }
+    ];
+
+    // 3 Baby & Gear Umbrella Cards (Masked under Kosher Shop)
+    const BABY_CATS = [
+      { title: "Everyday Essentials", desc: "Bottles, feeding care, organic cotton swaddles & daily basics.", img: "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=700&q=80" },
+      { title: "Travel & Mobility", desc: "Compact all-terrain strollers, infant car seats & travel systems.", img: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=700&q=80" },
+      { title: "Nursery & Living", desc: "Solid oak cribs, minimalist 3-drawer dressers & nursery storage.", img: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=700&q=80" }
+    ];
+
+    // Real Estate Neighborhoods & Listings (Architecture only, zero people)
+    const HOUSING_AREAS = ["All Areas", "Monsey", "Spring Valley", "New Square", "Williamsburg", "Route 59"];
+    const LISTINGS = [
+      { title: "Brick Ranch with Finished Basement", area: "New Square", zip: "10977", price: "$879,000", specs: "4 Bed • 2.5 Bath • 2,400 Sqft", broker: "Rockland Key Estates", img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" },
+      { title: "Custom Stone & Cedar Colonial", area: "Monsey", zip: "10952", price: "$1,890,000", specs: "6 Bed • 4.5 Bath • 4,100 Sqft", broker: "Mandel Group Realty", img: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80" },
+      { title: "Corner Brick 8-Family Investment", area: "Williamsburg", zip: "11211", price: "$4,250,000", specs: "8 Units • 22 Bed • 12 Bath", broker: "Direct Connect", img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80" },
+      { title: "Modern Multi-Unit Commercial Plaza", area: "Route 59", zip: "10977", price: "$2,650,000", specs: "Commercial • 6,800 Sqft • Parking", broker: "Skvere Homes", img: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" },
+      { title: "Renovated Duplex Townhome", area: "Spring Valley", zip: "10977", price: "$695,000", specs: "3 Bed • 2 Bath • Private Yard", broker: "Rockland Key Estates", img: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=800&q=80" }
+    ];
+
+    // Sameach (אלע סקווירא סערוויסעס) Services
+    const SAMEACH_ITEMS = [
+      { name: "Taam Eden Catering", cat: "Catering & Buffet Trays", desc: "Full-service Bar Mitzvah, Sheva Brachos & Kiddush platters." },
+      { name: "Simcha Hall New Square", cat: "Event Halls & Venues", desc: "Spacious banquet hall with full commercial kitchen & parking." },
+      { name: "Bespoke Events & Decor", cat: "Floral & Lighting", desc: "Centerpieces, table linens, lighting & setup coordination." },
+      { name: "Skvere Music Ensemble", cat: "Live Music & Sound", desc: "Traditional & contemporary live orchestras for all simchas." },
+      { name: "Royal Chair & Linen Rental", cat: "Event Rentals", desc: "Gold chiavari chairs, china, glassware & linen packages." },
+      { name: "Ateres Simcha Packages", cat: "All-Inclusive Packages", desc: "Streamlined venue + catering + sound bundles." }
+    ];
+
+    // Appliances (Zero people)
+    const APPLIANCES = [
+      { name: 'Whirlpool 36" French-Door Fridge', price: "$1,548.00", img: "https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=600&q=80" },
+      { name: "5-Burner Stainless Gas Range", price: "$1,299.99", img: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=600&q=80" },
+      { name: 'Bosch 24" Stainless Dishwasher', price: "$629.97", img: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=80" }
+    ];
+
+    // Commercial Services & Trades Directory
+    const TRADES = [
+      { name: "Avi Rosen Commercial Electrical", cat: "Licensed Electrician • 24/7 Service", tag: "Verified" },
+      { name: "David Levine & Co, CPA", cat: "Tax, Accounting & Business Advisory", tag: "Local" },
+      { name: "DeepFreeze Commercial Refrigeration", cat: "HVAC & Cold Storage Installations", tag: "Verified" },
+      { name: "KitchenWorks Commercial Equipment", cat: "Restaurant Supply • Route 59", tag: "Kosher Shop" },
+      { name: "Infinite Lighting & Home", cat: "Commercial & Residential Lighting", tag: "Verified" },
+      { name: "WebFlowAI Services", cat: "Websites & Digital Directory Solutions", tag: "Local" }
+    ];
+
+    let activeHousingArea = "All Areas";
+
+    // Toast Helper
+    function showToast(msg) {
+      const t = document.getElementById("kw-toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0", "-translate-y-2", "pointer-events-none");
+      setTimeout(() => t.classList.add("opacity-0", "-translate-y-2", "pointer-events-none"), 2200);
+    }
+
+    // Navigation
+    const ALL_VIEWS = ["home", "cars", "baby", "housing", "sameach", "appliances", "trades"];
+    function navigateTo(view) {
+      ALL_VIEWS.forEach(v => document.getElementById(`view-${v}`).classList.add("hidden"));
+      document.getElementById(`view-${view}`).classList.remove("hidden");
+
+      const isHome = view === "home";
+      document.getElementById("btn-back").classList.toggle("hidden", isHome);
+      document.getElementById("header-wordmark").classList.toggle("hidden", isHome);
+      document.getElementById("header-wordmark").classList.toggle("flex", !isHome);
+
+      if (view === "cars") showCarsGrid();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("btn-back").addEventListener("click", () => navigateTo("home"));
+
+    // Render Home Lead 2x2 Grid + Peeking Next Row
+    function renderHomeGrid() {
+      document.getElementById("home-grid").innerHTML = HOME_CARDS.map(c => `
+        <article class="g-card p-5 sm:p-6 flex flex-col gap-4 cursor-pointer" onclick="navigateTo('${c.id}')">
+          <div class="flex items-start gap-4">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" style="background: ${c.color}14; color: ${c.color};">
+              ${c.icon}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <h2 class="text-[18px] sm:text-[19px] font-bold text-slate-900 leading-snug">${c.title}</h2>
+                ${c.yiddish ? `<span class="font-yiddish text-[17px] sm:text-[18px] font-bold text-slate-700">(${c.yiddish})</span>` : ""}
+              </div>
+              <p class="text-[12.5px] text-slate-500 mt-1 leading-relaxed">${c.desc}</p>
+            </div>
+          </div>
+
+          <!-- Horizontal Scrollable Store-Label Strip -->
+          <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar scroll-fade-right pb-0.5" onclick="event.stopPropagation(); navigateTo('${c.id}')">
+            ${c.stores.map(s => `
+              <div class="store-tile px-3.5 py-2.5 shrink-0 min-w-[112px]">
+                <p class="text-[12.5px] font-semibold text-slate-800 whitespace-nowrap">${s.name}</p>
+                <p class="text-[10.5px] font-medium text-slate-500 whitespace-nowrap mt-0.5">${s.badge}</p>
+              </div>
+            `).join("")}
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Render Cars Multi-Box Grid & Expanded Detail View
+    function renderCars() {
+      document.getElementById("cars-grid").innerHTML = VEHICLES.map(v => `
+        <div class="g-card p-3.5 cursor-pointer" onclick="openCarDetail('${v.id}')">
+          <div class="w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-50 mb-3">
+            <img src="${v.img}" alt="${v.model}" loading="lazy" class="w-full h-full object-cover" />
+          </div>
+          <h3 class="text-[14.5px] font-semibold text-slate-900 truncate">${v.model}</h3>
+          <p class="text-[14px] font-bold text-slate-700 mt-0.5">$${v.price}<span class="text-[12px] font-normal text-slate-500">/mo</span></p>
+        </div>
+      `).join("");
+
+      document.getElementById("cars-side-list").innerHTML = VEHICLES.map(v => `
+        <div class="g-card p-2.5 cursor-pointer" onclick="openCarDetail('${v.id}')">
+          <div class="w-full aspect-[4/3] rounded-lg overflow-hidden bg-slate-50 mb-1.5">
+            <img src="${v.img}" alt="${v.model}" class="w-full h-full object-cover" />
+          </div>
+          <h3 class="text-[12px] font-semibold text-slate-900 truncate">${v.model}</h3>
+          <p class="text-[12px] font-bold text-slate-600">$${v.price}/mo</p>
+        </div>
+      `).join("");
+    }
+
+    window.showCarsGrid = function() {
+      document.getElementById("cars-grid").classList.remove("hidden");
+      document.getElementById("cars-detail").classList.add("hidden");
+      document.getElementById("btn-cars-back").classList.add("hidden");
+    };
+
+    window.openCarDetail = function(id) {
+      const v = VEHICLES.find(x => x.id === id) || VEHICLES[0];
+      document.getElementById("car-det-img").src = v.img;
+      document.getElementById("car-det-model").textContent = v.model;
+      document.getElementById("car-det-price").textContent = `$${v.price}`;
+      document.getElementById("car-det-terms").textContent = v.terms;
+      document.getElementById("car-det-due").textContent = v.due;
+      document.getElementById("car-det-miles").textContent = v.miles;
+
+      document.getElementById("cars-grid").classList.add("hidden");
+      document.getElementById("cars-detail").classList.remove("hidden");
+      document.getElementById("btn-cars-back").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    // Render Baby & Gear
+    function renderBaby() {
+      document.getElementById("baby-grid").innerHTML = BABY_CATS.map(b => `
+        <div class="g-card p-5 flex flex-col justify-between gap-4 cursor-pointer" onclick="showToast('Opening ${b.title} • Kosher Shop')">
+          <div>
+            <h3 class="text-[19px] font-bold text-slate-900">${b.title}</h3>
+            <p class="text-[13px] text-slate-500 mt-1">${b.desc}</p>
+          </div>
+          <div class="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-50">
+            <img src="${b.img}" alt="${b.title}" loading="lazy" class="w-full h-full object-cover" />
+          </div>
+          <span class="text-[12px] font-semibold text-slate-600">Kosher Shop Verified →</span>
+        </div>
+      `).join("");
+    }
+
+    // Render Real Estate
+    function renderHousingFilters() {
+      document.getElementById("housing-filters").innerHTML = HOUSING_AREAS.map(a => `
+        <button onclick="setHousingArea('${a}')" class="px-4 py-1.5 rounded-full text-[13px] font-semibold shrink-0 cursor-pointer transition ${activeHousingArea === a ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${a}</button>
+      `).join("");
+    }
+
+    window.setHousingArea = function(area) {
+      activeHousingArea = area;
+      renderHousingFilters();
+      renderHousingList();
+    };
+
+    window.filterHousingZip = function() {
+      const z = document.getElementById("zip-input").value.trim();
+      showToast(z ? `Showing listings near ZIP ${z}` : "Showing all verified listings");
+      renderHousingList();
+    };
+
+    function renderHousingList() {
+      const items = activeHousingArea === "All Areas" ? LISTINGS : LISTINGS.filter(l => l.area === activeHousingArea);
+      document.getElementById("housing-list").innerHTML = items.map(l => `
+        <div class="g-card p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-stretch justify-between">
+          <div class="flex flex-col sm:flex-row gap-4 flex-1">
+            <div class="w-full sm:w-64 aspect-video rounded-2xl overflow-hidden bg-slate-100 shrink-0">
+              <img src="${l.img}" alt="${l.title}" loading="lazy" class="w-full h-full object-cover" />
+            </div>
+            <div class="flex flex-col justify-center">
+              <span class="text-[11.5px] font-semibold uppercase tracking-wider text-emerald-700">${l.area} • ${l.zip}</span>
+              <h3 class="text-[18px] font-bold text-slate-900 mt-0.5">${l.title}</h3>
+              <p class="text-[13px] text-slate-500 mt-0.5">${l.specs}</p>
+              <p class="text-[20px] font-bold text-slate-900 mt-1.5">${l.price}</p>
+            </div>
+          </div>
+          <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-2 shrink-0 sm:min-w-[160px]">
+            <span class="text-[12px] font-medium text-slate-500">${l.broker}</span>
+            <button onclick="openBrokerModal('${l.title}', '${l.broker}')" class="px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-semibold cursor-pointer">Contact Broker</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Broker Modal
+    window.openBrokerModal = function(title, broker) {
+      document.getElementById("bm-title").textContent = title;
+      document.getElementById("bm-sub").textContent = `Direct inquiry to ${broker} (Kosher Shop Verified).`;
+      document.getElementById("broker-modal").classList.remove("hidden");
+      document.getElementById("broker-modal").classList.add("flex");
+    };
+    window.closeBrokerModal = function() {
+      document.getElementById("broker-modal").classList.add("hidden");
+      document.getElementById("broker-modal").classList.remove("flex");
+    };
+    window.submitBrokerModal = function() {
+      closeBrokerModal();
+      showToast("Broker callback requested!");
+    };
+
+    // Render Sameach (Yiddish Heading)
+    function renderSameach() {
+      document.getElementById("sameach-grid").innerHTML = SAMEACH_ITEMS.map(s => `
+        <div class="g-card p-5 flex flex-col justify-between gap-3 cursor-pointer" onclick="showToast('Booking inquiry for ${s.name}')">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-600">${s.cat}</p>
+            <h3 class="text-[17px] font-bold text-slate-900 mt-1">${s.name}</h3>
+            <p class="text-[13px] text-slate-500 mt-1">${s.desc}</p>
+          </div>
+          <span class="text-[12px] font-semibold text-slate-700">Kosher Shop Verified →</span>
+        </div>
+      `).join("");
+    }
+
+    // Render Appliances
+    function renderAppliances() {
+      document.getElementById("appliances-grid").innerHTML = APPLIANCES.map(a => `
+        <div class="g-card p-4 space-y-3 cursor-pointer" onclick="showToast('Selected ${a.name}')">
+          <div class="w-full aspect-square rounded-2xl overflow-hidden bg-slate-50">
+            <img src="${a.img}" alt="${a.name}" loading="lazy" class="w-full h-full object-cover" />
+          </div>
+          <div>
+            <h3 class="text-[15px] font-semibold text-slate-900">${a.name}</h3>
+            <p class="text-[15px] font-bold text-slate-700 mt-0.5">${a.price}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Render Trades Directory
+    function renderTrades() {
+      document.getElementById("trades-list").innerHTML = TRADES.map(t => `
+        <div class="g-card px-5 py-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-[15.5px] font-semibold text-slate-900 truncate">${t.name}</h3>
+            <p class="text-[13px] text-slate-500 truncate">${t.cat}</p>
+          </div>
+          <button onclick="showToast('Opening ${t.name}...')" class="px-4 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-[12.5px] font-semibold shrink-0 cursor-pointer">
+            ${t.tag}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    // Auto-Focused Search Overlay
+    const searchOverlay = document.getElementById("search-overlay");
+    const searchInput = document.getElementById("search-input");
+
+    function getSearchIndex() {
+      const idx = [];
+      VEHICLES.forEach(v => idx.push({ cat: "Car Leases", title: v.model, sub: `$${v.price}/mo • Verified Lease`, nav: "cars" }));
+      BABY_CATS.forEach(b => idx.push({ cat: "Baby & Gear", title: b.title, sub: b.desc, nav: "baby" }));
+      LISTINGS.forEach(l => idx.push({ cat: "Real Estate", title: l.title, sub: `${l.area} • ${l.price}`, nav: "housing" }));
+      SAMEACH_ITEMS.forEach(s => idx.push({ cat: "Sameach", title: s.name, sub: s.cat, nav: "sameach" }));
+      APPLIANCES.forEach(a => idx.push({ cat: "Appliances", title: a.name, sub: a.price, nav: "appliances" }));
+      TRADES.forEach(t => idx.push({ cat: "Trades", title: t.name, sub: t.cat, nav: "trades" }));
+      return idx;
+    }
+
+    function runSearch() {
+      const q = searchInput.value.trim().toLowerCase();
+      const hits = getSearchIndex().filter(i => !q || i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q));
+      document.getElementById("search-results").innerHTML = hits.map(h => `
+        <div class="g-card p-4 cursor-pointer" onclick="closeSearch(); navigateTo('${h.nav}')">
+          <p class="text-[11px] font-semibold text-blue-600">${h.cat}</p>
+          <p class="text-[14.5px] font-semibold text-slate-900 truncate mt-0.5">${h.title}</p>
+          <p class="text-[12.5px] text-slate-500 truncate mt-0.5">${h.sub}</p>
+        </div>
+      `).join("") || `<p class="col-span-full text-center text-slate-400 py-10 text-[14px]">No matching services found.</p>`;
+    }
+
+    window.openSearch = function() {
+      searchOverlay.classList.remove("hidden");
+      searchOverlay.classList.add("flex");
+      runSearch();
+      setTimeout(() => searchInput.focus(), 40);
+    };
+    window.closeSearch = function() {
+      searchOverlay.classList.add("hidden");
+      searchOverlay.classList.remove("flex");
+    };
+    window.clearSearch = function() {
+      searchInput.value = "";
+      runSearch();
+      searchInput.focus();
+    };
+    searchInput.addEventListener("input", runSearch);
+    document.getElementById("btn-search-open").addEventListener("click", openSearch);
+    document.getElementById("btn-bell-open").addEventListener("click", () => showToast("All caught up — no new alerts"));
+
+    // Slide-Out Menu Drawer (⋮)
+    const drawer = document.getElementById("menu-drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+    window.openDrawer = function() {
+      backdrop.classList.remove("hidden");
+      requestAnimationFrame(() => { backdrop.classList.remove("opacity-0"); drawer.classList.remove("translate-x-full"); });
+    };
+    window.closeDrawer = function() {
+      backdrop.classList.add("opacity-0");
+      drawer.classList.add("translate-x-full");
+      setTimeout(() => backdrop.classList.add("hidden"), 280);
+    };
+    window.drawerGo = function(view) {
+      closeDrawer();
+      navigateTo(view);
+    };
+    document.getElementById("btn-menu-open").addEventListener("click", openDrawer);
+
+    // Snappy 0.5-Second Splash Screen Controller
+    function runSplash() {
+      const sp = document.getElementById("splash-screen");
+      const k = document.getElementById("splash-k");
+      const wl = document.getElementById("welcome-line");
+
+      // Quick internal color shift at 250ms
+      setTimeout(() => {
+        document.getElementById("sp-b1").setAttribute("stop-color", "#34A853");
+        document.getElementById("sp-r1").setAttribute("stop-color", "#4285F4");
+        document.getElementById("sp-y1").setAttribute("stop-color", "#EA4335");
+        document.getElementById("sp-g1").setAttribute("stop-color", "#FBBC04");
+        k.style.transform = "scale(0.82)";
+        wl.style.opacity = "0";
+      }, 280);
+
+      // Clean exit right after ~0.55s
+      setTimeout(() => {
+        sp.classList.add("splash-done");
+      }, 560);
+    }
+
+    // Boot
+    window.addEventListener("load", () => {
+      renderHomeGrid();
+      renderCars();
+      renderBaby();
+      renderHousingFilters();
+      renderHousingList();
+      renderSameach();
+      renderAppliances();
+      renderTrades();
+      runSplash();
+    });
+  </script>
+</body>
+</html>
