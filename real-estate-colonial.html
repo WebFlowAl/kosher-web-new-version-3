@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KosherWeb — Custom Stone & Cedar Colonial</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: rgba(255, 255, 255, 0.88);
+      --text: #111111;
+      --muted: #5f6368;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+      --radius: 20px;
+      --accent: #0f172a;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 0% 20%, rgba(16, 185, 129, 0.14), transparent 32%),
+        radial-gradient(circle at 100% 80%, rgba(56, 189, 248, 0.14), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Bare 3-Icon Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .header-left strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: #111111;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Main Split Layout */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 24px 48px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* Left Column: Hero Gallery + Map */
+    .gallery-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #f3f4f6;
+    }
+
+    .hero-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.25s ease;
+    }
+
+    .thumb-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .thumb {
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0.65;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .thumb:hover {
+      opacity: 0.9;
+    }
+
+    .thumb.active {
+      opacity: 1;
+      border-color: var(--accent);
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Map Card */
+    .map-card {
+      margin-top: 20px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .map-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .map-frame {
+      position: relative;
+      height: 160px;
+      border-radius: 14px;
+      background:
+        linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #f8fafc 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-pin {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #111111;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Right Column: Specs, Accordions, Broker */
+    .details-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .price {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 8px;
+      color: var(--text);
+    }
+
+    .specs-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .spec-pill {
+      background: #f4f6f8;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    /* Accordions */
+    .accordion {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .acc-item {
+      background: #f8fafc;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .acc-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .acc-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      padding: 0 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .acc-item.open .acc-panel {
+      max-height: 200px;
+      padding: 0 16px 14px;
+    }
+
+    .acc-item.open .chev {
+      transform: rotate(180deg);
+    }
+
+    .chev {
+      transition: transform 0.25s ease;
+    }
+
+    /* Broker Card */
+    .broker-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .broker-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .broker-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .broker-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .broker-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111111;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .cta-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="header">
+    <div class="header-left">
+      <button class="icon-btn" aria-label="Back" onclick="showToast('Returning to Real Estate listings')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </button>
+      <span>Real Estate / <strong>Monsey · 10952</strong></span>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" aria-label="Search" onclick="showToast('Search opened')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+      </button>
+      <button class="icon-btn" aria-label="More" onclick="showToast('Menu opened')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Left Column -->
+    <div>
+      <section class="gallery-card">
+        <div class="hero-img-wrap">
+          <img id="heroImg" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80" alt="Custom Stone and Cedar Colonial Exterior" />
+        </div>
+        <div class="thumb-row">
+          <div class="thumb active" onclick="setPhoto(this, 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80')">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=70" alt="Exterior" />
+          </div>
+          <div class="thumb" onclick="setPhoto(this, 'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1200&q=80')">
+            <img src="https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=400&q=70" alt="Kitchen" />
+          </div>
+          <div class="thumb" onclick="setPhoto(this, 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80')">
+            <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=400&q=70" alt="Living Room" />
+          </div>
+          <div class="thumb" onclick="setPhoto(this, 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80')">
+            <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=400&q=70" alt="Dining Room" />
+          </div>
+        </div>
+      </section>
+
+      <section class="map-card">
+        <div class="map-label">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+          </svg>
+          Monsey, NY · Forshay Corridor
+        </div>
+        <div class="map-frame">
+          <div class="map-pin">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column -->
+    <aside class="details-stack">
+      <section class="info-card">
+        <span class="badge">Active · Kosher Shop Verified</span>
+        <h1 class="title">Custom Stone &amp; Cedar Colonial</h1>
+        <div class="price">$1,890,000</div>
+
+        <div class="specs-grid">
+          <span class="spec-pill">6 Bed</span>
+          <span class="spec-pill">4.5 Bath</span>
+          <span class="spec-pill">4,100 Sqft</span>
+          <span class="spec-pill">0.65 Acres</span>
+          <span class="spec-pill">Year: 2021</span>
+        </div>
+
+        <div class="accordion">
+          <div class="acc-item open">
+            <button class="acc-btn" onclick="toggleAcc(this)">
+              Property Description &amp; Highlights
+              <span class="chev">▾</span>
+            </button>
+            <div class="acc-panel">
+              Custom stone and cedar colonial featuring double-sink kosher kitchen, soaring ceilings, radiant heated floors, and a private backyard patio.
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button class="acc-btn" onclick="toggleAcc(this)">
+              Interior &amp; Finished Basement
+              <span class="chev">▾</span>
+            </button>
+            <div class="acc-panel">
+              Full walk-out finished basement with two additional guest rooms, full bathroom, playroom, and separate side entrance.
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button class="acc-btn" onclick="toggleAcc(this)">
+              School District &amp; Community Info
+              <span class="chev">▾</span>
+            </button>
+            <div class="acc-panel">
+              Located near local shuls, mikvah, kosher supermarkets, and within the established eruv.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="broker-card">
+        <div class="broker-top">
+          <div class="broker-avatar">MG</div>
+          <div>
+            <div class="broker-name">Mandel Group Realty</div>
+            <div class="broker-sub">Verified Partner · (845) 555-0190</div>
+          </div>
+        </div>
+        <div class="cta-row">
+          <button class="btn-primary" onclick="showToast('Inquiry sent to Mandel Group Realty')">Contact Broker</button>
+          <button class="btn-secondary" onclick="showToast('Showing request opened')">Request Showing</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function setPhoto(el, src) {
+      document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      const hero = document.getElementById('heroImg');
+      hero.style.opacity = '0.4';
+      setTimeout(() => {
+        hero.src = src;
+        hero.style.opacity = '1';
+      }, 150);
+    }
+
+    function toggleAcc(btn) {
+      btn.parentElement.classList.toggle('open');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+  </script>
+</body>
+</html>
