@@ -285,7 +285,8 @@
   --kb-text: #111111;
   --kb-grey: #7a7a7a;
   --kb-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-  --kb-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* One fluid curve across the whole transition — no bounce, no snap */
+  --kb-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --kb-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -312,7 +313,7 @@
   transition: opacity 0.32s var(--kb-ease-out);
 }
 
-/* 2. DIRECTIONAL SIDE-EDGE LIGHT BEAMS (synced to bag left/right tilt) */
+/* 2. AMBIENT SIDE-EDGE LIGHT BEAMS (single one-direction sweep, gentle glow) */
 .kb-beam {
   position: fixed;
   top: 0;
@@ -329,8 +330,8 @@
   left: -10vw;
   background: radial-gradient(
     ellipse at 0% 50%,
-    rgba(74, 137, 220, 0.34) 0%,   /* Facet Blue */
-    rgba(245, 158, 11, 0.20) 35%,  /* Facet Amber */
+    rgba(74, 137, 220, 0.88) 0%,   /* Facet Blue */
+    rgba(245, 158, 11, 0.52) 35%,  /* Facet Amber */
     rgba(255, 255, 255, 0) 72%
   );
 }
@@ -339,34 +340,32 @@
   right: -10vw;
   background: radial-gradient(
     ellipse at 100% 50%,
-    rgba(224, 83, 70, 0.32) 0%,    /* Facet Coral Red */
-    rgba(52, 168, 83, 0.22) 38%,   /* Facet Emerald */
+    rgba(224, 83, 70, 0.86) 0%,    /* Facet Coral Red */
+    rgba(52, 168, 83, 0.54) 38%,   /* Facet Emerald */
     rgba(255, 255, 255, 0) 72%
   );
 }
 
 .kb-transition-overlay.is-active .kb-beam--left {
-  animation: kbBeamLeft 1.05s var(--kb-ease-out) forwards;
+  animation: kbBeamLeft 1.1s var(--kb-ease-out) forwards;
 }
 
 .kb-transition-overlay.is-active .kb-beam--right {
-  animation: kbBeamRight 1.05s var(--kb-ease-out) forwards;
+  animation: kbBeamRight 1.1s var(--kb-ease-out) forwards;
 }
 
 @keyframes kbBeamLeft {
-  0%   { opacity: 0; transform: translateX(-16px) scaleX(0.9); }
-  28%  { opacity: 0.95; transform: translateX(0) scaleX(1.06); }
-  55%  { opacity: 0.12; transform: translateX(-10px) scaleX(0.95); }
-  78%  { opacity: 0; transform: translateX(-20px); }
-  100% { opacity: 0; }
+  0%   { opacity: 0; transform: translateX(-18px) scaleX(0.92); }
+  40%  { opacity: 0.18; transform: translateX(0) scaleX(1.02); }
+  75%  { opacity: 0.10; transform: translateX(6px) scaleX(1.04); }
+  100% { opacity: 0; transform: translateX(12px) scaleX(1.05); }
 }
 
 @keyframes kbBeamRight {
-  0%   { opacity: 0; transform: translateX(16px) scaleX(0.9); }
-  35%  { opacity: 0.08; }
-  58%  { opacity: 0.95; transform: translateX(0) scaleX(1.06); }
-  85%  { opacity: 0.15; transform: translateX(10px); }
-  100% { opacity: 0; }
+  0%   { opacity: 0; transform: translateX(18px) scaleX(0.92); }
+  40%  { opacity: 0.18; transform: translateX(0) scaleX(1.02); }
+  75%  { opacity: 0.10; transform: translateX(-6px) scaleX(1.04); }
+  100% { opacity: 0; transform: translateX(-12px) scaleX(1.05); }
 }
 
 /* 3. INSTANT WHITE SKELETON GRID (mirrors 3-column Baby & Gear tiles) */
@@ -462,21 +461,19 @@
 }
 
 .kb-transition-overlay.is-active .kb-bag-actor {
-  animation: kbBagTilt 0.95s var(--kb-ease-spring) forwards;
+  animation: kbBagGlide 0.72s var(--kb-ease-spring) forwards;
 }
 
-/* Fixed position: subtle turn left -> right -> center settle */
-@keyframes kbBagTilt {
-  0%   { opacity: 0; transform: scale(0.76) rotate(0deg); }
-  22%  { opacity: 1; transform: scale(1.04) rotate(-8deg); }
-  52%  { opacity: 1; transform: scale(1.02) rotate(8deg); }
-  80%  { opacity: 1; transform: scale(1.0) rotate(-1.5deg); }
-  100% { opacity: 1; transform: scale(1.0) rotate(0deg); }
+/* One gentle, continuous glide — soft scale-in with a whisper of drift.
+   No direction reversals: it rises, settles, and rests. */
+@keyframes kbBagGlide {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.86) rotate(-2deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1.0) rotate(0deg); }
 }
 
 /* Shrink-and-fly target to top header placement */
 .kb-bag-actor.is-docking {
-  transition: transform 0.42s var(--kb-ease-spring), opacity 0.28s ease;
+  transition: transform 0.48s var(--kb-ease-spring), opacity 0.28s var(--kb-ease-spring);
 }
 
 /* Wordmark beside icon in header / morph state */
@@ -505,13 +502,13 @@
 }
 
 .kb-transition-overlay.is-active .kb-welcome-text {
-  animation: kbWelcomeFade 1.05s var(--kb-ease-out) forwards;
+  animation: kbWelcomeFade 0.9s var(--kb-ease-out) forwards;
 }
 
 @keyframes kbWelcomeFade {
   0%   { opacity: 0; transform: translateY(10px); }
-  28%  { opacity: 1; transform: translateY(0); }
-  74%  { opacity: 1; transform: translateY(0); }
+  30%  { opacity: 1; transform: translateY(0); }
+  68%  { opacity: 1; transform: translateY(0); }
   100% { opacity: 0; transform: translateY(-6px); }
 }
 
@@ -1196,7 +1193,9 @@
 
     // Reset inline transforms so replay launches stay crisp
     function kbResetActor() {
+      kbBagActor.getAnimations().forEach(a => a.cancel());
       kbBagActor.classList.remove("is-docking");
+      kbBagActor.style.animation = "";
       kbBagActor.style.transform = "";
       kbBagActor.style.opacity = "";
       kbWelcomeText.style.transition = "";
@@ -1210,6 +1209,7 @@
       kbDockDone = true;
       kbHeaderIcon.style.visibility = "visible";
       kbBagActor.style.opacity = "0";
+      kbBagActor.getAnimations().forEach(a => a.cancel());
       kbBagActor.classList.remove("is-docking");
       kbBagActor.style.transform = "";
     }
@@ -1225,13 +1225,22 @@
       const dy = targetRect.top + targetRect.height / 2 - (startRect.top + startRect.height / 2);
       const scale = targetRect.width / startRect.width;
 
+      // The caption has already faded out completely on the CSS timeline;
+      // this is only a guard.
       kbWelcomeText.style.transition = "opacity 0.2s ease";
       kbWelcomeText.style.opacity = "0";
 
-      requestAnimationFrame(() => {
-        kbBagActor.classList.add("is-docking");
-        kbBagActor.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
-      });
+      // Hand off from the CSS glide to one seamless, gently arced flight on
+      // the single fluid curve. The glide's end state equals the actor's
+      // natural state, so releasing the CSS animation causes no snap.
+      kbBagActor.style.animation = "none";
+      kbBagActor.classList.add("is-docking");
+      const kbFlight = kbBagActor.animate([
+        { transform: "translate3d(0px, 0px, 0) scale(1)" },
+        { transform: `translate3d(${dx * 0.5}px, ${dy * 0.55 - 16}px, 0) scale(${1 + (scale - 1) * 0.45})`, offset: 0.52 },
+        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale})` }
+      ], { duration: 480, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" });
+      kbFlight.onfinish = () => { if (kbTransitioning) kbCompleteDock(); };
     }
 
     kbBagActor.addEventListener("transitionend", (e) => {
@@ -1256,18 +1265,19 @@
       navigateTo("baby");
       kbHeaderIcon.style.visibility = "hidden";
 
-      // 3. After the tilt + beams (~920ms), dock the bag into the header.
-      kbLater(kbDockBagToHeader, 920);
+      // 3. Once the caption has fully faded (~960ms), glide the bag up
+      //    into the header in one seamless, curved flight.
+      kbLater(kbDockBagToHeader, 960);
 
       // 4. Reveal the page; the real header icon swaps in as the bag lands.
       kbLater(() => {
         kbHeaderIcon.style.visibility = "visible";
         kbOverlay.classList.add("is-exiting");
         kbOverlay.classList.remove("is-active");
-      }, 1260);
+      }, 1380);
 
       // Safety: if transitionend was missed, finish the dock cleanly.
-      kbLater(kbCompleteDock, 1420);
+      kbLater(kbCompleteDock, 1520);
 
       // 5. Cleanup — overlay out, actor reset, replays stay crisp.
       kbLater(() => {
@@ -1277,7 +1287,7 @@
         kbHeaderIcon.style.visibility = "";
         kbTransitioning = false;
         kbClearTimers();
-      }, 1580);
+      }, 1700);
     }
 
     // Back tapped mid-animation: cancel every pending timer so the sequence
