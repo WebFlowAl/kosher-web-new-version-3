@@ -68,7 +68,7 @@
   .kd-photos-1 { margin-top: 16px; }
   .kd-photos-1 img { display: block; width: calc((100% - 8px) / 2); max-width: 340px; height: auto; max-height: 260px; object-fit: contain; object-position: left top; border-radius: 10px; }
   @media (min-width: 640px) { .kd-photos-1 img { width: calc((100% - 24px) / 4); } }
-  /* ---------- skeleton loading (2s, then content fades in) ---------- */
+  /* ---------- skeleton loading (details at 0.5s; map boxes keep the skeleton until 2s) ---------- */
   .kd-skel { background: #e6ebf1; border-radius: 8px; position: relative; overflow: hidden; }
   .kd-skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0) 80%); transform: translateX(-100%); animation: kdShimmer 1.15s ease-in-out infinite; }
   @keyframes kdShimmer { 100% { transform: translateX(100%); } }
@@ -245,12 +245,15 @@ function photosStripHtml(photos) {
   if (photos.length === 1) return `<div class="kd-photos-1"><img src="${photos[0]}" alt="" loading="lazy" /></div>`;
   return `<div class="kd-photos">${photos.map(src => `<img src="${src}" alt="" loading="lazy" />`).join("")}</div>`;
 }
-function locMediaHtml(loc) {
+function svPendingHtml(loc) {
+  return `<div class="kd-sv kd-sv-pending" data-lat="${loc.lat}" data-lng="${loc.lng}" data-addr="${escHtml(loc.address || "")}"><div class="kd-skel skel-sv"></div></div>`;
+}
+function locMediaHtml(loc, deferSv) {
   if (loc.photos && loc.photos.length) return photosStripHtml(loc.photos);
-  if (loc.lat != null && loc.lng != null) return svEmbedHtml(loc);
+  if (loc.lat != null && loc.lng != null) return deferSv ? svPendingHtml(loc) : svEmbedHtml(loc);
   return "";
 }
-function locBodyHtml(b, loc, idx) {
+function locBodyHtml(b, loc, idx, deferSv) {
   const mapsHref = loc.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.address)}` : "";
   const meta = [];
   if (loc.address) meta.push(`<div class="kd-line">${ICON_PIN}<span>${escHtml(loc.address)}</span></div>`);
@@ -267,9 +270,9 @@ function locBodyHtml(b, loc, idx) {
       ${loc.address ? `<div class="kd-addr">${escHtml(loc.address)}</div>` : ""}
     </div>` : ""}
     ${loc.note ? `<div class="kd-note">${escHtml(loc.note)}</div>` : ""}
-    ${locMediaHtml(loc)}`;
+    ${locMediaHtml(loc, deferSv)}`;
 }
-function detailCardHtml(b) {
+function detailCardHtml(b, deferSv) {
   const locs = (b.locations && b.locations.length) ? b.locations : null;
   let body = "";
   if (locs && locs.length > 1) {
@@ -279,11 +282,11 @@ function detailCardHtml(b) {
         <span class="kd-loc-title">${ICON_PIN} ${escHtml(loc.label || "Location")}</span>
         ${loc.temp_closed ? `<span class="kd-closed-badge">May be temporarily closed</span>` : ""}
       </div>
-      ${locBodyHtml(b, loc, i)}
+      ${locBodyHtml(b, loc, i, deferSv)}
     </div>`).join("");
     if (b.email) body += `<div class="kd-actions"><a class="kd-btn" href="mailto:${escHtml(b.email)}">${ICON_MAIL} Send Inquiry</a></div>`;
   } else if (locs && locs.length === 1) {
-    body = locBodyHtml(b, locs[0], 0);
+    body = locBodyHtml(b, locs[0], 0, deferSv);
     if (b.email) body = body.replace(`<div class="kd-actions">`, `<div class="kd-actions">\n      <a class="kd-btn" href="mailto:${escHtml(b.email)}">${ICON_MAIL} Send Inquiry</a>`);
   } else {
     const mapsHref = b.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}` : "";
@@ -320,7 +323,7 @@ function detailCardHtml(b) {
   </div>`;
 }
 
-/* ---------------- skeleton (shown exactly 2s before the real details) ---------------- */
+/* ---------------- skeleton (0.5s for the whole detail; only the map / Street View boxes keep the skeleton, until 2s from open) ---------------- */
 function skelMediaHtml(loc) {
   if (loc.photos && loc.photos.length === 1) return `<div class="kd-photos-1"><div class="kd-skel skel-photo-1"></div></div>`;
   if (loc.photos && loc.photos.length > 1) return `<div class="kd-photos">${loc.photos.map(() => `<div class="kd-skel skel-photo"></div>`).join("")}</div>`;
@@ -369,12 +372,25 @@ function skeletonHtml(b) {
 }
 
 let kdTimer = null;
+let kdSvTimer = null;
 let kdWantCall = false;
+
+/* At 2s from open, swap each pending Street View skeleton box for the real embed. */
+function swapSvEmbeds() {
+  document.querySelectorAll("#kd-card-slot .kd-sv-pending").forEach(el => {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = svEmbedHtml({ lat: parseFloat(el.dataset.lat), lng: parseFloat(el.dataset.lng), address: el.dataset.addr || "" });
+    const real = tmp.firstElementChild;
+    if (!real) return;
+    real.classList.add("kd-fade-in");
+    el.replaceWith(real);
+  });
+}
 
 /* ---------------- iPadOS-style card-to-detail morph ----------------
    FLIP: a fixed white shell + a head clone (logo / name / Verified) animate
    with transform / opacity / border-radius only, one spring curve.
-   Open 380ms, close 300ms. The 2s skeleton still runs inside the card. */
+   Open 380ms, close 300ms. The staged skeleton still runs inside the card. */
 const KD_CURVE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const KD_REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const KD_SHADOW_LIST = "0 1px 3px rgba(0,0,0,0.05), 0 4px 14px rgba(0,0,0,0.03)";
@@ -425,12 +441,17 @@ function openDetail(num, el) {
   detail.scrollTop = 0;
   document.body.style.overflow = "hidden";
   if (kdTimer) clearTimeout(kdTimer);
+  if (kdSvTimer) clearTimeout(kdSvTimer);
   kdTimer = setTimeout(() => {
     kdTimer = null;
-    slot.innerHTML = detailCardHtml(b);
+    slot.innerHTML = detailCardHtml(b, true);
     const card = slot.querySelector(".kd-card");
     if (card) card.classList.add("kd-fade-in");
     if (kdWantCall) { kdWantCall = false; toggleCall(); }
+  }, 500);
+  kdSvTimer = setTimeout(() => {
+    kdSvTimer = null;
+    swapSvEmbeds();
   }, 2000);
 
   const card = slot.querySelector(".kd-card");
@@ -501,6 +522,7 @@ function toggleCall() {
 }
 function closeDetail() {
   if (kdTimer) { clearTimeout(kdTimer); kdTimer = null; }
+  if (kdSvTimer) { clearTimeout(kdSvTimer); kdSvTimer = null; }
   kdWantCall = false;
   const list = document.getElementById("view-list");
   const detail = document.getElementById("view-detail");
