@@ -44,7 +44,7 @@
   /* ---------- detail view ---------- */
   .back-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; padding: 6px 4px; font-family: inherit; font-size: 14px; font-weight: 600; color: #334155; cursor: pointer; margin-bottom: 14px; }
   .back-btn:hover { color: #0f172a; }
-  .kd-card { background: #fff; border-radius: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 8px 28px rgba(0,0,0,0.05); padding: 20px; max-width: 720px; }
+  .kd-card { background: #fff; border-radius: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 8px 28px rgba(0,0,0,0.05); padding: 20px; width: min(92vw, 680px); max-width: 100%; margin: 0 auto; }
   .kd-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   .kd-head-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .kd-name { font-size: 18px; font-weight: 700; color: #0f172a; line-height: 1.3; }
@@ -95,6 +95,19 @@
   .kd-sv { margin-top: 16px; }
   .kd-sv iframe { width: 100%; height: 300px; border: 0; border-radius: 10px; display: block; background: #e8edf3; }
   .kd-sv-cap { font-size: 12px; color: #64748b; margin-top: 6px; }
+  /* ---------- iPadOS-style card-to-detail morph (shared-element zoom) ---------- */
+  #view-list { transition: transform 0.38s cubic-bezier(0.22,1,0.36,1), opacity 0.38s cubic-bezier(0.22,1,0.36,1), filter 0.38s cubic-bezier(0.22,1,0.36,1); transform-origin: 50% 0; }
+  #view-list.kd-bg-fast { transition-duration: 0.3s; }
+  #view-list.kd-bg-dim { transform: scale(0.96); opacity: 0.2; filter: blur(6px); pointer-events: none; }
+  #view-detail.kd-overlay { position: fixed; inset: 0; overflow-y: auto; z-index: 40; -webkit-overflow-scrolling: touch; }
+  .kd-detail-inner { max-width: 1060px; margin: 0 auto; padding: 20px 16px 56px; }
+  #view-detail .back-btn { transition: opacity 0.3s cubic-bezier(0.22,1,0.36,1) 0.08s; }
+  .kd-morph-shell { position: fixed; background: #fff; pointer-events: none; z-index: 45; will-change: transform, border-radius, box-shadow; }
+  .kd-morph-head { position: fixed; display: flex; align-items: center; gap: 12px; padding: 20px; pointer-events: none; z-index: 46; will-change: transform; }
+  .kd-morph-head .kd-verified { animation: kdMorphVerified 0.3s ease 0.08s both; }
+  @keyframes kdMorphVerified { from { opacity: 0; } to { opacity: 1; } }
+  .kd-fade-swap { animation: kdFadeSwap 0.15s ease both; }
+  @keyframes kdFadeSwap { from { opacity: 0; } to { opacity: 1; } }
 </style>
 </head>
 <body>
@@ -121,11 +134,13 @@
 
   <!-- ================= DETAIL VIEW ================= -->
   <section id="view-detail" class="hidden">
-    <button type="button" class="back-btn" onclick="closeDetail()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
-      Back to Directory
-    </button>
-    <div id="kd-card-slot"></div>
+    <div class="kd-detail-inner">
+      <button type="button" class="back-btn" onclick="closeDetail()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
+        Back to Directory
+      </button>
+      <div id="kd-card-slot"></div>
+    </div>
   </section>
 
 </div>
@@ -162,7 +177,7 @@ function dirRow(b) {
     ? `<a class="dir-slot dir-slot-web" href="${escHtml(b.website)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Website \u2197</a>`
     : `<span class="dir-slot dir-slot-det">Details \u2192</span>`;
   const q = escHtml((b.n + " " + b.c + " " + (b.t || "")).toLowerCase());
-  return `<div class="dir-row" data-q="${q}" onclick="openDetail(${b.num})">
+  return `<div class="dir-row" data-q="${q}" onclick="openDetail(${b.num}, this)">
       ${tileHtml(b)}
       <div class="dir-row-main">
         <div class="dir-name">${escHtml(b.n)}</div>
@@ -355,14 +370,60 @@ function skeletonHtml(b) {
 
 let kdTimer = null;
 let kdWantCall = false;
-function openDetail(num) {
+
+/* ---------------- iPadOS-style card-to-detail morph ----------------
+   FLIP: a fixed white shell + a head clone (logo / name / Verified) animate
+   with transform / opacity / border-radius only, one spring curve.
+   Open 380ms, close 300ms. The 2s skeleton still runs inside the card. */
+const KD_CURVE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const KD_REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KD_SHADOW_LIST = "0 1px 3px rgba(0,0,0,0.05), 0 4px 14px rgba(0,0,0,0.03)";
+const KD_SHADOW_DETAIL = "0 20px 50px rgba(0,0,0,0.08)";
+let kdMorph = null;      // tapped row rect (viewport coords) for the return flight
+let kdListScrollY = 0;   // directory scroll position to restore on close
+
+function kdMorphHeadHtml(b) {
+  return `${tileHtml(b)}<div style="min-width:0"><div class="kd-name">${escHtml(b.n)}</div><div class="kd-verified">${ICON_CHECK} Verified Local Business</div></div>`;
+}
+function kdMakeMorphLayer(T, b) {
+  const shell = document.createElement("div");
+  shell.className = "kd-morph-shell";
+  shell.style.left = T.left + "px";
+  shell.style.top = T.top + "px";
+  shell.style.width = T.width + "px";
+  shell.style.height = T.height + "px";
+  shell.style.transformOrigin = "0 0";
+  const head = document.createElement("div");
+  head.className = "kd-morph-head";
+  head.style.left = T.left + "px";
+  head.style.top = T.top + "px";
+  head.innerHTML = kdMorphHeadHtml(b);
+  document.body.appendChild(shell);
+  document.body.appendChild(head);
+  return { shell, head };
+}
+/* transform that places a layer whose home is T onto the row rect R */
+function kdRowTransform(R, T) {
+  return `translate(${R.left - T.left}px, ${R.top - T.top}px) scale(${R.width / T.width}, ${R.height / T.height})`;
+}
+function kdHeadRowTransform(R, T) {
+  /* row tile sits at (R.left + 14, R.top + 12); card head tile at (T.left + 20, T.top + 20) */
+  return `translate(${R.left + 14 - (T.left + 20)}px, ${R.top + 12 - (T.top + 20)}px)`;
+}
+
+function openDetail(num, el) {
   const b = byNum[num];
   if (!b) return;
+  const list = document.getElementById("view-list");
+  const detail = document.getElementById("view-detail");
   const slot = document.getElementById("kd-card-slot");
+  const backBtn = detail.querySelector(".back-btn");
+  kdListScrollY = window.scrollY;
   slot.innerHTML = skeletonHtml(b);
-  document.getElementById("view-list").classList.add("hidden");
-  document.getElementById("view-detail").classList.remove("hidden");
-  window.scrollTo(0, 0);
+  detail.classList.remove("hidden");
+  detail.classList.add("kd-overlay");
+  detail.scrollTop = 0;
+  document.body.style.overflow = "hidden";
   if (kdTimer) clearTimeout(kdTimer);
   kdTimer = setTimeout(() => {
     kdTimer = null;
@@ -371,6 +432,56 @@ function openDetail(num) {
     if (card) card.classList.add("kd-fade-in");
     if (kdWantCall) { kdWantCall = false; toggleCall(); }
   }, 2000);
+
+  const card = slot.querySelector(".kd-card");
+  if (KD_REDUCED) {
+    /* reduced motion: clean 150ms crossfade, no morph, no list scaling */
+    kdMorph = null;
+    list.classList.add("hidden");
+    detail.classList.add("kd-fade-swap");
+    return;
+  }
+  list.classList.remove("kd-bg-fast");
+  list.classList.add("kd-bg-dim");
+  if (!el || !card) { kdMorph = null; return; }  /* deep link: open directly */
+
+  const R = el.getBoundingClientRect();
+  kdMorph = { left: R.left, top: R.top, width: R.width, height: R.height, num };
+  card.style.visibility = "hidden";
+  const F = card.getBoundingClientRect();
+  const T = { left: F.left, top: F.top, width: F.width,
+              height: Math.min(F.height, window.innerHeight - F.top) };
+  const { shell, head } = kdMakeMorphLayer(T, b);
+  shell.style.transform = kdRowTransform(kdMorph, T);
+  shell.style.borderRadius = "16px";
+  shell.style.boxShadow = KD_SHADOW_LIST;
+  head.style.transform = kdHeadRowTransform(kdMorph, T);
+  /* secondary chrome (Back link) fades in just after expansion begins */
+  backBtn.style.transition = "none";
+  backBtn.style.opacity = "0";
+  requestAnimationFrame(() => {
+    backBtn.style.transition = "";
+    backBtn.style.opacity = "1";
+    const a1 = shell.animate([
+      { transform: kdRowTransform(kdMorph, T), borderRadius: "16px", boxShadow: KD_SHADOW_LIST },
+      { transform: "translate(0px, 0px) scale(1, 1)", borderRadius: "20px", boxShadow: KD_SHADOW_DETAIL }
+    ], { duration: 380, easing: KD_CURVE, fill: "forwards" });
+    const a2 = head.animate([
+      { transform: kdHeadRowTransform(kdMorph, T) },
+      { transform: "translate(0px, 0px)" }
+    ], { duration: 380, easing: KD_CURVE, fill: "forwards" });
+    let done = false;
+    const reveal = () => {
+      if (done) return;
+      done = true;
+      card.style.visibility = "";
+      shell.remove();
+      head.remove();
+      a1.cancel(); a2.cancel();
+    };
+    a1.onfinish = reveal;
+    setTimeout(reveal, 500);  /* safety: never leave the card hidden */
+  });
 }
 function toggleCallLoc(num, idx, btn) {
   const drawer = document.getElementById(`kdDrawer-${num}-${idx}`);
@@ -391,9 +502,67 @@ function toggleCall() {
 function closeDetail() {
   if (kdTimer) { clearTimeout(kdTimer); kdTimer = null; }
   kdWantCall = false;
-  document.getElementById("view-detail").classList.add("hidden");
-  document.getElementById("view-list").classList.remove("hidden");
-  window.scrollTo(0, 0);
+  const list = document.getElementById("view-list");
+  const detail = document.getElementById("view-detail");
+  const slot = document.getElementById("kd-card-slot");
+  const backBtn = detail.querySelector(".back-btn");
+  const finish = () => {
+    detail.classList.add("hidden");
+    detail.classList.remove("kd-overlay", "kd-fade-swap");
+    document.body.style.overflow = "";
+    list.classList.remove("hidden", "kd-bg-dim", "kd-bg-fast");
+    window.scrollTo(0, kdListScrollY);
+    slot.innerHTML = "";
+    backBtn.style.opacity = "";
+    backBtn.style.transition = "";
+    backBtn.style.transitionDelay = "";
+    kdMorph = null;
+  };
+  if (KD_REDUCED) {
+    detail.classList.add("kd-fade-swap");
+    setTimeout(finish, 150);
+    return;
+  }
+  /* list scales / fades back over the same 300ms as the return flight */
+  list.classList.add("kd-bg-fast");
+  list.classList.remove("kd-bg-dim");
+  backBtn.style.transitionDelay = "0s";
+  backBtn.style.opacity = "0";
+  const card = slot.querySelector(".kd-card");
+  if (!kdMorph || !card) { finish(); return; }
+  const R = kdMorph;
+  const F = card.getBoundingClientRect();
+  const T = { left: F.left, top: F.top, width: F.width,
+              height: Math.min(F.height, window.innerHeight - F.top) };
+  const b = byNum[kdMorph.num];
+  if (!b) { finish(); return; }
+  const { shell, head } = kdMakeMorphLayer(T, b);
+  const hv = head.querySelector(".kd-verified");
+  if (hv) hv.style.animation = "none";  /* head starts fully visible on close */
+  shell.style.transform = "translate(0px, 0px) scale(1, 1)";
+  shell.style.borderRadius = "20px";
+  shell.style.boxShadow = KD_SHADOW_DETAIL;
+  head.style.transform = "translate(0px, 0px)";
+  card.style.visibility = "hidden";
+  const a1 = shell.animate([
+    { transform: "translate(0px, 0px) scale(1, 1)", borderRadius: "20px", boxShadow: KD_SHADOW_DETAIL },
+    { transform: kdRowTransform(R, T), borderRadius: "16px", boxShadow: KD_SHADOW_LIST }
+  ], { duration: 300, easing: KD_CURVE, fill: "forwards" });
+  const a2 = head.animate([
+    { transform: "translate(0px, 0px)" },
+    { transform: kdHeadRowTransform(R, T) }
+  ], { duration: 300, easing: KD_CURVE, fill: "forwards" });
+  let done = false;
+  const complete = () => {
+    if (done) return;
+    done = true;
+    shell.remove();
+    head.remove();
+    a1.cancel(); a2.cancel();
+    finish();
+  };
+  a1.onfinish = complete;
+  setTimeout(complete, 450);  /* safety fallback */
 }
 
 renderDirectory();
