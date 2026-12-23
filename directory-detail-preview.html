@@ -64,6 +64,25 @@
   .kd-photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 16px; }
   @media (min-width: 640px) { .kd-photos { grid-template-columns: repeat(4, 1fr); } }
   .kd-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
+  /* ---------- single photo: aligned to the side (left), natural aspect ---------- */
+  .kd-photos-1 { margin-top: 16px; }
+  .kd-photos-1 img { display: block; width: calc((100% - 8px) / 2); max-width: 340px; height: auto; max-height: 260px; object-fit: contain; object-position: left top; border-radius: 10px; }
+  @media (min-width: 640px) { .kd-photos-1 img { width: calc((100% - 24px) / 4); } }
+  /* ---------- skeleton loading (2s, then content fades in) ---------- */
+  .kd-skel { background: #e6ebf1; border-radius: 8px; position: relative; overflow: hidden; }
+  .kd-skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0) 80%); transform: translateX(-100%); animation: kdShimmer 1.15s ease-in-out infinite; }
+  @keyframes kdShimmer { 100% { transform: translateX(100%); } }
+  .kd-fade-in { animation: kdFadeIn 0.45s ease both; }
+  @keyframes kdFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .skel-tile { width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0; }
+  .skel-line { height: 12px; }
+  .skel-name { width: 180px; max-width: 55vw; height: 16px; }
+  .skel-verified { width: 130px; margin-top: 8px; }
+  .skel-btn { width: 96px; height: 35px; border-radius: 999px; }
+  .skel-photo { aspect-ratio: 4 / 3; border-radius: 10px; }
+  .skel-photo-1 { width: calc((100% - 8px) / 2); max-width: 340px; aspect-ratio: 4 / 3; border-radius: 10px; }
+  @media (min-width: 640px) { .skel-photo-1 { width: calc((100% - 24px) / 4); } }
+  .skel-sv { height: 300px; border-radius: 10px; }
   /* ---------- multi-location blocks ---------- */
   .kd-loc { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e8edf3; }
   .kd-loc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -206,10 +225,13 @@ function svEmbedHtml(loc) {
   const src = `https://maps.google.com/maps?q=&layer=c&cbll=${loc.lat},${loc.lng}&cbp=11,0,0,0,0&output=svembed`;
   return `<div class="kd-sv"><iframe src="${src}" loading="lazy" title="Street View of ${escHtml(loc.address || "")}" referrerpolicy="no-referrer-when-downgrade"></iframe><div class="kd-sv-cap">From Google Maps Street View</div></div>`;
 }
+function photosStripHtml(photos) {
+  if (!photos || !photos.length) return "";
+  if (photos.length === 1) return `<div class="kd-photos-1"><img src="${photos[0]}" alt="" loading="lazy" /></div>`;
+  return `<div class="kd-photos">${photos.map(src => `<img src="${src}" alt="" loading="lazy" />`).join("")}</div>`;
+}
 function locMediaHtml(loc) {
-  if (loc.photos && loc.photos.length) {
-    return `<div class="kd-photos">${loc.photos.map(src => `<img src="${src}" alt="" loading="lazy" />`).join("")}</div>`;
-  }
+  if (loc.photos && loc.photos.length) return photosStripHtml(loc.photos);
   if (loc.lat != null && loc.lng != null) return svEmbedHtml(loc);
   return "";
 }
@@ -232,9 +254,7 @@ function locBodyHtml(b, loc, idx) {
     ${loc.note ? `<div class="kd-note">${escHtml(loc.note)}</div>` : ""}
     ${locMediaHtml(loc)}`;
 }
-function openDetail(num) {
-  const b = byNum[num];
-  if (!b) return;
+function detailCardHtml(b) {
   const locs = (b.locations && b.locations.length) ? b.locations : null;
   let body = "";
   if (locs && locs.length > 1) {
@@ -267,12 +287,9 @@ function openDetail(num) {
       <div><strong>Direct Line:</strong> <a class="kd-phone" href="tel:${b.tel}">${escHtml(b.phone)}</a></div>
       ${b.address ? `<div class="kd-addr">${escHtml(b.address)}</div>` : ""}
     </div>` : ""}
-    ${b.photos && b.photos.length ? `
-    <div class="kd-photos">
-      ${b.photos.map(src => `<img src="${src}" alt="" loading="lazy" />`).join("")}
-    </div>` : ""}`;
+    ${photosStripHtml(b.photos)}`;
   }
-  document.getElementById("kd-card-slot").innerHTML = `
+  return `
   <div class="kd-card">
     <div class="kd-head">
       <div class="kd-head-left">
@@ -286,9 +303,74 @@ function openDetail(num) {
     </div>
     ${body}
   </div>`;
+}
+
+/* ---------------- skeleton (shown exactly 2s before the real details) ---------------- */
+function skelMediaHtml(loc) {
+  if (loc.photos && loc.photos.length === 1) return `<div class="kd-photos-1"><div class="kd-skel skel-photo-1"></div></div>`;
+  if (loc.photos && loc.photos.length > 1) return `<div class="kd-photos">${loc.photos.map(() => `<div class="kd-skel skel-photo"></div>`).join("")}</div>`;
+  if (loc.lat != null && loc.lng != null) return `<div class="kd-sv"><div class="kd-skel skel-sv"></div></div>`;
+  return "";
+}
+function skelLocBody(loc) {
+  const meta = [];
+  if (loc.address) meta.push(`<div class="kd-skel skel-line" style="width:62%"></div>`);
+  if (loc.hours && loc.hours.length) {
+    meta.push(`<div class="kd-skel skel-line" style="width:44%"></div>`);
+    if (loc.hours.length > 1) meta.push(`<div class="kd-skel skel-line" style="width:38%"></div>`);
+  }
+  return `
+    ${meta.length ? `<div class="kd-meta" style="gap:8px">${meta.join("")}</div>` : ""}
+    <div class="kd-actions"><div class="kd-skel skel-btn"></div><div class="kd-skel skel-btn"></div></div>
+    ${skelMediaHtml(loc)}`;
+}
+function skeletonHtml(b) {
+  const locs = (b.locations && b.locations.length) ? b.locations : null;
+  let body = "";
+  if (locs && locs.length > 1) {
+    body = locs.map(loc => `
+    <div class="kd-loc">
+      <div class="kd-loc-head"><div class="kd-skel skel-line" style="width:120px;height:14px"></div></div>
+      ${skelLocBody(loc)}
+    </div>`).join("");
+  } else if (locs && locs.length === 1) {
+    body = skelLocBody(locs[0]);
+  } else {
+    body = skelLocBody({ address: b.address, hours: b.hours, photos: b.photos, lat: null, lng: null });
+  }
+  return `
+  <div class="kd-card" aria-hidden="true">
+    <div class="kd-head">
+      <div class="kd-head-left">
+        <div class="kd-skel skel-tile"></div>
+        <div style="min-width:0">
+          <div class="kd-skel skel-line skel-name"></div>
+          <div class="kd-skel skel-line skel-verified"></div>
+        </div>
+      </div>
+    </div>
+    ${body}
+  </div>`;
+}
+
+let kdTimer = null;
+let kdWantCall = false;
+function openDetail(num) {
+  const b = byNum[num];
+  if (!b) return;
+  const slot = document.getElementById("kd-card-slot");
+  slot.innerHTML = skeletonHtml(b);
   document.getElementById("view-list").classList.add("hidden");
   document.getElementById("view-detail").classList.remove("hidden");
   window.scrollTo(0, 0);
+  if (kdTimer) clearTimeout(kdTimer);
+  kdTimer = setTimeout(() => {
+    kdTimer = null;
+    slot.innerHTML = detailCardHtml(b);
+    const card = slot.querySelector(".kd-card");
+    if (card) card.classList.add("kd-fade-in");
+    if (kdWantCall) { kdWantCall = false; toggleCall(); }
+  }, 2000);
 }
 function toggleCallLoc(num, idx, btn) {
   const drawer = document.getElementById(`kdDrawer-${num}-${idx}`);
@@ -307,6 +389,8 @@ function toggleCall() {
   }
 }
 function closeDetail() {
+  if (kdTimer) { clearTimeout(kdTimer); kdTimer = null; }
+  kdWantCall = false;
   document.getElementById("view-detail").classList.add("hidden");
   document.getElementById("view-list").classList.remove("hidden");
   window.scrollTo(0, 0);
@@ -316,8 +400,8 @@ renderDirectory();
 const params = new URLSearchParams(location.search);
 if (params.get("cat")) { dirCatFilter = params.get("cat"); applyDirFilter(); }
 if (params.get("biz")) {
+  if (params.get("call") === "1") kdWantCall = true;
   openDetail(parseInt(params.get("biz"), 10));
-  if (params.get("call") === "1") toggleCall();
 }
 </script>
 </body>
