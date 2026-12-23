@@ -1232,7 +1232,10 @@
 
       // Hand off from the CSS glide to one seamless, gently arced flight on
       // the single fluid curve. The glide's end state equals the actor's
-      // natural state, so releasing the CSS animation causes no snap.
+      // natural state, so releasing the CSS animation causes no snap — but
+      // the base style holds opacity 0 (the glide's fill was keeping it at
+      // 1), so pin opacity inline first or the flight would be invisible.
+      kbBagActor.style.opacity = "1";
       kbBagActor.style.animation = "none";
       kbBagActor.classList.add("is-docking");
       const kbFlight = kbBagActor.animate([
