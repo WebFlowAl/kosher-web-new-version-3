@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fast Search — Preview (Demo Waiting Queue)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='42' cy='42' r='30' fill='none' stroke='%231A73E8' stroke-width='10'/%3E%3Cline x1='64' y1='64' x2='90' y2='90' stroke='%231A73E8' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Google Sans", Roboto, Arial, Helvetica, sans-serif;
+    background: #ffffff; color: #202124; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .topbar {
+    width: 100%; padding: 14px 20px; display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid #e8eaed;
+  }
+  .topbar .brand { font-size: 15px; font-weight: 600; color: #202124; letter-spacing: .2px; }
+  .topbar .brand span { color: #1A73E8; }
+  .topbar .tag { margin-left: auto; font-size: 12px; color: #5f6368; }
+  main { width: 100%; max-width: 680px; padding: 28px 18px 60px; }
+  .demo-banner {
+    background: #FEF7E0; border: 1px solid #F9AB00; color: #7A4D00;
+    border-radius: 12px; padding: 12px 16px; font-size: 14px; line-height: 1.5;
+    margin-bottom: 26px;
+  }
+  .demo-banner strong { color: #5F4700; }
+  h1.wordmark {
+    text-align: center; font-size: 44px; font-weight: 500; letter-spacing: -1px; margin: 8px 0 4px;
+  }
+  h1.wordmark .b { color: #1A73E8; } h1.wordmark .g { color: #34A853; }
+  h1.wordmark .y { color: #FBBC05; } h1.wordmark .r { color: #EA4335; }
+  .sub { text-align: center; color: #5f6368; font-size: 15px; margin-bottom: 14px; }
+  .device-badge {
+    display: table; margin: 0 auto 20px; background: #E8F0FE; color: #1A73E8;
+    border: 1px solid #AECBFA; font-size: 13px; font-weight: 600;
+    padding: 6px 14px; border-radius: 999px;
+  }
+  form.ask { display: flex; gap: 10px; margin-bottom: 8px; }
+  .askbox {
+    flex: 1; display: flex; align-items: center; gap: 10px;
+    border: 1px solid #dfe1e5; border-radius: 999px; padding: 0 18px; height: 52px;
+    box-shadow: 0 1px 6px rgba(32,33,36,.08);
+  }
+  .askbox:focus-within { box-shadow: 0 1px 10px rgba(32,33,36,.16); border-color: #AECBFA; }
+  .askbox svg { flex: none; }
+  .askbox input {
+    flex: 1; border: none; outline: none; font-size: 16px; color: #202124; background: transparent;
+  }
+  button.send {
+    background: #1A73E8; color: #fff; border: none; border-radius: 999px;
+    font-size: 15px; font-weight: 600; padding: 0 26px; height: 52px; cursor: pointer;
+  }
+  button.send:hover { background: #1765CC; }
+  button.send:disabled { background: #AECBFA; cursor: default; }
+  section { margin-top: 30px; }
+  section h2 { font-size: 17px; font-weight: 600; color: #202124; margin-bottom: 10px; }
+  .answers-empty, .queue-empty { color: #5f6368; font-size: 14px; line-height: 1.55; }
+  .answers-box {
+    border: 1px solid #e8eaed; border-radius: 14px; padding: 16px 18px; background: #F8F9FA;
+  }
+  .queue-head { display: flex; align-items: center; justify-content: space-between; }
+  button.clear {
+    background: #fff; color: #B3261E; border: 1px solid #dfe1e5; border-radius: 999px;
+    font-size: 13px; font-weight: 600; padding: 7px 16px; cursor: pointer;
+  }
+  button.clear:hover { background: #FCE8E6; }
+  .qitem {
+    border: 1px solid #e8eaed; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; background: #fff;
+  }
+  .qitem .q { font-size: 15.5px; font-weight: 600; color: #202124; word-wrap: break-word; }
+  .qitem .meta { font-size: 12.5px; color: #5f6368; margin-top: 4px; }
+  .qitem .status { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13.5px; color: #7A4D00; font-weight: 600; }
+  .spinner {
+    width: 14px; height: 14px; flex: none; border-radius: 50%;
+    border: 2px solid #F9AB00; border-top-color: transparent;
+    animation: fsq-spin 0.9s linear infinite;
+  }
+  @keyframes fsq-spin { to { transform: rotate(360deg); } }
+  .qitem .reply { margin-top: 8px; font-size: 13.5px; color: #5f6368; }
+  .qitem .note { margin-top: 6px; font-size: 13px; color: #B3261E; }
+  .qitem .note.trying { color: #5f6368; }
+  button.retry {
+    margin-top: 10px; background: #fff; color: #1A73E8; border: 1px solid #AECBFA;
+    border-radius: 999px; font-size: 13px; font-weight: 600; padding: 7px 16px; cursor: pointer;
+  }
+  button.retry:hover { background: #E8F0FE; }
+  button.retry:disabled { color: #9AA0A6; border-color: #e8eaed; cursor: default; }
+  .answer-item {
+    border: 1px solid #AECBFA; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; background: #fff;
+  }
+  .answer-item .aq { font-size: 13px; color: #5f6368; margin-bottom: 6px; }
+  .answer-item .aa { font-size: 15px; color: #202124; line-height: 1.55; white-space: pre-wrap; }
+  footer { margin-top: auto; padding: 18px; font-size: 12px; color: #9AA0A6; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">Kosher<span>Web</span></div>
+    <div class="tag">Fast Search · Preview</div>
+  </div>
+  <main>
+    <div class="demo-banner" id="demoBanner"><strong>Preview — demo waiting queue.</strong> Questions are saved on this device only and will send automatically when the KosherWeb back end returns (expected Jan 1). Nothing is sent anywhere yet.</div>
+
+    <h1 class="wordmark"><span class="b">Fast</span> <span class="g">Search</span></h1>
+    <p class="sub">Ask Muse a question — if the back end is asleep, your question waits safely here.</p>
+    <div class="device-badge" id="deviceBadge">Pretend tablet: TEST-001 (default)</div>
+
+    <form class="ask" id="askForm">
+      <div class="askbox">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" stroke="#9AA0A6" stroke-width="2"/><line x1="15.8" y1="15.8" x2="21" y2="21" stroke="#9AA0A6" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="qInput" type="text" placeholder="Type your question…" autocomplete="off" aria-label="Your question">
+      </div>
+      <button class="send" id="sendBtn" type="submit">Send</button>
+    </form>
+
+    <section id="answersSection">
+      <h2>Answers</h2>
+      <div class="answers-box">
+        <p class="answers-empty" id="answersEmpty">Muse's answer will appear here once the back end is back.</p>
+        <div id="answersList"></div>
+      </div>
+    </section>
+
+    <section id="queueSection">
+      <div class="queue-head">
+        <h2>Waiting queue</h2>
+        <button class="clear" id="clearBtn" type="button">Clear</button>
+      </div>
+      <p class="queue-empty" id="queueEmpty">No questions waiting. Send one above and it will be saved here until the back end returns.</p>
+      <div id="queueList"></div>
+    </section>
+  </main>
+  <footer>KosherWeb Fast Search — preview page. Demo queue only; no question leaves this device yet.</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  // Same chat back end the live kosherweb.app Kosher Chat uses (copied from
+  // the live site's code): base URL + POST /chat { message, history } -> { reply }.
+  var KW_CHAT = "https://kosher-chat-backend.onrender.com";
+  var QUEUE_KEY = 'kw-fastsearch-queue-v1';
+
+  // ---- Pretend-tablet mode (?simDevice=TEST-001) ----
+  var simDevice = null;
+  try { simDevice = new URLSearchParams(window.location.search).get('simDevice'); } catch (e) { /* noop */ }
+  var DEVICE_ID = simDevice ? String(simDevice) : 'TEST-001';
+  var badge = document.getElementById('deviceBadge');
+  badge.textContent = simDevice ? ('Pretend tablet: ' + DEVICE_ID) : 'Pretend tablet: TEST-001 (default)';
+
+  // ---- Local queue (localStorage) ----
+  function loadQueue() {
+    try {
+      var raw = localStorage.getItem(QUEUE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveQueue() {
+    try { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); } catch (e) { /* storage full/blocked */ }
+  }
+  var queue = loadQueue();
+
+  function fmtTime(ts) {
+    try {
+      return new Date(ts).toLocaleString('en-US', {
+        weekday: 'short', month: 'short', day: 'numeric',
+        hour: 'numeric', minute: '2-digit'
+      });
+    } catch (e) { return new Date(ts).toISOString(); }
+  }
+
+  // ---- Send attempt: the one doorway to Muse ----
+  // Tries the real back end. While the back end is suspended this honestly
+  // fails: the item stays in the queue as "Waiting to send" — no fake
+  // success and no fake reply is ever shown.
+  function dispatchToMuse(entry) {
+    entry.trying = true;
+    entry.note = 'Trying to send…';
+    render();
+    var fail = function () {
+      entry.trying = false;
+      entry.status = 'waiting';
+      entry.note = 'Back end not reachable yet — still saved';
+      saveQueue();
+      render();
+    };
+    if (typeof fetch !== 'function') { fail(); return; }
+    var ctrl = null, timer = null;
+    if (typeof AbortController !== 'undefined') {
+      ctrl = new AbortController();
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { /* noop */ } }, 20000);
+    }
+    var done = function () { if (timer) clearTimeout(timer); };
+    fetch(KW_CHAT.replace(/\/+$/, '') + '/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: entry.question, history: [], deviceId: entry.device }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (!res || !res.ok) throw new Error('chat request failed');
+      return res.json();
+    }).then(function (data) {
+      done();
+      var reply = data && typeof data.reply === 'string' ? data.reply.trim() : '';
+      if (!reply) throw new Error('chat reply empty');
+      entry.trying = false;
+      entry.status = 'answered';
+      entry.reply = reply;
+      entry.note = '';
+      saveQueue();
+      render();
+    }).catch(function () { done(); fail(); });
+  }
+
+  // ---- Rendering ----
+  var queueList = document.getElementById('queueList');
+  var queueEmpty = document.getElementById('queueEmpty');
+  var answersList = document.getElementById('answersList');
+  var answersEmpty = document.getElementById('answersEmpty');
+  var clearBtn = document.getElementById('clearBtn');
+
+  function render() {
+    queueList.innerHTML = '';
+    answersList.innerHTML = '';
+    var waiting = queue.filter(function (e) { return e.status !== 'answered'; });
+    var answered = queue.filter(function (e) { return e.status === 'answered'; });
+
+    queueEmpty.style.display = waiting.length ? 'none' : '';
+    clearBtn.style.display = queue.length ? '' : 'none';
+    answersEmpty.style.display = answered.length ? 'none' : '';
+
+    waiting.forEach(function (entry) {
+      var item = document.createElement('div');
+      item.className = 'qitem';
+
+      var q = document.createElement('div');
+      q.className = 'q';
+      q.textContent = entry.question;
+      item.appendChild(q);
+
+      var meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = fmtTime(entry.time) + ' · Device: ' + entry.device;
+      item.appendChild(meta);
+
+      var status = document.createElement('div');
+      status.className = 'status';
+      var spin = document.createElement('span');
+      spin.className = 'spinner';
+      status.appendChild(spin);
+      var st = document.createElement('span');
+      st.textContent = 'Waiting to send';
+      status.appendChild(st);
+      item.appendChild(status);
+
+      var reply = document.createElement('div');
+      reply.className = 'reply';
+      reply.textContent = 'Waiting for the back end';
+      item.appendChild(reply);
+
+      if (entry.note) {
+        var note = document.createElement('div');
+        note.className = 'note' + (entry.trying ? ' trying' : '');
+        note.textContent = entry.note;
+        item.appendChild(note);
+      }
+
+      var retry = document.createElement('button');
+      retry.className = 'retry';
+      retry.type = 'button';
+      retry.textContent = 'Try Again';
+      retry.disabled = !!entry.trying;
+      retry.addEventListener('click', function () { dispatchToMuse(entry); });
+      item.appendChild(retry);
+
+      queueList.appendChild(item);
+    });
+
+    answered.forEach(function (entry) {
+      var box = document.createElement('div');
+      box.className = 'answer-item';
+      var aq = document.createElement('div');
+      aq.className = 'aq';
+      aq.textContent = 'You asked: ' + entry.question;
+      box.appendChild(aq);
+      var aa = document.createElement('div');
+      aa.className = 'aa';
+      aa.textContent = entry.reply || '';
+      box.appendChild(aa);
+      answersList.appendChild(box);
+    });
+  }
+
+  // ---- Send ----
+  var form = document.getElementById('askForm');
+  var input = document.getElementById('qInput');
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    var entry = {
+      id: 'q' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36),
+      question: text,
+      time: Date.now(),
+      device: DEVICE_ID,
+      status: 'waiting',
+      note: '',
+      trying: false
+    };
+    queue.push(entry);
+    saveQueue();
+    render();
+    dispatchToMuse(entry);
+  });
+
+  // ---- Clear (fresh start) ----
+  clearBtn.addEventListener('click', function () {
+    if (!queue.length) return;
+    if (!window.confirm('Clear the waiting queue? All saved questions will be removed from this device.')) return;
+    queue = [];
+    saveQueue();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
