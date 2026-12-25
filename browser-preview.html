@@ -5632,7 +5632,17 @@ function playKwIntro() {
   }, 1020);
   setTimeout(finish, 2400);
 }
-window.addEventListener('load', function() { setTimeout(playKwIntro, 80); });
+window.addEventListener('load', function() {
+  function tryPlay() { var v = document.getElementById('view-browser'); if (v && !v.classList.contains('hidden')) { setTimeout(playKwIntro, 150); } }
+  ['kwlBrowser', 'kwbOpenBrowser'].forEach(function(name) {
+    var orig = window[name];
+    if (typeof orig === 'function' && !orig.__kwIntroWrapped) {
+      var w = function() { var r = orig.apply(this, arguments); tryPlay(); return r; };
+      w.__kwIntroWrapped = true; window[name] = w;
+    }
+  });
+  tryPlay();
+});
 </script>
 </body>
 </html>
