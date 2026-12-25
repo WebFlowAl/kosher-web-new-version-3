@@ -829,7 +829,7 @@ function bubbleHTML(chat, m){
     inner += '<div class="media-box" style="aspect-ratio:'+m.media.w+'/'+m.media.h+'">'
       + '<img src="'+esc(m.media.src)+'" alt="Shared photo" loading="lazy" decoding="async" class="'+(checking?"":"blurup")+'" '+(checking?'style="filter:blur(18px) brightness(.75)"':"")+'>'
       + (checking ? '<div class="media-check"><div class="spin"></div><span>Checking safety…</span></div>' : "")
-      + '<span class="media-approved-tag">'+IC.checkSm+' Filter approved</span></div>';
+      + '<span class="media-approved-tag'+(m._approvedShown?" show":"")+'">'+IC.checkSm+' Filter approved</span></div>';
   }
   if(m.type==="voice" && m.voice){
     const bars = m.voice.peaks.map(p=>'<i style="height:'+Math.max(14,Math.round(p*100))+'%"></i>').join("");
@@ -870,7 +870,7 @@ function updateBubbleMeta(m){
   const meta = b.querySelector(".meta"); if(meta) meta.innerHTML = fmtTime(m.ts) + " " + ticksHTML(m.status);
 }
 function approveMedia(chat, m){
-  m.media.state = "approved"; save();
+  m.media.state = "approved"; m._approvedShown = true; save();
   const b = colEl.querySelector('[data-mid="'+m.id+'"]'); if(!b) return;
   const chk = b.querySelector(".media-check");
   if(chk){ chk.classList.add("gone"); setTimeout(()=>chk.remove(), 220); }
@@ -1014,7 +1014,9 @@ inp.addEventListener("input", ()=>{
   if(chat){ chat.draft = inp.value; save(); renderList(); }
 });
 inp.addEventListener("keydown", e=>{
-  if(e.key==="Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches){
+  /* Desktop / hardware keyboard: Enter sends, Shift+Enter = newline.
+     Touch-primary devices (pointer: coarse): Enter inserts a newline. */
+  if(e.key==="Enter" && !e.shiftKey && !window.matchMedia("(pointer:coarse)").matches){
     e.preventDefault(); sendCurrent();
   }
 });
