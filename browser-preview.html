@@ -1373,8 +1373,25 @@
       .kwc-log { scroll-behavior: auto; }
     }
   </style>
+
+<style>
+/* Icon intro (owner 2026-12-24): GLASS version first, bigger, with shine — then FLAT stays */
+.kw-intro { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; pointer-events: none; }
+.kw-intro .kw-intro-stage { position: relative; }
+.kw-intro img.kw-intro-glass, .kw-intro img.kw-intro-flat { display: block; width: 100%; height: auto; }
+.kw-intro img.kw-intro-flat { position: absolute; inset: 0; opacity: 0; }
+.kw-intro .kw-intro-shine { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;
+  mask-size: contain; mask-repeat: no-repeat; mask-position: center; }
+.kw-intro .kw-intro-shine::before { content: ''; position: absolute; top: -25%; bottom: -25%; width: 42%; left: -65%;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.6) 50%, rgba(255,255,255,0) 100%);
+  transform: skewX(-18deg); }
+.kw-intro.playing .kw-intro-shine::before { animation: kwIntroShine 1.1s ease .2s 1 both; }
+@keyframes kwIntroShine { to { left: 135%; } }
+</style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+<div class="kw-intro" id="kwIntro" aria-hidden="true"><div class="kw-intro-stage" style="width:190px"><img class="kw-intro-glass" src="assets/intro/browser-glass.png" alt=""><img class="kw-intro-flat" src="assets/intro/browser-flat.png" alt=""><div class="kw-intro-shine" style="-webkit-mask-image:url('assets/intro/browser-glass.png');mask-image:url('assets/intro/browser-glass.png')"></div></div></div>
 
   <!-- =========================================================================
        1. SNAPPY 0.5-SECOND PURE WHITE SPLASH SCREEN
@@ -2190,7 +2207,7 @@
             <p>Build: preview</p>
           </div>
           <div class="kwb-wordmark">
-            <img class="kwb-appicon" src="assets/kosher-browser-icon.jpg" alt="" />
+            <img class="kwb-appicon" id="kwbAppIcon" src="assets/intro/browser-flat.png" alt="" />
             <svg class="kwb-klogo" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <path d="M40 72 C40 66, 44 60, 50 56 L108 24 C115 20, 122 25, 119 33 L82 146 C79 154, 70 156, 62 152 L44 143 C41 141, 40 138, 40 134 Z" fill="#4285F4"/>
               <path d="M137 25 C142 18, 152 18, 159 23 L214 60 C222 65, 222 76, 215 82 L162 122 C156 126, 148 127, 141 127 L102 127 C94 127, 90 118, 94 111 Z" fill="#EA4335"/>
@@ -5576,5 +5593,46 @@ updateCaret();
 })();
   
   </script>
+
+<script>
+function playKwIntro() {
+  var target = document.getElementById('kwbAppIcon');
+  var ov = document.getElementById('kwIntro');
+  if (!target || !ov) return;
+  var stage = ov.querySelector('.kw-intro-stage');
+  var glass = ov.querySelector('.kw-intro-glass');
+  var flat = ov.querySelector('.kw-intro-flat');
+  stage.getAnimations().forEach(function(a){ a.cancel(); });
+  glass.getAnimations().forEach(function(a){ a.cancel(); });
+  flat.getAnimations().forEach(function(a){ a.cancel(); });
+  ov.classList.remove('playing'); void ov.offsetWidth; ov.classList.add('playing');
+  ov.style.display = 'flex';
+  target.style.opacity = '0';
+  var done = false;
+  function finish() { if (done) return; done = true; ov.style.display = 'none'; ov.classList.remove('playing'); target.style.opacity = '1'; }
+  stage.animate([
+    { transform: 'scale(.7)', opacity: 0 },
+    { transform: 'scale(1.045)', opacity: 1, offset: .55 },
+    { transform: 'scale(1)', opacity: 1 }
+  ], { duration: 950, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
+  setTimeout(function() {
+    var s = stage.getBoundingClientRect(), b = target.getBoundingClientRect();
+    if (!s.width || !b.width) { finish(); return; }
+    var dx = (b.left + b.width / 2) - (s.left + s.width / 2);
+    var dy = (b.top + b.height / 2) - (s.top + s.height / 2);
+    var sc = b.width / s.width;
+    var fly = stage.animate([
+      { transform: 'translate(0px,0px) scale(1)' },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')' }
+    ], { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+    glass.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 430, fill: 'forwards' });
+    flat.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 430, fill: 'forwards' });
+    fly.onfinish = finish;
+    setTimeout(finish, 750);
+  }, 1020);
+  setTimeout(finish, 2400);
+}
+window.addEventListener('load', function() { setTimeout(playKwIntro, 80); });
+</script>
 </body>
 </html>
