@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Product Control — Private</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: Roboto, "Segoe UI", Arial, sans-serif; background: #f8f9fa; color: #202124; padding-bottom: 150px; }
+  header.top { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #dadce0; padding: 14px 16px 12px; box-shadow: 0 1px 4px rgba(60,64,67,.12); }
+  header.top h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; }
+  header.top .priv { margin: 0 0 12px; font-size: 14px; color: #b3261e; font-weight: 600; }
+  .searchwrap { display: flex; }
+  #search { flex: 1; font-size: 17px; padding: 13px 18px; border: 1px solid #dadce0; border-radius: 24px; outline: none; background: #f1f3f4; -webkit-appearance: none; appearance: none; }
+  #search:focus { background: #fff; border-color: #1a73e8; box-shadow: 0 1px 6px rgba(32,33,36,.18); }
+  main { max-width: 1020px; margin: 0 auto; padding: 14px 12px 0; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .card { display: flex; gap: 12px; background: #fff; border: 2px solid #e8eaed; border-radius: 14px; padding: 10px; }
+  .card.is-del { border-color: #d93025; background: #fef7f6; }
+  .card.is-off { border-color: #f9ab00; background: #fffdf5; }
+  .ph { position: relative; flex: 0 0 108px; width: 108px; height: 108px; }
+  .ph img { width: 108px; height: 108px; object-fit: cover; border-radius: 10px; display: block; background: #f1f3f4; }
+  .card.is-del .ph img { opacity: .45; }
+  .xbtn { position: absolute; top: -8px; right: -8px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; background: #5f6368; color: #fff; font-size: 17px; line-height: 1; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 0; }
+  .card.is-del .xbtn { background: #d93025; }
+  .info { flex: 1; min-width: 0; }
+  .coderow { display: flex; align-items: baseline; gap: 10px; }
+  .code { font-size: 20px; font-weight: 700; color: #b3261e; letter-spacing: .5px; }
+  .price { font-size: 16px; font-weight: 600; color: #137333; }
+  .info h3 { font-size: 16px; margin: 3px 0 4px; font-weight: 600; line-height: 1.25; }
+  .deliv { font-size: 13px; color: #5f6368; margin: 0 0 8px; line-height: 1.35; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .btn { display: inline-block; padding: 9px 14px; border-radius: 20px; border: 1px solid #1a73e8; color: #1a73e8; font-size: 14px; font-weight: 600; text-decoration: none; background: #fff; }
+  .btn:active { background: #e8f0fe; }
+  .livewrap { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; cursor: pointer; padding: 6px 0 2px; }
+  .livewrap input { width: 27px; height: 27px; accent-color: #1a73e8; cursor: pointer; flex: 0 0 auto; }
+  .tag { display: none; font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 10px; margin-left: 8px; vertical-align: middle; }
+  .tag-del { background: #d93025; color: #fff; }
+  .tag-off { background: #f9ab00; color: #202124; }
+  .card.is-del .tag-del { display: inline-block; }
+  .card.is-off .tag-off { display: inline-block; }
+  #nomatch { display: none; text-align: center; color: #5f6368; font-size: 16px; padding: 26px 10px; }
+  section.candidates { max-width: 1020px; margin: 22px auto 0; padding: 0 12px; }
+  .candidates .box { background: #fff; border: 2px dashed #dadce0; border-radius: 14px; padding: 16px; }
+  .candidates h2 { font-size: 19px; margin: 0 0 6px; }
+  .candidates p { margin: 0; color: #5f6368; font-size: 15px; }
+  .summarybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 1px solid #dadce0; box-shadow: 0 -1px 6px rgba(60,64,67,.15); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .counts { font-size: 16.5px; text-align: center; margin-bottom: 9px; }
+  .counts b { font-size: 18px; }
+  .barbtns { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  #copyBtn { background: #1a73e8; color: #fff; border: 0; font-size: 16.5px; font-weight: 600; padding: 13px 26px; border-radius: 24px; cursor: pointer; }
+  #copyBtn:active { background: #1765cc; }
+  #resetBtn { background: none; border: 0; color: #1a73e8; font-size: 14.5px; text-decoration: underline; cursor: pointer; padding: 10px 6px; }
+  #picksWrap { max-width: 1020px; margin: 16px auto 0; padding: 0 12px; display: none; }
+  #picksWrap.show { display: block; }
+  #picksWrap label { font-size: 15px; font-weight: 600; display: block; margin-bottom: 6px; }
+  #picks { width: 100%; font-size: 15.5px; font-family: inherit; border: 1px solid #dadce0; border-radius: 10px; padding: 10px; background: #fff; }
+  #copyMsg { color: #137333; font-weight: 600; font-size: 14.5px; margin-top: 6px; min-height: 18px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Product Control</h1>
+  <p class="priv">Private control page — not part of the website. Source links stay here only.</p>
+  <div class="searchwrap"><input id="search" type="search" inputmode="search" placeholder="Search by name or code — try 017 or beanie" aria-label="Search products"></div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <div id="nomatch">No items match your search.</div>
+  <div id="picksWrap">
+    <label for="picks">Your picks — copy this and paste it to me on WhatsApp:</label>
+    <textarea id="picks" readonly rows="5"></textarea>
+    <div id="copyMsg"></div>
+  </div>
+</main>
+<section class="candidates">
+  <div class="box">
+    <h2>New candidates</h2>
+    <p>New pieces I find will appear here — check the ones you want added.</p>
+  </div>
+</section>
+<div class="summarybar">
+  <div class="counts">Keep live <b id="cKeep">60</b> &nbsp;·&nbsp; Take off <b id="cOff">0</b> &nbsp;·&nbsp; Delete <b id="cDel">0</b></div>
+  <div class="barbtns">
+    <button id="copyBtn" type="button">Copy my picks</button>
+    <button id="resetBtn" type="button">Reset all marks</button>
+  </div>
+</div>
+<script>
+var ITEMS = [{"code": "001", "name": "Knit Bear-Ear Baby Beanie", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-1.jpg", "src": "https://www.aliexpress.us/item/3256809646673979.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "002", "name": "Baby Hat, Mittens & Socks Set", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-2.jpg", "src": "https://www.aliexpress.us/item/3256813127792771.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "003", "name": "Baby Crawling Knee Pads", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-3.jpg", "src": "https://www.aliexpress.us/item/3256813243601928.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "004", "name": "Cotton Baby Romper", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-4.jpg", "src": "https://www.aliexpress.us/item/3256807900852361.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "005", "name": "Waterproof Silicone Baby Bib", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-5.jpg", "src": "https://www.aliexpress.us/item/3256811799678141.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "006", "name": "Muslin Baby Blanket", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-6.jpg", "src": "https://www.aliexpress.us/item/3256805816174130.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "007", "name": "Lace Ruffle Baby Socks", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-7.jpg", "src": "https://www.aliexpress.us/item/2255800897437785.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "008", "name": "Anti-Scratch Baby Mittens", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/variants/item-8-1.jpg", "src": "https://www.aliexpress.us/item/3256806046790069.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "009", "name": "Bow Baby Headband", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-9.jpg", "src": "https://www.aliexpress.us/item/3256813587515869.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "010", "name": "Lace Ruffle Baby Bonnet", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/clothing-4.webp", "src": "https://www.aliexpress.us/item/3256806604995450.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "011", "name": "Baby Mittens & Socks Set", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/clothing-6.webp", "src": "https://www.aliexpress.us/item/3256809613855595.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "012", "name": "Baby Thick Warm Socks — 3 Pairs", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/clothing-8.webp", "src": "https://www.aliexpress.us/item/3256809604728317.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "013", "name": "Ruffle Baby Socks", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-13.jpg", "src": "https://www.aliexpress.us/item/3256806080904256.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "014", "name": "Printed Bandana Bib", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-14.jpg", "src": "https://www.aliexpress.us/item/3256807809152224.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "015", "name": "Newborn Sleep Cap", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-15.jpg", "src": "https://www.aliexpress.us/item/3256807473095366.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "016", "name": "Retro Baby Boots", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-16.jpg", "src": "https://www.aliexpress.us/item/3256807689645729.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "017", "name": "Solid Cotton Baby Socks", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-17.jpg", "src": "https://www.aliexpress.us/item/3256808256462130.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "018", "name": "Bear Romper & Hat Set", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-18.jpg", "src": "https://www.aliexpress.us/item/3256805483439642.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "019", "name": "Newborn Cotton Hat", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-19.jpg", "src": "https://www.aliexpress.us/item/3256807057939272.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "020", "name": "Bear-Ear Knit Beanie", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-20.jpg", "src": "https://www.aliexpress.us/item/3256813570172667.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "021", "name": "Wool Baby Mittens", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-21.jpg", "src": "https://www.aliexpress.us/item/3256808117406485.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "022", "name": "Coral Fleece Baby Mittens", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-22.jpg", "src": "https://www.aliexpress.us/item/3256804760360797.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "023", "name": "Soft Knit Baby Hat", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-24.jpg", "src": "https://www.aliexpress.us/item/3256809594261354.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "024", "name": "Baby Leggings", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-25.jpg", "src": "https://www.aliexpress.us/item/3256807011758202.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "025", "name": "Knee-High Baby Socks", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-26.jpg", "src": "https://www.aliexpress.us/item/3256806795115918.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "026", "name": "Flower Headband Set — 3 Pieces", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-27.jpg", "src": "https://www.aliexpress.us/item/3256805182146268.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "027", "name": "Cotton Bandana Bib", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-28.jpg", "src": "https://www.aliexpress.us/item/3256803949086947.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "028", "name": "Gauze Triangle Bib", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-29.jpg", "src": "https://www.aliexpress.us/item/3256802383460747.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "029", "name": "Cotton Baby Pants", "sell": "$10.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-30.jpg", "src": "https://www.aliexpress.us/item/3256808411783293.html", "delivery": "Delivery: not recorded — check the item page"}, {"code": "030", "name": "Ribbed Knit Baby Sweater Romper", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-42.jpg", "src": "https://www.aliexpress.us/item/3256810016276941.html", "delivery": "Delivery: source shipping $9.42 (recorded) · arrival days not recorded — check the item page"}, {"code": "031", "name": "Solid Knit Pullover Sweater", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-43.jpg", "src": "https://www.aliexpress.us/item/3256809000682987.html", "delivery": "Delivery: source shipping $10.26 (recorded) · arrival days not recorded — check the item page"}, {"code": "032", "name": "Infant Crew-Neck Sweater Pullover", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-44.jpg", "src": "https://www.aliexpress.us/item/3256807326708213.html", "delivery": "Delivery: source shipping $7.82 (recorded) · arrival days not recorded — check the item page"}, {"code": "033", "name": "Ribbed Knit Newborn Sweater Romper", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-45.jpg", "src": "https://www.aliexpress.us/item/3256809624181500.html", "delivery": "Delivery: source shipping $7.58 (recorded) · arrival days not recorded — check the item page"}, {"code": "034", "name": "Heart-Print Baby Sweater Cardigan", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-46.jpg", "src": "https://www.aliexpress.us/item/3256809599744056.html", "delivery": "Delivery: source shipping $5.86 (recorded) · arrival days not recorded — check the item page"}, {"code": "035", "name": "Toddler Cotton Sweater Cardigan", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-47.jpg", "src": "https://www.aliexpress.us/item/3256805580268785.html", "delivery": "Delivery: source shipping free over $10 (recorded) · arrival days not recorded — check the item page"}, {"code": "036", "name": "Fuzzy Bear Hooded Baby Jacket", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-48.jpg", "src": "https://www.aliexpress.us/item/3256813378890142.html", "delivery": "Delivery: source shipping $6.51 (recorded) · arrival days not recorded — check the item page"}, {"code": "037", "name": "Baby Winter Fuzzy Coat — Bear Hood", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-49.jpg", "src": "https://www.aliexpress.us/item/3256809548728511.html", "delivery": "Delivery: source shipping $7.07 (recorded) · arrival days not recorded — check the item page"}, {"code": "038", "name": "Hooded Knit Baby Sweater Coat", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-50.jpg", "src": "https://www.aliexpress.us/item/3256809000784624.html", "delivery": "Delivery: source shipping $9.85 (recorded) · arrival days not recorded — check the item page"}, {"code": "039", "name": "Kids Cotton Pajama Set — Small Prints", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-51.jpg", "src": "https://www.aliexpress.us/item/3256807159705324.html", "delivery": "Delivery: source shipping $8.77 (recorded) · arrival days not recorded — check the item page"}, {"code": "040", "name": "Infant Solid Cotton Pajama Set", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-53.jpg", "src": "https://www.aliexpress.us/item/3256807884410391.html", "delivery": "Delivery: source shipping $9.15 (recorded) · arrival days not recorded — check the item page"}, {"code": "041", "name": "Newborn Footed Zipper Pajamas — Solid", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-54.jpg", "src": "https://www.aliexpress.us/item/3256808813138677.html", "delivery": "Delivery: source shipping $7.55 (recorded) · arrival days not recorded — check the item page"}, {"code": "042", "name": "Newborn Footed Zipper Pajamas — Dot Print", "sell": "$20.00", "img": "https://kosherweb.app/assets/kosher-shop/baby-deals/item-55.jpg", "src": "https://www.aliexpress.us/item/3256811849840294.html", "delivery": "Delivery: source shipping free over $10 (recorded) · arrival days not recorded — check the item page"}, {"code": "043", "name": "Solid Wood Shoe Stool", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/a1-main.jpg", "src": "https://www.aliexpress.us/item/3256806660259182.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "044", "name": "C-Shaped Side Table", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/a2-white.jpg", "src": "https://www.aliexpress.us/item/3256811730004760.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "045", "name": "Round Wood Coffee Table", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/a3-main.jpg", "src": "https://www.aliexpress.us/item/3256810505413281.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "046", "name": "Round 2-Tier End Table", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/a4-brown.jpg", "src": "https://www.aliexpress.us/item/3256813562142473.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "047", "name": "2-Drawer Fabric Nightstand", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/c1-nightstand-black.jpg", "src": "https://www.aliexpress.us/item/3256812184463102.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "048", "name": "2-Tier Bamboo Storage Rack", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/c2-bamboo-m.jpg", "src": "https://www.aliexpress.us/item/3256812621463153.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "049", "name": "2-Tier Metal Countertop Shelf", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/c3-shelf-walnut.jpg", "src": "https://www.aliexpress.us/item/3256811871824314.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "050", "name": "2-Tier Under Sink Organizer", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/c4-undersink-black.jpg", "src": "https://www.aliexpress.us/item/3256813149933577.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "051", "name": "Metal Frame Computer Desk", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/c6-desk-black.jpg", "src": "https://www.aliexpress.us/item/3256811619974657.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "052", "name": "Tiered Plant Stand", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/d1-plantstand-white.jpg", "src": "https://www.aliexpress.us/item/3256810158960711.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "053", "name": "Coat Rack 14 Hooks", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/d4-coatrack-white.jpg", "src": "https://www.aliexpress.us/item/3256812564989347.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "054", "name": "Iron Plant Pot Rack", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/d5-plantrack-white.jpg", "src": "https://www.aliexpress.us/item/3256812309764361.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "055", "name": "6-Cube Storage Organizer", "sell": "$80.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/b1-white.jpg", "src": "https://www.aliexpress.us/item/3256810034329339.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "056", "name": "Leather Storage Ottoman Bench", "sell": "$80.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/c5-ottoman-black.jpg", "src": "https://www.aliexpress.us/item/3256811531887516.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "057", "name": "Tall 6-Drawer Dresser", "sell": "$80.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/b2-grey.jpg", "src": "https://www.aliexpress.us/item/3256812407935746.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "058", "name": "Wood Shoe Cabinet Bench", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/e1-shoebench-wood.jpg", "src": "https://www.aliexpress.us/item/3256812753650531.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "059", "name": "4-Drawer Storage Dresser", "sell": "$65.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/e2-dresser-grey.jpg", "src": "https://www.aliexpress.us/item/3256811467710836.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}, {"code": "060", "name": "Coat Rack with Shoe Bench", "sell": "$80.00", "img": "https://kosherweb.app/assets/kosher-shop/furniture/e3-coatbench-brown.jpg", "src": "https://www.aliexpress.us/item/3256812655605039.html", "delivery": "Delivery: free US shipping (recorded) · arrival days not recorded — check the item page"}];
+var LS_KEY = "kwOwnerControlV1";
+var state = {};
+try { state = JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {}; } catch (e) { state = {}; }
+
+function st(code) { return state[code] || { live: true, del: false }; }
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+var grid = document.getElementById("grid");
+ITEMS.forEach(function (it) {
+  var card = document.createElement("article");
+  card.className = "card";
+  card.id = "card-" + it.code;
+  card.setAttribute("data-code", it.code);
+  card.setAttribute("data-search", (it.code + " " + it.name).toLowerCase());
+  card.innerHTML =
+    '<div class="ph"><img loading="lazy" alt="">' +
+    '<button type="button" class="xbtn" aria-label="Mark item ' + it.code + ' to delete">✕</button></div>' +
+    '<div class="info">' +
+      '<div class="coderow"><span class="code">' + it.code + '</span><span class="price">' + it.sell + '</span>' +
+      '<span class="tag tag-del">To delete</span><span class="tag tag-off">Take off the website</span></div>' +
+      '<h3></h3>' +
+      '<p class="deliv"></p>' +
+      '<div class="links"><a class="btn src" target="_blank" rel="noopener">Source page</a>' +
+      '<a class="btn" href="https://kosherweb.app" target="_blank" rel="noopener">On the website</a></div>' +
+      '<label class="livewrap"><input type="checkbox" class="livechk"><span>Live on website</span></label>' +
+    '</div>';
+  card.querySelector("img").src = it.img;
+  card.querySelector("img").alt = it.name;
+  card.querySelector("h3").textContent = it.name;
+  card.querySelector(".deliv").textContent = it.delivery;
+  card.querySelector(".src").href = it.src;
+  grid.appendChild(card);
+});
+
+function refresh() {
+  var keep = 0, off = 0, del = 0, lines = [];
+  ITEMS.forEach(function (it) {
+    var s = st(it.code);
+    var card = document.getElementById("card-" + it.code);
+    card.querySelector(".livechk").checked = !!s.live;
+    card.classList.toggle("is-del", !!s.del);
+    card.classList.toggle("is-off", !s.del && !s.live);
+    if (s.del) { del++; lines.push(it.code + " — DELETE"); }
+    else if (!s.live) { off++; lines.push(it.code + " — TAKE OFF the website"); }
+    else keep++;
+  });
+  document.getElementById("cKeep").textContent = keep;
+  document.getElementById("cOff").textContent = off;
+  document.getElementById("cDel").textContent = del;
+  var txt = lines.length
+    ? "My picks from the control page:\n" + lines.join("\n") + "\n(Everything else stays as is.)"
+    : "No changes — everything stays as is.";
+  document.getElementById("picks").value = txt;
+  document.getElementById("picksWrap").classList.toggle("show", lines.length > 0);
+  return txt;
+}
+
+grid.addEventListener("change", function (e) {
+  if (!e.target.classList.contains("livechk")) return;
+  var card = e.target.closest(".card");
+  var code = card.getAttribute("data-code");
+  var s = st(code); s.live = e.target.checked; state[code] = s; save(); refresh();
+});
+grid.addEventListener("click", function (e) {
+  if (!e.target.classList.contains("xbtn")) return;
+  var card = e.target.closest(".card");
+  var code = card.getAttribute("data-code");
+  var s = st(code); s.del = !s.del; state[code] = s; save(); refresh();
+});
+
+var search = document.getElementById("search");
+function doSearch() {
+  var q = search.value.trim().toLowerCase();
+  var visible = 0;
+  ITEMS.forEach(function (it) {
+    var card = document.getElementById("card-" + it.code);
+    var show = !q || card.getAttribute("data-search").indexOf(q) !== -1;
+    card.style.display = show ? "" : "none";
+    if (show) visible++;
+  });
+  document.getElementById("nomatch").style.display = visible ? "none" : "block";
+}
+search.addEventListener("input", doSearch);
+search.addEventListener("search", doSearch);
+
+document.getElementById("copyBtn").addEventListener("click", function () {
+  var txt = refresh();
+  var msg = document.getElementById("copyMsg");
+  document.getElementById("picksWrap").classList.add("show");
+  function done() { msg.textContent = "Copied — now paste it to me on WhatsApp."; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done, function () { fallback(); });
+  } else fallback();
+  function fallback() {
+    var ta = document.getElementById("picks");
+    ta.focus(); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { msg.textContent = "Copy the text above and paste it to me on WhatsApp."; }
+  }
+});
+document.getElementById("resetBtn").addEventListener("click", function () {
+  if (!confirm("Reset all marks? Every item goes back to Live, nothing deleted.")) return;
+  state = {}; save(); refresh();
+  document.getElementById("copyMsg").textContent = "All marks reset.";
+});
+
+refresh();
+</script>
+</body>
+</html>
