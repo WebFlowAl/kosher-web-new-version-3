@@ -1192,7 +1192,7 @@ msgCol.addEventListener('click',e=>{
  const sp=e.target.closest('[data-speed]');if(sp){const m=findMsg(sp.dataset.speed);if(m)cycleSpeed(m);return;}
  const gt=e.target.closest('[data-grid]');if(gt){const m=findMsg(gt.dataset.midRef);if(m)openViewer(m.media[+gt.dataset.grid],'Photo · '+(chat(activeId)||{}).name);return;}
  const ph=e.target.closest('[data-photo]');if(ph){openViewer(ph.src,ph.dataset.photo);return;}
- const rp=e.target.closest('[data-reaction]');if(rp){const m=findMsg(rp.dataset.reaction);if(m){const r=m.getBoundingClientRect();const app=$('#app').getBoundingClientRect();openReactionBar(m,r.left-app.left,r.top-app.top);}return;}
+ const rp=e.target.closest('[data-reaction]');if(rp){const m=findMsg(rp.dataset.reaction);if(m){const r=rp.getBoundingClientRect();const app=$('#app').getBoundingClientRect();openReactionBar(m,r.left-app.left,r.top-app.top);}return;}
  const chk=e.target.closest('[data-check]');if(chk&&selectMode){toggleSelect(chk.dataset.check);return;}
  const bub=e.target.closest('[data-bubble]');if(bub){if(lpFired){lpFired=false;return;}
    if(selectMode){toggleSelect(bub.dataset.bubble);return;}
