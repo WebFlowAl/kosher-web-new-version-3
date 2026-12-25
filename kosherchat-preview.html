@@ -858,6 +858,13 @@ function renderFiltered(){
  :'<div class="list-empty">Nothing held right now.</div>';
  const b=$('#filtered-badge');b.textContent=S.filtered.length;b.classList.toggle('show',S.filtered.length>0);
 }
+function renderCalls(){
+ $('#calls-list').innerHTML=S.calls.map(cl=>{const c=chat(cl.chat);if(!c)return'';
+  const arrow=cl.dir==='missed'?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg>'
+   :cl.dir==='in'?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M17 7L7 17M15 17H7V9"/></svg>'
+   :'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+  return '<div class="call-row"><span class="avatar-c" style="background:'+c.color+'">'+esc(initials(c.name))+'</span><div class="call-main"><div class="call-name">'+esc(c.name)+'</div><div class="call-meta'+(cl.dir==='missed'?' missed':'')+'">'+arrow+esc(cl.meta)+'</div></div><button class="call-ic" data-call="'+c.id+'" aria-label="Call back"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button></div>';}).join('');
+}
 /* ---------- thread rendering ---------- */
 let unreadAtOpen=0, simDone=false, fabNew=0;
 const playState={mid:null,t:0,playing:false,speed:1,timer:null};
@@ -1245,7 +1252,7 @@ $('#menu-btn').addEventListener('click',()=>{const r=$('#menu-btn').getBoundingC
 $('#head-menu').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;closeOverlays();
  if(b.dataset.act==='theme')toggleTheme();if(b.dataset.act==='lock')lockApp();if(b.dataset.act==='reset')resetDemo();});
 $('#new-chat-btn').addEventListener('click',()=>toast('New chats start from approved contacts (demo)'));
-$$('#calls-list').addEventListener('click',e=>{const b=e.target.closest('[data-call]');if(b)toast('Calling back… (demo)');});
+$('#calls-list').addEventListener('click',e=>{const b=e.target.closest('[data-call]');if(b)toast('Calling back… (demo)');});
 
 /* ---------- search in chat ---------- */
 function openSearch(){$('#chat-search-bar').classList.add('show');$('#cs-input').focus();}
@@ -1320,16 +1327,6 @@ setTimeout(()=>{$('#splash').classList.add('hide');pill.classList.remove('show')
  setTimeout(()=>{const s=$('#splash');if(s)s.remove();},260);},1250);
 if(!navigator.onLine)$('#offline-banner').classList.add('show');
 armIdle();
-</script>
-</body>
-</html>
-function renderCalls(){
- $('#calls-list').innerHTML=S.calls.map(cl=>{const c=chat(cl.chat);if(!c)return'';
-  const arrow=cl.dir==='missed'?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg>'
-   :cl.dir==='in'?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M17 7L7 17M15 17H7V9"/></svg>'
-   :'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg>';
-  return '<div class="call-row"><span class="avatar-c" style="background:'+c.color+'">'+esc(initials(c.name))+'</span><div class="call-main"><div class="call-name">'+esc(c.name)+'</div><div class="call-meta'+(cl.dir==='missed'?' missed':'')+'">'+arrow+esc(cl.meta)+'</div></div><button class="call-ic" data-call="'+c.id+'" aria-label="Call back"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button></div>';}).join('');
-}
 </script>
 </body>
 </html>
