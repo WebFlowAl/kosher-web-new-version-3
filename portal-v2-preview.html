@@ -3070,10 +3070,18 @@ function statusFor(b){
   if (!Object.keys(map).length) return null;
   const { day, mins } = nowNY();
   const e = map[day];
-  if (!e || e.closed) return { state:'closed', label:'Closed', detail:'Closed today' };
-  const open = mins >= e.open && mins < e.close;
-  return { state: open ? 'open' : 'closed', label: open ? 'Open now' : 'Closed',
-           detail: (open ? 'Open · closes ' : 'Opens ') + fmtMin(open ? e.close : e.open) };
+  if (e && !e.closed && mins >= e.open && mins < e.close)
+    return { state:'open', label:'Open now', detail:'Open · closes ' + fmtMin(e.close) };
+  /* closed — find the next opening this week */
+  const DAYNAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  for (let off = 0; off <= 7; off++){
+    const d = (day + off) % 7, en = map[d];
+    if (!en || en.closed) continue;
+    if (off === 0 && mins >= en.open) continue;
+    const when = off === 0 ? ' today' : off === 1 ? ' tomorrow' : ' ' + DAYNAMES[d];
+    return { state:'closed', label:'Closed', detail:'Opens ' + fmtMin(en.open) + when };
+  }
+  return { state:'closed', label:'Closed', detail:'Closed' };
 }
 function badgeHTML(b){
   const s = statusFor(b);
@@ -3568,6 +3576,7 @@ window.__kw = {
   forceAttract: showAttract, forceWarn: showWarn,
   setIdle: s => { lastAct = Date.now() - s * 1000; },
   state: () => ({ view: state.view, kiosk: state.kiosk, q: state.q, cat: state.cat, town: state.town }),
+  nowNY: () => nowNY(),
 };
 
 /* ---------- Scroll-to-top — item 220 ---------- */
