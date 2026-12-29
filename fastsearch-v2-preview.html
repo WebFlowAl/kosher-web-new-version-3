@@ -314,6 +314,28 @@
   .store-link{ font-size:13.5px; font-weight:700; color:var(--accent); text-decoration:none; }
   .store-link:hover{ text-decoration:underline; }
 
+  /* ---------- fs4 additions: avatar, size row, save, detail ---------- */
+  .top-actions{ display:flex; gap:10px; align-items:center; }
+  .avatar-btn{
+    width:44px; height:44px; border-radius:50%; cursor:pointer; flex:0 0 auto;
+    background:linear-gradient(135deg,#2563eb,#7c3aed 55%,#db2777); color:#fff; border:none;
+    font-weight:800; font-size:14px; letter-spacing:.03em; box-shadow:var(--shadow);
+  }
+  .size-label{ align-self:center; font-size:12px; font-weight:800; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; }
+  .card-actions{ display:flex; gap:8px; align-items:center; }
+  .save-btn{
+    background:var(--chip-bg); color:var(--text); border:var(--border); cursor:pointer;
+    border-radius:999px; padding:12px 18px; font-size:14.5px; font-weight:700; white-space:nowrap;
+    transition:all .15s ease;
+  }
+  .save-btn.saved{ background:var(--green-bg); color:var(--green); }
+  .kv{ display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-bottom:1px solid var(--chip-bg); font-size:14.5px; }
+  .kv .k{ color:var(--muted); font-weight:600; }
+  .kv .v{ font-weight:700; text-align:right; }
+
+  .store-link{ font-size:13.5px; font-weight:700; color:var(--accent); text-decoration:none; }
+  .store-link:hover{ text-decoration:underline; }
+
   .store-link{ font-size:13.5px; font-weight:700; color:var(--accent); text-decoration:none; }
   .store-link:hover{ text-decoration:underline; }
 
@@ -347,9 +369,12 @@
       <span class="pin"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>
       <span class="label" id="addrPillLabel">Confirm address</span>
     </button>
-    <button class="bell" id="bellBtn" type="button" aria-label="Notifications">
-      <svg viewBox="0 0 24 24"><path d="M12 22a2.4 2.4 0 0 0 2.4-2.4H9.6A2.4 2.4 0 0 0 12 22zm7-5.3v1.3H5v-1.3l2-2.7V9a5 5 0 0 1 4-4.9V3.5a1 1 0 1 1 2 0v.6a5 5 0 0 1 4 4.9v5l2 2.7z"/></svg>
-    </button>
+    <div class="top-actions">
+      <button class="bell" id="bellBtn" type="button" aria-label="Notifications">
+        <svg viewBox="0 0 24 24"><path d="M12 22a2.4 2.4 0 0 0 2.4-2.4H9.6A2.4 2.4 0 0 0 12 22zm7-5.3v1.3H5v-1.3l2-2.7V9a5 5 0 0 1 4-4.9V3.5a1 1 0 1 1 2 0v.6a5 5 0 0 1 4 4.9v5l2 2.7z"/></svg>
+      </button>
+      <button class="avatar-btn" id="avatarBtn" type="button" aria-label="Device and settings">KW</button>
+    </div>
   </div>
 
   <div class="brand">KosherWeb</div>
@@ -390,6 +415,14 @@
     <button class="chip" type="button" data-filter="pickup">Local Pickup</button>
     <button class="chip" type="button" data-filter="sameday">Same-Day</button>
     <button class="chip" type="button" data-filter="kosher">Kosher Certified</button>
+  </div>
+  <div class="chips" id="sizeRow" style="margin-top:10px;">
+    <span class="size-label">Size</span>
+    <button class="chip" type="button" data-size="Small">Small</button>
+    <button class="chip" type="button" data-size="Medium">Medium</button>
+    <button class="chip" type="button" data-size="Large">Large</button>
+    <button class="chip" type="button" data-size="XL">XL</button>
+    <button class="chip active" type="button" id="skipSizeBtn">Any size</button>
   </div>
 
   <!-- dock -->
@@ -433,9 +466,9 @@
 <!-- bottom nav -->
 <nav class="bottom-nav">
   <button class="nav-btn active" type="button" id="navHome"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3l9-8z"/></svg>Home</button>
-  <button class="nav-btn" type="button" data-navsoon="Saved"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>Saved</button>
-  <button class="nav-btn" type="button" data-navsoon="Searches"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>Searches</button>
-  <button class="nav-btn" type="button" data-navsoon="Profile"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>Profile</button>
+  <button class="nav-btn" type="button" id="navSaved"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>Saved</button>
+  <button class="nav-btn" type="button" id="navSearches"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>Searches</button>
+  <button class="nav-btn" type="button" id="navProfile"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>Profile</button>
 </nav>
 
 <!-- scrim -->
@@ -447,6 +480,13 @@
   <p class="sub">Last 30 days, saved on this device only. Repeated searches are kept once.</p>
   <div id="historyList"></div>
   <button class="wide-btn danger" type="button" id="clearHistoryBtn">Clear all history</button>
+</aside>
+
+<!-- saved sheet -->
+<aside class="sheet" id="savedSheet" aria-hidden="true">
+  <h3>Saved items <button class="close-x" type="button" data-close>✕</button></h3>
+  <p class="sub">Saved on this device only. Tap an item to see its details.</p>
+  <div id="savedList"></div>
 </aside>
 
 <!-- cards sheet -->
@@ -503,6 +543,24 @@
   <p class="sub">Your searches, address, filters and history are kept separate per device ID and never mix with another tablet.</p>
   <button class="wide-btn danger" type="button" id="clearSessionBtn">Clear this device’s saved data</button>
 </aside>
+
+<!-- product detail modal -->
+<div class="modal" id="detailModal" aria-hidden="true">
+  <div class="modal-box">
+    <h3 id="dTitle">Item</h3>
+    <p class="sub" id="dStore"></p>
+    <div class="img-frame" id="dFrame" style="margin-bottom:12px;"></div>
+    <div id="dRows"></div>
+    <div class="modal-actions" style="margin-top:14px;">
+      <button class="btn-ghost" type="button" id="dSaveBtn">Save item</button>
+      <button class="btn-primary" type="button" id="dCheckoutBtn">Checkout</button>
+    </div>
+    <div class="modal-actions">
+      <a class="store-link" id="dStoreLink" target="_blank" rel="noopener" style="align-self:center;">View at store ↗</a>
+      <button class="btn-ghost" type="button" id="dCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
 
 <!-- address modal -->
 <div class="modal" id="addressModal" aria-hidden="true">
@@ -569,7 +627,7 @@
   });
 
   /* ---------- sheets ---------- */
-  var sheets = ["historySheet","cardsSheet","filtersSheet","settingsSheet"];
+  var sheets = ["historySheet","cardsSheet","filtersSheet","settingsSheet","savedSheet"];
   function openSheet(id){
     closeSheets();
     $("scrim").classList.add("show");
@@ -678,6 +736,10 @@
     b.addEventListener("click", function(){ toast(b.getAttribute("data-navsoon") + " is not built in this preview."); });
   });
   $("navHome").addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });
+  $("navSaved").addEventListener("click", function(){ renderSaved(); openSheet("savedSheet"); });
+  $("navSearches").addEventListener("click", function(){ renderHistory(); openSheet("historySheet"); });
+  $("navProfile").addEventListener("click", function(){ openSheet("settingsSheet"); });
+  $("avatarBtn").addEventListener("click", function(){ openSheet("settingsSheet"); });
 
   /* ---------- filters ---------- */
   var filters = load(LS.filters, { inStock:false, kosher:false, pickup:false, priceCap:0, brand:"" });
@@ -896,6 +958,24 @@
     return s;
   }
 
+  /* ---------- size chips (spec attribute chips: color + size) ---------- */
+  var activeSize = "";
+  document.querySelectorAll("#sizeRow .chip[data-size]").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      document.querySelectorAll("#sizeRow .chip[data-size]").forEach(function(c){ c.classList.remove("active"); });
+      $("skipSizeBtn").classList.remove("active");
+      chip.classList.add("active");
+      activeSize = chip.getAttribute("data-size");
+      if(lastQuery && getAddress()) runSearch(lastQuery);
+    });
+  });
+  $("skipSizeBtn").addEventListener("click", function(){
+    document.querySelectorAll("#sizeRow .chip[data-size]").forEach(function(x){ x.classList.remove("active"); });
+    $("skipSizeBtn").classList.add("active");
+    activeSize = "";
+    if(lastQuery && getAddress()) runSearch(lastQuery);
+  });
+
   function applyFilters(pool, effColor){
     var chips = activeFilters();
     var out = pool.slice();
@@ -906,10 +986,26 @@
         return t.indexOf(c) !== -1 || (c === "gray" && t.indexOf("grey") !== -1);
       });
     }
+    if(activeSize){
+      var sz = activeSize.toLowerCase();
+      out = out.filter(function(it){
+        var t = " " + it.t.toLowerCase() + " ";
+        if(sz === "xl") return t.indexOf(" xl ") !== -1 || t.indexOf("x-large") !== -1 || t.indexOf("extra large") !== -1;
+        return t.indexOf(" " + sz + " ") !== -1 || t.indexOf(" " + sz + ",") !== -1;
+      });
+    }
     if(chips.indexOf("under50") !== -1) out = out.filter(function(it){ return it.p < 50; });
     if(chips.indexOf("instock") !== -1 || filters.inStock) out = out.filter(function(it){ return !!it.d; });
     if(chips.indexOf("sameday") !== -1) out = out.filter(function(it){ return speedDays(it) <= 0.5; });
+    if(chips.indexOf("kosher") !== -1 || filters.kosher) out = out.filter(function(it){ return /kosher/i.test(it.t + " " + it.s); });
+    if(chips.indexOf("pickup") !== -1 || filters.pickup) out = out.filter(function(it){ return /pickup/i.test(it.d || ""); });
     if(filters.priceCap > 0) out = out.filter(function(it){ return it.p < filters.priceCap; });
+    if(filters.brand){
+      var bq = filters.brand.toLowerCase();
+      var bMatch = [], bRest = [];
+      out.forEach(function(it){ ((it.t + " " + it.s).toLowerCase().indexOf(bq) !== -1 ? bMatch : bRest).push(it); });
+      if(bMatch.length) out = bMatch.concat(bRest);
+    }
     return out;
   }
 
@@ -1075,7 +1171,8 @@
       '<span class="verified-pill">Standalone Item • Verified</span>' +
       '<div><div class="p-title"></div><div class="p-specs"></div></div>' +
       '<div class="price-row"><div><div class="price"></div><span class="eta"></span></div>' +
-      '<button class="checkout" type="button">Checkout</button></div>' +
+      '<div class="card-actions"><button class="save-btn" type="button">Save</button>' +
+      '<button class="checkout" type="button">Checkout</button></div></div>' +
       '<a class="store-link" target="_blank" rel="noopener">View at store ↗</a>';
     var frame = body.querySelector(".img-frame");
     if(it.img){
@@ -1100,7 +1197,127 @@
     body.querySelector(".checkout").addEventListener("click", function(){
       toast("Checkout opens Stripe’s secure hosted page once the back end is live. No card is charged from this preview.");
     });
+    var saveBtn = body.querySelector(".save-btn");
+    function syncSave(){
+      var s = isSaved(it);
+      saveBtn.textContent = s ? "Saved ✓" : "Save";
+      saveBtn.classList.toggle("saved", s);
+    }
+    syncSave();
+    saveBtn.setAttribute("data-savekey", it.t + "||" + it.s);
+    saveBtn.addEventListener("click", function(){ toggleSaved(it, catKey); syncSave(); });
+    frame.style.cursor = "pointer";
+    frame.addEventListener("click", function(){ openDetail(it, catKey, effColor, pick); });
+    var titleEl = body.querySelector(".p-title");
+    titleEl.style.cursor = "pointer";
+    titleEl.addEventListener("click", function(){ openDetail(it, catKey, effColor, pick); });
   }
+
+  /* ---------- saved items (device-local) & product detail view ---------- */
+  var SAVED_KEY = "fs2_saved_v1";
+  function getSaved(){ return load(SAVED_KEY, []); }
+  function isSaved(it){
+    return getSaved().some(function(x){ return x.t === it.t && x.s === it.s; });
+  }
+  function toggleSaved(it, catKey){
+    var list = getSaved();
+    if(isSaved(it)){
+      list = list.filter(function(x){ return !(x.t === it.t && x.s === it.s); });
+      toast("Removed from Saved on this device.");
+    } else {
+      list.unshift({ t: it.t, s: it.s, p: it.p, r: it.r, n: it.n, d: it.d, l: it.l, img: it.img, cat: catKey || "" });
+      toast("Saved on this device.");
+    }
+    save(SAVED_KEY, list);
+    syncAllSaveBtns();
+  }
+  function syncAllSaveBtns(){
+    document.querySelectorAll(".save-btn[data-savekey]").forEach(function(b){
+      var parts = b.getAttribute("data-savekey").split("||");
+      var s = getSaved().some(function(x){ return x.t === parts[0] && x.s === parts[1]; });
+      b.textContent = s ? "Saved ✓" : "Save";
+      b.classList.toggle("saved", s);
+    });
+  }
+  function renderSaved(){
+    var box = $("savedList");
+    var list = getSaved();
+    box.innerHTML = "";
+    if(!list.length){
+      box.innerHTML = '<p class="sub">Nothing saved yet — tap “Save” on any result to keep it here.</p>';
+      return;
+    }
+    list.forEach(function(x){
+      var row = document.createElement("div"); row.className = "hist-item";
+      var q = document.createElement("span"); q.className = "q"; q.textContent = x.t;
+      q.addEventListener("click", function(){ closeSheets(); openDetail(x, x.cat, "", null); });
+      var price = document.createElement("span"); price.className = "when"; price.textContent = fmtMoney(totalOf(x));
+      var del = document.createElement("button"); del.className = "del"; del.type = "button"; del.textContent = "✕"; del.setAttribute("aria-label", "Remove saved item");
+      del.addEventListener("click", function(){
+        save(SAVED_KEY, getSaved().filter(function(y){ return !(y.t === x.t && y.s === x.s); }));
+        renderSaved();
+      });
+      row.appendChild(q); row.appendChild(price); row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+  var detailItem = null, detailCat = "";
+  function detailRow(k, v){
+    var row = document.createElement("div"); row.className = "kv";
+    var kk = document.createElement("span"); kk.className = "k"; kk.textContent = k;
+    var vv = document.createElement("span"); vv.className = "v"; vv.textContent = v;
+    row.appendChild(kk); row.appendChild(vv);
+    return row;
+  }
+  function syncDetailSaveBtn(){
+    if(!detailItem) return;
+    $("dSaveBtn").textContent = isSaved(detailItem) ? "Saved ✓ — tap to remove" : "Save item";
+  }
+  function openDetail(it, catKey, effColor, pick){
+    detailItem = it; detailCat = catKey || "";
+    $("dTitle").textContent = it.t;
+    $("dStore").textContent = it.s + " · " + originLabel(it);
+    var frame = $("dFrame");
+    frame.innerHTML = "";
+    if(it.img){
+      var img = document.createElement("img");
+      img.src = it.img; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+      img.style.cssText = "width:100%;height:100%;object-fit:contain;";
+      img.addEventListener("error", function(){ frame.innerHTML = artFor(catKey, effColor); });
+      frame.appendChild(img);
+    } else {
+      frame.innerHTML = artFor(catKey, effColor);
+    }
+    var rows = $("dRows");
+    rows.innerHTML = "";
+    var rt = ratingText(it);
+    if(rt) rows.appendChild(detailRow("Rating", rt));
+    rows.appendChild(detailRow("Item price", fmtMoney(it.p)));
+    var sc = shipCost(it);
+    rows.appendChild(detailRow("Delivery", it.d ? (sc === 0 ? it.d + " (free)" : sc !== null ? it.d + " (" + fmtMoney(sc) + ")" : it.d) : "See store for delivery"));
+    rows.appendChild(detailRow("Total", fmtMoney(totalOf(it))));
+    if(pick && pick.badge) rows.appendChild(detailRow("Why this box", pick.badge));
+    rows.appendChild(detailRow("Prices checked", "Dec 28, 2026 — live search connects Jan 1"));
+    var link = $("dStoreLink");
+    if(it.l){ link.href = it.l; link.style.display = ""; } else { link.style.display = "none"; }
+    syncDetailSaveBtn();
+    $("detailModal").classList.add("show");
+    $("detailModal").setAttribute("aria-hidden", "false");
+  }
+  function closeDetail(){
+    $("detailModal").classList.remove("show");
+    $("detailModal").setAttribute("aria-hidden", "true");
+  }
+  $("dCloseBtn").addEventListener("click", closeDetail);
+  $("detailModal").addEventListener("click", function(ev){ if(ev.target === this) closeDetail(); });
+  $("dSaveBtn").addEventListener("click", function(){
+    if(!detailItem) return;
+    toggleSaved(detailItem, detailCat);
+    syncDetailSaveBtn();
+  });
+  $("dCheckoutBtn").addEventListener("click", function(){
+    toast("Checkout opens Stripe’s secure hosted page once the back end is live. No card is charged from this preview.");
+  });
 
 
   refreshAddressUI();
