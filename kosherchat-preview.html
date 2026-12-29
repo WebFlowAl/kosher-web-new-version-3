@@ -1501,7 +1501,10 @@ msgCol.addEventListener('click',e=>{
  const rv=e.target.closest('[data-review]');if(rv){toast('Review requested — a supervisor will look at it (demo)');buzz(10);return;}
  const lk=e.target.closest('[data-link]');if(lk){openLinkViewer(lk.dataset.link);return;}
  const q=e.target.closest('[data-quote]');if(q){const tid=q.dataset.quote;const row=document.querySelector('[data-mid="'+tid+'"]');
-   if(row){row.scrollIntoView({block:'center',behavior:'smooth'});const b=row.querySelector('.bubble');if(b){b.classList.remove('flash');setTimeout(()=>b.classList.add('flash'),60);}}return;}
+   if(row){row.scrollIntoView({block:'center',behavior:'smooth'});const b=row.querySelector('.bubble');if(b){b.classList.remove('flash');setTimeout(()=>b.classList.add('flash'),60);}
+   /* keep the flash for its full animation even if a status tick or an
+      incoming message re-renders the thread meanwhile */
+   const fu=Date.now()+1100;const iv=setInterval(()=>{if(Date.now()>fu){clearInterval(iv);return;}const r2=document.querySelector('[data-mid="'+tid+'"]');const b2=r2&&r2.querySelector('.bubble');if(b2&&!b2.classList.contains('flash'))b2.classList.add('flash');},90);}return;}
  const vb=e.target.closest('[data-voice]');if(vb){const m=findMsg(vb.dataset.voice);if(m)toggleVoice(m);return;}
  const sp=e.target.closest('[data-speed]');if(sp){const m=findMsg(sp.dataset.speed);if(m)cycleSpeed(m);return;}
  const gt=e.target.closest('[data-grid]');if(gt){const m=findMsg(gt.dataset.midRef);if(m)openViewer(m.media[+gt.dataset.grid],'Photo · '+(chat(activeId)||{}).name);return;}
