@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Kiosk Launcher — iPadOS Edition</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SF-like crisp typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --obsidian: #05070e;
+      --silk-top: #eef2f9;
+      --silk-mid: #f6f8fc;
+      --silk-bot: #ffffff;
+      --glass-card: rgba(255, 255, 255, 0.46);
+      --glass-card-hover: rgba(255, 255, 255, 0.72);
+      --glass-border-top: rgba(255, 255, 255, 0.92);
+      --glass-border-sub: rgba(255, 255, 255, 0.38);
+      --dock-surface: rgba(255, 255, 255, 0.54);
+      --ink-primary: #141e30;
+      --ink-secondary: rgba(20, 30, 48, 0.62);
+      --shadow-ambient: 0 22px 48px -12px rgba(15, 23, 42, 0.14), 0 8px 20px -6px rgba(15, 23, 42, 0.08);
+      --shadow-specular: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.6), inset 0 -1px 2px rgba(148, 163, 184, 0.16);
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: pan-y;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Plus Jakarta Sans", "Inter", sans-serif;
+      background-color: var(--obsidian);
+      color: var(--ink-primary);
+    }
+
+    #intro-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background-color: var(--obsidian);
+      overflow: hidden;
+      pointer-events: none;
+      will-change: opacity, transform;
+      transition: opacity 0.95s var(--spring-ease), visibility 0.95s;
+    }
+
+    #intro-curtain.done {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .gemini-bloom {
+      position: absolute;
+      left: 50%;
+      bottom: -42%;
+      width: 175vmax;
+      height: 135vmax;
+      border-radius: 50%;
+      transform: translate3d(-50%, 38%, 0) scale(0.68);
+      background: radial-gradient(
+        ellipse at 50% 62%,
+        #f8fafc 0%,
+        rgba(56, 189, 248, 0.92) 22%,
+        rgba(37, 99, 235, 0.85) 42%,
+        rgba(139, 92, 246, 0.72) 60%,
+        rgba(5, 7, 14, 0) 84%
+      );
+      filter: blur(60px);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: bloomRise 1.6s var(--spring-ease) 0.15s forwards;
+    }
+
+    .gemini-veil {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, var(--silk-top) 0%, var(--silk-mid) 52%, var(--silk-bot) 100%);
+      opacity: 0;
+      will-change: opacity;
+      animation: veilFadeIn 0.9s var(--spring-ease) 0.75s forwards;
+    }
+
+    @keyframes bloomRise {
+      0%   { opacity: 0; transform: translate3d(-50%, 38%, 0) scale(0.68); }
+      40%  { opacity: 1; transform: translate3d(-50%, 4%, 0) scale(1.02); }
+      100% { opacity: 0.96; transform: translate3d(-50%, -30%, 0) scale(1.38); }
+    }
+
+    @keyframes veilFadeIn {
+      0%   { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    #kiosk-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(160deg, var(--silk-top) 0%, var(--silk-mid) 48%, var(--silk-bot) 100%);
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1.02);
+      transition: opacity 0.9s var(--spring-ease), transform 0.9s var(--spring-ease);
+      will-change: opacity, transform;
+    }
+
+    #kiosk-shell.ready {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .light-wave {
+      position: absolute;
+      border-radius: 44% 56% 52% 48% / 48% 42% 58% 52%;
+      filter: blur(78px);
+      pointer-events: none;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      z-index: 0;
+    }
+
+    .wave-l1 {
+      top: -16%;
+      left: -20%;
+      width: 58vw;
+      height: 88vh;
+      background: radial-gradient(circle at 46% 52%, rgba(56, 189, 248, 0.38), rgba(147, 197, 253, 0.28) 46%, rgba(196, 181, 253, 0.14) 74%, transparent 100%);
+      animation: driftLeftA 20s ease-in-out infinite alternate;
+    }
+
+    .wave-l2 {
+      bottom: -22%;
+      left: -14%;
+      width: 50vw;
+      height: 62vh;
+      background: radial-gradient(circle at 50% 50%, rgba(125, 211, 252, 0.32), rgba(167, 243, 208, 0.22) 55%, transparent 100%);
+      animation: driftLeftB 15s ease-in-out -3s infinite alternate;
+    }
+
+    .wave-r1 {
+      top: -14%;
+      right: -18%;
+      width: 58vw;
+      height: 92vh;
+      background: radial-gradient(circle at 54% 48%, rgba(139, 92, 246, 0.28), rgba(196, 181, 253, 0.24) 44%, rgba(224, 231, 255, 0.18) 72%, transparent 100%);
+      animation: driftRightA 22s ease-in-out infinite alternate;
+    }
+
+    .wave-r2 {
+      bottom: -18%;
+      right: -12%;
+      width: 48vw;
+      height: 58vh;
+      background: radial-gradient(circle at 50% 50%, rgba(186, 230, 253, 0.34), rgba(221, 214, 254, 0.24) 55%, transparent 100%);
+      animation: driftRightB 17s ease-in-out -5s infinite alternate;
+    }
+
+    .pearl-bloom {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      width: 66vw;
+      height: 54vh;
+      transform: translate3d(-50%, 0, 0);
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.25) 60%, transparent 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes driftLeftA {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      100% { transform: translate3d(5vw, 4vh, 0) rotate(9deg) scale(1.06); }
+    }
+    @keyframes driftLeftB {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      100% { transform: translate3d(3vw, -4vh, 0) rotate(-6deg) scale(1.04); }
+    }
+    @keyframes driftRightA {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      100% { transform: translate3d(-5vw, 3vh, 0) rotate(-8deg) scale(1.07); }
+    }
+    @keyframes driftRightB {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      100% { transform: translate3d(-3vw, -4vh, 0) rotate(6deg) scale(1.04); }
+    }
+
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      will-change: transform, opacity;
+      transition: transform 0.65s var(--spring-ease), opacity 0.55s var(--spring-ease), visibility 0.65s;
+    }
+
+    #lock-screen:active { cursor: grabbing; }
+
+    #lock-screen.unlocked {
+      opacity: 0;
+      transform: translate3d(0, -32px, 0) scale(1.08);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lock-date {
+      font-size: clamp(1.1rem, 2.3vw, 1.55rem);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: rgba(20, 30, 48, 0.72);
+      margin-bottom: -0.25rem;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .lock-clock {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(5.8rem, 20vw, 13.5rem);
+      font-weight: 700;
+      line-height: 0.94;
+      letter-spacing: -0.038em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(220, 232, 248, 0.72) 48%,
+        rgba(148, 172, 206, 0.56) 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 1.8px rgba(255, 255, 255, 0.86);
+      filter:
+        drop-shadow(0 18px 34px rgba(15, 23, 42, 0.14))
+        drop-shadow(0 2px 3px rgba(15, 23, 42, 0.08))
+        drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.95));
+    }
+
+    .lock-colon {
+      display: inline-block;
+      transform: translateY(-0.07em);
+      margin: 0 0.03em;
+      animation: colonBreath 2.4s ease-in-out infinite;
+    }
+
+    @keyframes colonBreath {
+      0%, 100% { opacity: 0.95; }
+      50%      { opacity: 0.48; }
+    }
+
+    .unlock-cue {
+      position: absolute;
+      bottom: max(36px, env(safe-area-inset-bottom, 36px));
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.65rem 1.3rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-border-top);
+      box-shadow: var(--shadow-ambient), var(--shadow-specular);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: rgba(20, 30, 48, 0.78);
+      letter-spacing: -0.01em;
+      animation: cueFloat 2.8s ease-in-out infinite;
+    }
+
+    @keyframes cueFloat {
+      0%, 100% { transform: translate3d(-50%, 0, 0); opacity: 0.86; }
+      50%      { transform: translate3d(-50%, -6px, 0); opacity: 1; }
+    }
+
+    #home-screen {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translate3d(0, 26px, 0) scale(0.95);
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: transform 0.65s var(--spring-ease), opacity 0.55s var(--spring-ease);
+    }
+
+    #home-screen.visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(16px, env(safe-area-inset-top, 16px)) 24px 8px 24px;
+    }
+
+    .glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(20, 30, 48, 0.82);
+    }
+
+    .lock-btn {
+      cursor: pointer;
+      transition: transform 0.2s var(--bounce-ease), background 0.2s ease;
+    }
+    .lock-btn:hover { background: rgba(255, 255, 255, 0.8); transform: scale(1.04); }
+    .lock-btn:active { transform: scale(0.94); }
+
+    .mini-clock-row {
+      text-align: center;
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+    .mini-clock-time {
+      font-size: clamp(1.9rem, 4.2vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: rgba(20, 30, 48, 0.84);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+    .mini-clock-date {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .carousel-frame {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    .carousel-frame:active { cursor: grabbing; }
+
+    .carousel-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+      transition: transform 0.52s var(--spring-ease);
+    }
+
+    .carousel-track.dragging {
+      transition: none;
+    }
+
+    .app-page {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 2rem 8.2rem 2rem;
+    }
+
+    .apps-grid {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(1rem, 2.8vw, 2.2rem) clamp(0.75rem, 2.5vw, 2rem);
+      justify-items: center;
+      align-items: start;
+    }
+
+    @media (max-width: 680px) {
+      .apps-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.15rem 0.65rem;
+      }
+      .app-page {
+        padding: 0.5rem 1rem 8.5rem 1rem;
+      }
+    }
+
+    .app-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.58rem;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.24s var(--bounce-ease);
+    }
+    .app-tile:hover { transform: translate3d(0, -4px, 0) scale(1.04); }
+    .app-tile:active { transform: scale(0.91); }
+
+    .squircle-glass {
+      position: relative;
+      width: clamp(76px, 10.5vw, 100px);
+      height: clamp(76px, 10.5vw, 100px);
+      border-radius: 28px;
+      background: var(--glass-card);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-top: 1px solid var(--glass-border-top);
+      border-left: 1px solid var(--glass-border-top);
+      border-right: 1px solid var(--glass-border-sub);
+      border-bottom: 1px solid var(--glass-border-sub);
+      box-shadow: var(--shadow-ambient), var(--shadow-specular);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: background 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .squircle-glass::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 48%);
+      pointer-events: none;
+    }
+
+    .app-tile:hover .squircle-glass {
+      background: var(--glass-card-hover);
+      box-shadow: 0 26px 52px -12px rgba(15, 23, 42, 0.18), var(--shadow-specular);
+    }
+
+    .squircle-featured {
+      box-shadow:
+        0 20px 44px -10px rgba(22, 163, 74, 0.28),
+        0 8px 20px -6px rgba(15, 23, 42, 0.08),
+        var(--shadow-specular);
+    }
+
+    .squircle-core {
+      position: relative;
+      z-index: 1;
+      width: 66%;
+      height: 66%;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .app-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 3;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.4);
+    }
+
+    .app-name {
+      font-size: clamp(0.76rem, 1.2vw, 0.88rem);
+      font-weight: 600;
+      color: rgba(20, 30, 48, 0.88);
+      text-align: center;
+      letter-spacing: -0.01em;
+      max-width: 116px;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+    }
+
+    .pager-dots {
+      position: fixed;
+      bottom: calc(max(18px, env(safe-area-inset-bottom, 18px)) + 84px);
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .pager-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: rgba(20, 30, 48, 0.24);
+      transition: all 0.28s var(--spring-ease);
+    }
+    .pager-dot.active {
+      width: 22px;
+      background: rgba(20, 30, 48, 0.78);
+    }
+
+    .dock-wrapper {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(16px, env(safe-area-inset-bottom, 16px));
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+
+    .ipad-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.45rem, 1.4vw, 0.95rem);
+      padding: clamp(0.5rem, 1.1vw, 0.72rem) clamp(0.65rem, 1.6vw, 1.1rem);
+      border-radius: 30px;
+      background: var(--dock-surface);
+      backdrop-filter: blur(32px) saturate(190%);
+      -webkit-backdrop-filter: blur(32px) saturate(190%);
+      border-top: 1px solid rgba(255, 255, 255, 0.94);
+      border-left: 1px solid rgba(255, 255, 255, 0.76);
+      border-right: 1px solid rgba(255, 255, 255, 0.52);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.44);
+      box-shadow:
+        0 26px 54px -14px rgba(15, 23, 42, 0.2),
+        0 8px 20px -6px rgba(15, 23, 42, 0.08),
+        var(--shadow-specular);
+      max-width: 100%;
+    }
+
+    .dock-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.24s var(--bounce-ease);
+    }
+
+    .dock-item:hover { transform: translate3d(0, -6px, 0) scale(1.09); }
+    .dock-item:active { transform: scale(0.92); }
+
+    .dock-icon-box {
+      width: clamp(42px, 6.2vw, 58px);
+      height: clamp(42px, 6.2vw, 58px);
+      border-radius: clamp(13px, 1.8vw, 17px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 10px 20px -6px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .dock-icon-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 50%);
+      pointer-events: none;
+    }
+
+    .dock-separator {
+      width: 1px;
+      height: clamp(28px, 4.2vw, 38px);
+      background: rgba(20, 30, 48, 0.14);
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+
+    .cal-weekday {
+      font-size: clamp(7px, 0.9vw, 9.5px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ef4444;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .cal-day {
+      font-size: clamp(17px, 2.5vw, 24px);
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.2);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.26s ease, visibility 0.26s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-glass {
+      width: 100%;
+      max-width: 680px;
+      max-height: 82vh;
+      overflow-y: auto;
+      border-radius: 34px;
+      padding: 1.75rem;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border-top: 1px solid rgba(255, 255, 255, 0.96);
+      border-left: 1px solid rgba(255, 255, 255, 0.84);
+      border-right: 1px solid rgba(255, 255, 255, 0.52);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.44);
+      box-shadow: 0 32px 68px -16px rgba(15, 23, 42, 0.24), var(--shadow-specular);
+      transform: scale(0.92) translate3d(0, 16px, 0);
+      transition: transform 0.34s var(--spring-ease);
+    }
+
+    .modal-backdrop.open .modal-glass {
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.3rem 0.75rem;
+      justify-items: center;
+      margin-top: 1.25rem;
+    }
+    @media (min-width: 560px) {
+      .modal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="intro-curtain" aria-hidden="true">
+    <div class="gemini-bloom"></div>
+    <div class="gemini-veil"></div>
+  </div>
+
+  <div id="kiosk-shell">
+    <div class="light-wave wave-l1"></div>
+    <div class="light-wave wave-l2"></div>
+    <div class="light-wave wave-r1"></div>
+    <div class="light-wave wave-r2"></div>
+    <div class="pearl-bloom"></div>
+
+    <section id="lock-screen" aria-label="Lock Screen">
+      <div id="lock-date" class="lock-date">Monday, December 28</div>
+      <div class="lock-clock" aria-label="Current Time">
+        <span id="lock-hour">8</span><span class="lock-colon">:</span><span id="lock-minute">10</span>
+      </div>
+      <div class="unlock-cue">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+        <span>Swipe anywhere to unlock</span>
+      </div>
+    </section>
+
+    <div id="home-screen">
+      <header class="top-bar">
+        <div class="glass-pill">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>KIOSK READY</span>
+        </div>
+        <button id="btn-lock" class="glass-pill lock-btn" aria-label="Lock Screen">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Lock</span>
+        </button>
+      </header>
+
+      <div class="mini-clock-row">
+        <div id="mini-time" class="mini-clock-time">8:10</div>
+        <div id="mini-date" class="mini-clock-date">Monday, December 28</div>
+      </div>
+
+      <main id="carousel-frame" class="carousel-frame" aria-label="App Pages">
+        <div id="carousel-track" class="carousel-track">
+        </div>
+      </main>
+
+      <div id="pager-dots" class="pager-dots" aria-label="Page Indicators"></div>
+
+      <div class="dock-wrapper">
+        <nav class="ipad-dock" aria-label="Kiosk Dock">
+          <button class="dock-item" data-folder="all" title="All Apps" aria-label="All Apps">
+            <div class="dock-icon-box bg-white/85">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="7.5" height="7.5" rx="2.4" fill="#3B82F6"/>
+                <rect x="13.5" y="3" width="7.5" height="7.5" rx="2.4" fill="#8B5CF6"/>
+                <rect x="3" y="13.5" width="7.5" height="7.5" rx="2.4" fill="#10B981"/>
+                <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.4" fill="#F59E0B"/>
+              </svg>
+            </div>
+          </button>
+
+          <button class="dock-item" data-launch="kosher-whatsapp" title="Kosher WhatsApp" aria-label="Kosher WhatsApp">
+            <div class="dock-icon-box" style="background: linear-gradient(145deg, #25D366, #128C7E);">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </div>
+          </button>
+
+          <button class="dock-item" data-folder="google" title="Google Suite" aria-label="Google Suite">
+            <div class="dock-icon-box bg-white/90">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                <path d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.5c-.2 1.3-1 2.4-2.1 3.1v2.6h3.4c2-1.8 3-4.5 3-7.6z" fill="#4285F4"/>
+                <path d="M12 22c2.7 0 5-.9 6.7-2.4l-3.4-2.6c-.9.6-2.1 1-3.3 1-2.6 0-4.8-1.7-5.5-4.1H3v2.7C4.7 19.9 8.1 22 12 22z" fill="#34A853"/>
+                <path d="M6.5 13.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9V7.4H3C2.4 8.8 2 10.4 2 12s.4 3.2 1 4.6l3.5-2.7z" fill="#FBBC05"/>
+                <path d="M12 6c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 3 14.7 2 12 2 8.1 2 4.7 4.1 3 7.4l3.5 2.7C7.2 7.7 9.4 6 12 6z" fill="#EA4335"/>
+              </svg>
+            </div>
+          </button>
+
+          <button class="dock-item" data-launch="kosherweb" title="KosherWeb" aria-label="KosherWeb">
+            <div class="dock-icon-box" style="background: linear-gradient(145deg, #2563EB, #4F46E5);">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/></svg>
+            </div>
+          </button>
+
+          <div class="dock-separator" aria-hidden="true"></div>
+
+          <button class="dock-item" data-folder="custom" title="Custom Apps" aria-label="Custom Apps">
+            <div class="dock-icon-box" style="background: linear-gradient(145deg, #0EA5E9, #6366F1);">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>
+            </div>
+          </button>
+
+          <button class="dock-item" data-launch="calendar" title="Calendar" aria-label="Calendar">
+            <div class="dock-icon-box bg-white flex flex-col items-center justify-center leading-none">
+              <span id="dock-cal-weekday" class="cal-weekday">MON</span>
+              <span id="dock-cal-day" class="cal-day">28</span>
+            </div>
+          </button>
+
+          <button class="dock-item" data-launch="notes" title="Notes" aria-label="Notes">
+            <div class="dock-icon-box" style="background: linear-gradient(145deg, #FBBF24, #F59E0B);">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            </div>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <div id="folder-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="folder-title">
+    <div class="modal-glass">
+      <div class="flex items-center justify-between gap-4 pb-3 border-b border-slate-900/10">
+        <div>
+          <h2 id="folder-title" class="text-xl font-bold text-slate-900 tracking-tight">All Apps</h2>
+          <p id="folder-sub" class="text-xs text-slate-500 mt-0.5">Tap any icon to preview or launch</p>
+        </div>
+        <button id="folder-close" class="w-9 h-9 rounded-full bg-slate-900/5 hover:bg-slate-900/10 flex items-center justify-center text-slate-600 transition" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="search-wrap" class="mt-3 hidden">
+        <input id="app-search" type="text" placeholder="Search apps..." class="w-full px-4 py-2.5 rounded-2xl bg-white/70 border border-white/90 text-sm text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-400/50" />
+      </div>
+      <div id="folder-grid" class="modal-grid"></div>
+    </div>
+  </div>
+
+  <div id="launch-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="launch-name">
+    <div class="modal-glass max-w-sm text-center">
+      <div id="launch-icon-wrap" class="mx-auto w-20 h-20 rounded-[24px] flex items-center justify-center shadow-xl border border-white/80"></div>
+      <h3 id="launch-name" class="mt-4 text-xl font-bold text-slate-900 tracking-tight">App Name</h3>
+      <p id="launch-url" class="mt-1 text-xs font-mono text-slate-500 break-all">https://...</p>
+      <div class="mt-6 flex items-center justify-center gap-3">
+        <button id="launch-cancel" class="flex-1 py-2.5 rounded-2xl bg-slate-900/5 hover:bg-slate-900/10 text-sm font-semibold text-slate-700 transition">Close</button>
+        <a id="launch-go" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-sm font-semibold text-white shadow-lg transition">Open Link</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    const APPS_CONFIG = [
+      {
+        id: 'kosher-whatsapp',
+        name: 'Kosher WhatsApp',
+        url: 'https://web.whatsapp.com/',
+        page: 1,
+        featured: true,
+        badge: '1',
+        categories: ['all', 'custom'],
+        gradient: 'linear-gradient(145deg, #25D366, #128C7E)',
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`
+      },
+      {
+        id: 'kosherweb',
+        name: 'KosherWeb Portal',
+        url: 'https://kosherweb.app/',
+        page: 1,
+        categories: ['all', 'custom'],
+        gradient: 'linear-gradient(145deg, #2563EB, #4F46E5)',
+        icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/></svg>`
+      },
+      {
+        id: 'messages',
+        name: 'Messages',
+        url: 'https://messages.google.com/',
+        page: 1,
+        categories: ['all', 'custom'],
+        gradient: 'linear-gradient(145deg, #34D399, #059669)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`
+      },
+      {
+        id: 'browser',
+        name: 'Browser',
+        url: 'https://www.google.com/',
+        page: 1,
+        categories: ['all', 'google'],
+        gradient: 'linear-gradient(145deg, #38BDF8, #2563EB)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`
+      },
+      {
+        id: 'notes',
+        name: 'Notes',
+        url: 'https://keep.google.com/',
+        page: 1,
+        categories: ['all', 'custom'],
+        gradient: 'linear-gradient(145deg, #FBBF24, #D97706)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`
+      },
+      {
+        id: 'calendar',
+        name: 'Calendar',
+        url: 'https://calendar.google.com/',
+        page: 1,
+        categories: ['all', 'google'],
+        gradient: 'linear-gradient(145deg, #EF4444, #DC2626)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`
+      },
+      {
+        id: 'settings',
+        name: 'Settings',
+        url: 'https://kosherweb.app/settings',
+        page: 1,
+        categories: ['all', 'custom'],
+        gradient: 'linear-gradient(145deg, #64748B, #334155)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
+      },
+      {
+        id: 'calculator',
+        name: 'Calculator',
+        url: 'https://www.google.com/search?q=calculator',
+        page: 1,
+        categories: ['all', 'custom'],
+        gradient: 'linear-gradient(145deg, #FB923C, #EA580C)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/></svg>`
+      },
+      {
+        id: 'gmail',
+        name: 'Gmail',
+        url: 'https://mail.google.com/',
+        page: 2,
+        categories: ['all', 'google'],
+        gradient: 'linear-gradient(145deg, #F43F5E, #E11D48)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>`
+      },
+      {
+        id: 'maps',
+        name: 'Google Maps',
+        url: 'https://maps.google.com/',
+        page: 2,
+        categories: ['all', 'google'],
+        gradient: 'linear-gradient(145deg, #10B981, #047857)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`
+      },
+      {
+        id: 'drive',
+        name: 'Google Drive',
+        url: 'https://drive.google.com/',
+        page: 2,
+        categories: ['all', 'google'],
+        gradient: 'linear-gradient(145deg, #0EA5E9, #2563EB)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 14H4L12 3z"/><path d="M4 17l4 4h8l4-4"/></svg>`
+      },
+      {
+        id: 'docs',
+        name: 'Google Docs',
+        url: 'https://docs.google.com/',
+        page: 2,
+        categories: ['all', 'google'],
+        gradient: 'linear-gradient(145deg, #3B82F6, #1D4ED8)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/><line x1="8" y1="9" x2="10" y2="9"/></svg>`
+      },
+      {
+        id: 'gcal',
+        name: 'Google Calendar',
+        url: 'https://calendar.google.com/',
+        page: 2,
+        categories: ['all', 'google'],
+        gradient: 'linear-gradient(145deg, #6366F1, #4338CA)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`
+      },
+      {
+        id: 'weather',
+        name: 'Weather',
+        url: 'https://weather.com/',
+        page: 2,
+        categories: ['all'],
+        gradient: 'linear-gradient(145deg, #38BDF8, #0284C7)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`
+      },
+      {
+        id: 'files',
+        name: 'Files',
+        url: 'https://drive.google.com/',
+        page: 2,
+        categories: ['all', 'custom'],
+        gradient: 'linear-gradient(145deg, #8B5CF6, #6D28D9)',
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`
+      }
+    ];
+
+    function tickClock() {
+      const now = new Date();
+      let h = now.getHours() % 12;
+      if (h === 0) h = 12;
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const fullDate = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      const shortDay = now.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+      const dayNum = now.getDate();
+
+      document.getElementById('lock-hour').textContent = h;
+      document.getElementById('lock-minute').textContent = m;
+      document.getElementById('lock-date').textContent = fullDate;
+      document.getElementById('mini-time').textContent = `${h}:${m}`;
+      document.getElementById('mini-date').textContent = fullDate;
+      document.getElementById('dock-cal-weekday').textContent = shortDay;
+      document.getElementById('dock-cal-day').textContent = dayNum;
+    }
+
+    const lockScreen = document.getElementById('lock-screen');
+    const homeScreen = document.getElementById('home-screen');
+    let isLocked = true;
+    let lockDragStart = null;
+
+    function unlockKiosk() {
+      if (!isLocked) return;
+      isLocked = false;
+      lockScreen.classList.add('unlocked');
+      homeScreen.classList.add('visible');
+    }
+
+    function lockKiosk() {
+      isLocked = true;
+      closeFolderModal();
+      closeLaunchModal();
+      homeScreen.classList.remove('visible');
+      lockScreen.classList.remove('unlocked');
+    }
+
+    lockScreen.addEventListener('pointerdown', (e) => {
+      lockDragStart = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isLocked || !lockDragStart) return;
+      const dx = e.clientX - lockDragStart.x;
+      const dy = e.clientY - lockDragStart.y;
+      if (Math.hypot(dx, dy) >= 40) {
+        lockDragStart = null;
+        unlockKiosk();
+      }
+    });
+
+    window.addEventListener('pointerup', () => { lockDragStart = null; });
+    lockScreen.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) > 12 || Math.abs(e.deltaY) > 12) unlockKiosk();
+    }, { passive: true });
+    lockScreen.addEventListener('click', unlockKiosk);
+    document.getElementById('btn-lock').addEventListener('click', lockKiosk);
+
+    const track = document.getElementById('carousel-track');
+    const dotsWrap = document.getElementById('pager-dots');
+    const totalPages = Math.max(...APPS_CONFIG.map(a => a.page));
+    let currentPage = 0;
+
+    function createTile(app) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'app-tile';
+      btn.innerHTML = `
+        <div class="squircle-glass ${app.featured ? 'squircle-featured' : ''}">
+          ${app.badge ? `<span class="app-badge">${app.badge}</span>` : ''}
+          <div class="squircle-core" style="background: ${app.gradient};">${app.icon}</div>
+        </div>
+        <span class="app-name">${app.name}</span>
+      `;
+      btn.addEventListener('click', () => openLaunchModal(app));
+      return btn;
+    }
+
+    function buildCarousel() {
+      track.innerHTML = '';
+      dotsWrap.innerHTML = '';
+
+      for (let p = 1; p <= totalPages; p++) {
+        const pageEl = document.createElement('div');
+        pageEl.className = 'app-page';
+        const grid = document.createElement('div');
+        grid.className = 'apps-grid';
+        APPS_CONFIG.filter(a => a.page === p).forEach(app => grid.appendChild(createTile(app)));
+        pageEl.appendChild(grid);
+        track.appendChild(pageEl);
+
+        const dot = document.createElement('button');
+        dot.className = `pager-dot ${p === 1 ? 'active' : ''}`;
+        dot.setAttribute('aria-label', `Page ${p}`);
+        dot.addEventListener('click', () => setPage(p - 1));
+        dotsWrap.appendChild(dot);
+      }
+    }
+
+    function setPage(index) {
+      currentPage = Math.max(0, Math.min(totalPages - 1, index));
+      track.classList.remove('dragging');
+      track.style.transform = `translate3d(-${currentPage * 100}%, 0, 0)`;
+      document.querySelectorAll('.pager-dot').forEach((d, i) => d.classList.toggle('active', i === currentPage));
+    }
+
+    const frame = document.getElementById('carousel-frame');
+    let dragStartX = null;
+    let dragDeltaX = 0;
+
+    frame.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.app-tile')) return;
+      dragStartX = e.clientX;
+      dragDeltaX = 0;
+      track.classList.add('dragging');
+    });
+
+    frame.addEventListener('pointermove', (e) => {
+      if (dragStartX === null) return;
+      dragDeltaX = e.clientX - dragStartX;
+      const pct = (dragDeltaX / Math.max(1, frame.clientWidth)) * 100;
+      track.style.transform = `translate3d(calc(-${currentPage * 100}% + ${pct}%), 0, 0)`;
+    });
+
+    function endCarouselDrag() {
+      if (dragStartX === null) return;
+      if (dragDeltaX < -55) setPage(currentPage + 1);
+      else if (dragDeltaX > 55) setPage(currentPage - 1);
+      else setPage(currentPage);
+      dragStartX = null;
+      dragDeltaX = 0;
+    }
+
+    frame.addEventListener('pointerup', endCarouselDrag);
+    frame.addEventListener('pointercancel', endCarouselDrag);
+    frame.addEventListener('pointerleave', endCarouselDrag);
+
+    const folderModal = document.getElementById('folder-modal');
+    const folderTitle = document.getElementById('folder-title');
+    const folderSub = document.getElementById('folder-sub');
+    const folderGrid = document.getElementById('folder-grid');
+    const searchWrap = document.getElementById('search-wrap');
+    const appSearch = document.getElementById('app-search');
+
+    const FOLDER_META = {
+      all:    { title: 'App Library', sub: 'Search or tap any app to launch' },
+      google: { title: 'Google Workspace', sub: 'Gmail, Maps, Drive, Docs & Calendar' },
+      custom: { title: 'Custom Tools', sub: 'Kosher WhatsApp, Portal & Utilities' }
+    };
+
+    let activeFolder = 'all';
+
+    function renderFolderItems(filter = '') {
+      folderGrid.innerHTML = '';
+      const q = filter.trim().toLowerCase();
+      APPS_CONFIG
+        .filter(a => a.categories.includes(activeFolder))
+        .filter(a => !q || a.name.toLowerCase().includes(q))
+        .forEach(a => folderGrid.appendChild(createTile(a)));
+    }
+
+    function openFolderModal(cat) {
+      activeFolder = cat;
+      const meta = FOLDER_META[cat] || FOLDER_META.all;
+      folderTitle.textContent = meta.title;
+      folderSub.textContent = meta.sub;
+      searchWrap.classList.toggle('hidden', cat !== 'all');
+      appSearch.value = '';
+      renderFolderItems('');
+      folderModal.classList.add('open');
+    }
+
+    function closeFolderModal() {
+      folderModal.classList.remove('open');
+    }
+
+    appSearch.addEventListener('input', (e) => renderFolderItems(e.target.value));
+    document.getElementById('folder-close').addEventListener('click', closeFolderModal);
+    folderModal.addEventListener('click', (e) => { if (e.target === folderModal) closeFolderModal(); });
+
+    const launchModal = document.getElementById('launch-modal');
+    const launchIconWrap = document.getElementById('launch-icon-wrap');
+    const launchName = document.getElementById('launch-name');
+    const launchUrl = document.getElementById('launch-url');
+    const launchGo = document.getElementById('launch-go');
+
+    function openLaunchModal(app) {
+      launchIconWrap.style.background = app.gradient;
+      launchIconWrap.innerHTML = app.icon;
+      launchName.textContent = app.name;
+      launchUrl.textContent = app.url;
+      launchGo.href = app.url;
+      launchModal.classList.add('open');
+    }
+
+    function closeLaunchModal() {
+      launchModal.classList.remove('open');
+    }
+
+    document.getElementById('launch-cancel').addEventListener('click', closeLaunchModal);
+    launchModal.addEventListener('click', (e) => { if (e.target === launchModal) closeLaunchModal(); });
+
+    document.querySelectorAll('[data-folder]').forEach(btn => {
+      btn.addEventListener('click', () => openFolderModal(btn.dataset.folder));
+    });
+    document.querySelectorAll('[data-launch]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const app = APPS_CONFIG.find(a => a.id === btn.dataset.launch);
+        if (app) openLaunchModal(app);
+      });
+    });
+
+    window.addEventListener('load', () => {
+      tickClock();
+      setInterval(tickClock, 1000);
+      buildCarousel();
+
+      const curtain = document.getElementById('intro-curtain');
+      const shell = document.getElementById('kiosk-shell');
+
+      setTimeout(() => {
+        shell.classList.add('ready');
+        curtain.classList.add('done');
+      }, 1150);
+    });
+  </script>
+</body>
+</html>
