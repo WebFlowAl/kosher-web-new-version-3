@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>KosherWeb — Manage Your Listing (Preview)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f5f7fa;
+      --bg-card: #ffffff;
+      --text-primary: #1a2233;
+      --text-secondary: #5f6b7a;
+      --border-light: #e2e6ed;
+      --border-focus: #1a73e8;
+      --kw-blue: #1a73e8;
+      --kw-blue-hover: #1558b0;
+      --kw-red: #ea4335;
+      --kw-yellow: #fbbc04;
+      --kw-green: #34a853;
+      --radius-card: 16px;
+      --radius-input: 10px;
+      --radius-btn: 10px;
+      --transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 0;
+    }
+
+    /* Mobile-first App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: #f8f9fb;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+      position: relative;
+    }
+
+    /* Sticky Top Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: #5f6b7a;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .icon-btn:hover {
+      background-color: #f0f2f5;
+      color: var(--text-primary);
+    }
+
+    /* Google-style 4-color accent bar */
+    .color-bar {
+      display: flex;
+      height: 4px;
+      width: 100%;
+    }
+    .color-bar span { flex: 1; }
+    .color-bar .blue { background: #3b82f6; }
+    .color-bar .red { background: var(--kw-red); }
+    .color-bar .yellow { background: var(--kw-yellow); }
+    .color-bar .green { background: var(--kw-green); }
+
+    /* Mode Switcher Bar (for previewing New vs Existing) */
+    .mode-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #eef4ff;
+      border-bottom: 1px solid #d2e3fc;
+      padding: 8px 20px;
+      font-size: 12px;
+      color: #174ea6;
+      font-weight: 500;
+    }
+
+    .mode-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-badge {
+      background: var(--kw-blue);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: #dce8fc;
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #174ea6;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--kw-blue);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Main Content */
+    .content {
+      padding: 22px 18px 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .page-heading h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .page-heading p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      transition: var(--transition);
+    }
+
+    .card:focus-within {
+      border-color: #c6d9f7;
+      box-shadow: 0 4px 16px rgba(26, 115, 232, 0.05);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    /* Logo Section */
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-preview {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      background-color: #ffffff;
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      color: #8b95a5;
+      transition: var(--transition);
+    }
+
+    .logo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 6px;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--kw-blue);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-btn);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-outline:hover {
+      background: #f0f6ff;
+      border-color: var(--kw-blue);
+    }
+
+    .btn-outline:active {
+      transform: scale(0.97);
+    }
+
+    .btn-text-danger {
+      background: none;
+      border: none;
+      color: var(--kw-red);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-left: auto;
+      padding: 6px;
+    }
+
+    /* Inputs */
+    .field {
+      margin-bottom: 14px;
+    }
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #2c3545;
+      margin-bottom: 6px;
+    }
+
+    .field input[type="text"],
+    .field input[type="url"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: #ffffff;
+      border: 1px solid #d5dbe4;
+      border-radius: var(--radius-input);
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .field input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.12);
+    }
+
+    .field input::placeholder {
+      color: #9aa3b2;
+    }
+
+    /* Business Hours */
+    .hours-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .hours-header .card-title {
+      margin-bottom: 0;
+    }
+
+    .hours-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hour-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+    }
+
+    .hours-note {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Smooth Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #d1d5db;
+      border-radius: 24px;
+      transition: var(--transition);
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: var(--transition);
+    }
+
+    input:checked + .slider {
+      background-color: var(--kw-blue);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .day-label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      width: 78px;
+      flex-shrink: 0;
+    }
+
+    .time-inputs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      transition: var(--transition);
+    }
+
+    .time-inputs.disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .time-pill {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: #f3f5f8;
+      border: 1px solid #e2e6ed;
+      border-radius: 8px;
+      outline: none;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .time-pill:focus {
+      background: #fff;
+      border-color: var(--kw-blue);
+    }
+
+    .closed-label {
+      font-size: 13px;
+      color: #9aa3b2;
+      font-style: italic;
+    }
+
+    /* Photos Grid */
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .photo-item {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #eef1f5;
+      border: 1px solid var(--border-light);
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .delete-photo-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      border: none;
+      color: var(--kw-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      transition: var(--transition);
+    }
+
+    .delete-photo-btn:hover {
+      background: var(--kw-red);
+      color: #ffffff;
+      transform: scale(1.08);
+    }
+
+    .add-photo-tile {
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      border: 1.5px dashed #cbd5e1;
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      text-align: center;
+      padding: 6px;
+      transition: var(--transition);
+    }
+
+    .add-photo-tile:hover {
+      border-color: var(--kw-blue);
+      background: #f0f6ff;
+      color: var(--kw-blue);
+    }
+
+    .add-photo-tile svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Review Notice (honest preview state) */
+    .review-notice {
+      background: #fff8e1;
+      border: 1px solid #f2d06b;
+      border-radius: var(--radius-card);
+      padding: 16px 18px;
+      font-size: 13.5px;
+      color: #5f4b00;
+      line-height: 1.55;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .review-notice strong {
+      display: block;
+      font-size: 14.5px;
+      color: #4a3a00;
+      margin-bottom: 4px;
+    }
+
+    /* Sticky Bottom Save Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-light);
+      padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+      z-index: 60;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      color: #ffffff;
+      background: var(--kw-blue);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--kw-blue-hover);
+      box-shadow: 0 6px 16px rgba(26, 115, 232, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a2233;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Hidden file inputs */
+    input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Header -->
+    <header class="header">
+      <div class="header-inner">
+        <a href="#" class="brand">
+          <!-- Real KosherWeb logo artwork (same file as kosherweb.app/assets/kosher-web-logo.jpg) -->
+          <img class="brand-logo" src="assets/kosher-web-logo.jpg" alt="KosherWeb" />
+          <span class="brand-name">KosherWeb</span>
+        </a>
+        <div class="header-actions">
+          <button class="icon-btn" type="button" aria-label="Account" onclick="showToast('Preview — account arrives with the live version')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <circle cx="12" cy="10" r="3"/>
+              <path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/>
+            </svg>
+          </button>
+          <button class="icon-btn" type="button" aria-label="Menu" onclick="showToast('Preview — menu arrives with the live version')">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="17" x2="20" y2="17"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="color-bar">
+        <span class="blue"></span>
+        <span class="red"></span>
+        <span class="yellow"></span>
+        <span class="green"></span>
+      </div>
+      <!-- Preview Switcher: New (Blank) vs Existing (Pre-filled) -->
+      <div class="mode-banner">
+        <span class="mode-banner-left">
+          <span class="preview-badge">PREVIEW</span>
+          <span id="modeLabel">Preview Mode</span>
+        </span>
+        <div class="mode-toggle">
+          <button type="button" class="mode-btn active" id="btnModeNew" onclick="setMode('new')">New Business</button>
+          <button type="button" class="mode-btn" id="btnModeExisting" onclick="setMode('existing')">Existing Listing</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Form -->
+    <main class="content">
+      <div class="page-heading">
+        <h1>Manage Your Listing</h1>
+        <p>Private Page via Unique QR</p>
+      </div>
+
+      <!-- Logo Card -->
+      <section class="card">
+        <h2 class="card-title">Logo</h2>
+        <div class="logo-row">
+          <div class="logo-preview" id="logoPreview">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+          <button type="button" class="btn-outline" onclick="document.getElementById('logoInput').click()">
+            Update Logo
+          </button>
+          <button type="button" class="btn-text-danger" id="removeLogoBtn" style="display:none;" onclick="removeLogo()">
+            Remove
+          </button>
+          <input type="file" id="logoInput" accept="image/*" onchange="handleLogoUpload(event)" />
+        </div>
+      </section>
+
+      <!-- Business Details Card -->
+      <section class="card">
+        <h2 class="card-title">Business Details</h2>
+        <div class="field">
+          <label for="businessName">Business Name</label>
+          <input type="text" id="businessName" placeholder="Enter business name" />
+        </div>
+        <div class="field">
+          <label for="businessAddress">Address / Location</label>
+          <input type="text" id="businessAddress" placeholder="Street address, city, state" />
+        </div>
+        <div class="field">
+          <label for="businessWebsite">Website URL</label>
+          <input type="url" id="businessWebsite" placeholder="https://yourbusiness.com" />
+        </div>
+      </section>
+
+      <!-- Business Hours Card -->
+      <section class="card">
+        <div class="hours-header">
+          <h2 class="card-title">Business Hours</h2>
+          <button type="button" class="btn-outline" id="editHoursBtn" onclick="toggleHoursEdit()">
+            Edit Hours
+          </button>
+        </div>
+        <div class="hours-list" id="hoursList"></div>
+        <p class="hours-note" id="hoursNote" style="display:none;">Appointments only</p>
+      </section>
+
+      <!-- Photos & Images Card -->
+      <section class="card">
+        <h2 class="card-title">Photos &amp; Images</h2>
+        <div class="photos-grid" id="photosGrid">
+          <!-- Populated dynamically via JS -->
+        </div>
+        <input type="file" id="photosInput" accept="image/*" multiple onchange="handlePhotosUpload(event)" />
+      </section>
+
+      <!-- Honest review notice (shown on submit in this preview) -->
+      <div class="review-notice" id="reviewNotice" style="display:none;">
+        <strong>This is a preview — nothing was sent.</strong>
+        When the back end is connected, the changes you submit here go to KosherWeb for review first, and only appear on your listing after they are approved.
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Submit Bar -->
+    <div class="bottom-bar">
+      <button type="button" class="btn-primary" id="saveBtn" onclick="submitForReview()">
+        Submit for Review
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const defaultDays = [
+      { day: 'Sun–Thu', open: true, start: '09:00', end: '20:00' },
+      { day: 'Friday',  open: true, start: '09:00', end: '14:00' },
+      { day: 'Shabbos', open: false, start: '09:00', end: '17:00' }
+    ];
+
+    // Real directory data — business 201, Schonfeld Jewelers (kosherweb.app directory).
+    const existingData = {
+      name: 'Schonfeld Jewelers',
+      address: '34 Main Street, Monsey, NY 10952',
+      website: 'https://schonfeldjewelers.com/',
+      logo: 'assets/directory/logos/201.svg',
+      note: 'Appointments only',
+      hours: [
+        { day: 'Sun–Thu', open: true, start: '11:00', end: '18:00' },
+        { day: 'Friday',  open: true, start: '10:00', end: '13:00' },
+        { day: 'Shabbos', open: false, start: '09:00', end: '17:00' }
+      ],
+      photos: [
+        'assets/directory/photos/201-1.jpg',
+        'assets/directory/photos/201-2.jpg',
+        'assets/directory/photos/201-3.jpg',
+        'assets/directory/photos/201-4.jpg'
+      ]
+    };
+
+    let state = {
+      mode: 'new',
+      logo: null,
+      hours: JSON.parse(JSON.stringify(defaultDays)),
+      hoursEditable: true,
+      photos: []
+    };
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById('btnModeNew').classList.toggle('active', mode === 'new');
+      document.getElementById('btnModeExisting').classList.toggle('active', mode === 'existing');
+      document.getElementById('reviewNotice').style.display = 'none';
+
+      if (mode === 'existing') {
+        document.getElementById('modeLabel').textContent = 'Existing Business View';
+        document.getElementById('businessName').value = existingData.name;
+        document.getElementById('businessAddress').value = existingData.address;
+        document.getElementById('businessWebsite').value = existingData.website;
+        document.getElementById('hoursNote').textContent = existingData.note;
+        document.getElementById('hoursNote').style.display = 'block';
+        state.logo = existingData.logo;
+        state.hours = JSON.parse(JSON.stringify(existingData.hours));
+        state.photos = [...existingData.photos];
+      } else {
+        document.getElementById('modeLabel').textContent = 'New Business View';
+        document.getElementById('businessName').value = '';
+        document.getElementById('businessAddress').value = '';
+        document.getElementById('businessWebsite').value = '';
+        document.getElementById('hoursNote').style.display = 'none';
+        state.logo = null;
+        state.hours = JSON.parse(JSON.stringify(defaultDays));
+        state.photos = [];
+      }
+
+      renderLogo();
+      renderHours();
+      renderPhotos();
+    }
+
+    function renderLogo() {
+      const preview = document.getElementById('logoPreview');
+      const removeBtn = document.getElementById('removeLogoBtn');
+      if (state.logo) {
+        preview.innerHTML = `<img src="${state.logo}" alt="Business logo" />`;
+        removeBtn.style.display = 'inline-block';
+      } else {
+        preview.innerHTML = `
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>`;
+        removeBtn.style.display = 'none';
+      }
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.logo = ev.target.result;
+        renderLogo();
+        showToast('Logo updated (preview only)');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeLogo() {
+      state.logo = null;
+      document.getElementById('logoInput').value = '';
+      renderLogo();
+      showToast('Logo removed (preview only)');
+    }
+
+    function toggleHoursEdit() {
+      state.hoursEditable = !state.hoursEditable;
+      document.getElementById('editHoursBtn').textContent = state.hoursEditable ? 'Done' : 'Edit Hours';
+      renderHours();
+    }
+
+    function renderHours() {
+      const container = document.getElementById('hoursList');
+      container.innerHTML = '';
+
+      state.hours.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'hour-row';
+        row.innerHTML = `
+          <label class="switch">
+            <input type="checkbox" ${item.open ? 'checked' : ''} onchange="toggleDay(${index})" />
+            <span class="slider"></span>
+          </label>
+          <span class="day-label">${item.day}</span>
+          ${item.open
+            ? `<div class="time-inputs">
+                 <input type="time" class="time-pill" value="${item.start}" onchange="updateTime(${index}, 'start', this.value)" />
+                 <span style="color:#9aa3b2;">–</span>
+                 <input type="time" class="time-pill" value="${item.end}" onchange="updateTime(${index}, 'end', this.value)" />
+               </div>`
+            : `<span class="closed-label">Closed</span>`
+          }
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function toggleDay(index) {
+      state.hours[index].open = !state.hours[index].open;
+      renderHours();
+    }
+
+    function updateTime(index, field, value) {
+      state.hours[index][field] = value;
+    }
+
+    function renderPhotos() {
+      const grid = document.getElementById('photosGrid');
+      grid.innerHTML = '';
+
+      state.photos.forEach((src, index) => {
+        const item = document.createElement('div');
+        item.className = 'photo-item';
+        item.innerHTML = `
+          <img src="${src}" alt="Listing photo ${index + 1}" />
+          <button type="button" class="delete-photo-btn" title="Delete image" onclick="deletePhoto(${index})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6"/>
+              <path d="M14 11v6"/>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+          </button>
+        `;
+        grid.appendChild(item);
+      });
+
+      const addTile = document.createElement('button');
+      addTile.type = 'button';
+      addTile.className = 'add-photo-tile';
+      addTile.onclick = () => document.getElementById('photosInput').click();
+      addTile.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>Add New Images</span>
+      `;
+      grid.appendChild(addTile);
+    }
+
+    function handlePhotosUpload(e) {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          state.photos.push(ev.target.result);
+          renderPhotos();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+      showToast(`${files.length} image${files.length > 1 ? 's' : ''} added (preview only)`);
+    }
+
+    function deletePhoto(index) {
+      state.photos.splice(index, 1);
+      renderPhotos();
+      showToast('Image removed (preview only)');
+    }
+
+    function submitForReview() {
+      const name = document.getElementById('businessName').value.trim();
+
+      if (!name) {
+        document.getElementById('businessName').focus();
+        showToast('Please enter a business name');
+        return;
+      }
+
+      // Honest preview behavior: nothing is sent anywhere. The notice explains
+      // what will happen once the back end is connected.
+      const notice = document.getElementById('reviewNotice');
+      notice.style.display = 'block';
+      notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast('Preview — nothing was sent');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    // Auto-detect mode from URL query (?mode=existing or ?id=201)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'existing' || params.has('id')) {
+      setMode('existing');
+    } else {
+      setMode('new');
+    }
+  </script>
+</body>
+</html>
