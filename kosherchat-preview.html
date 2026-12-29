@@ -481,6 +481,29 @@ html[data-theme="dark"] .modal-actions button{color:var(--gold-bright)}
 .lock-pad button:active{background:var(--gold-soft)}
 .lock-err{color:var(--danger); font-size:13px; font-weight:600; min-height:18px}
 
+/* ---------- link / connect screen (Round 3) ---------- */
+#connect-screen{position:absolute; inset:0; z-index:140; display:none; flex-direction:column; align-items:center; justify-content:center;
+  padding:28px 22px; text-align:center; background:var(--lock-bg); backdrop-filter:blur(18px) saturate(1.25); -webkit-backdrop-filter:blur(18px) saturate(1.25)}
+#connect-screen.show{display:flex}
+.connect-card{width:min(400px,100%); background:var(--panel); border:1px solid var(--gold-soft); border-radius:22px;
+  box-shadow:var(--modal-shadow); padding:30px 26px 24px; display:flex; flex-direction:column; align-items:center}
+.connect-card .splash-ring{width:92px; height:92px}
+.connect-card .splash-ring .monogram{font-size:44px}
+.connect-name{margin-top:16px; font-size:24px; font-weight:700; letter-spacing:.3px}
+.connect-sub{margin-top:4px; font-size:13px; color:var(--muted)}
+.connect-copy{margin:16px 0 4px; font-size:14px; line-height:1.55; color:var(--text)}
+.connect-steps{margin:12px 0 2px; width:100%; text-align:left; font-size:13.5px; color:var(--muted); line-height:1.9}
+.connect-steps b{color:var(--gold-deep); font-weight:700; margin-right:7px}
+html[data-theme="dark"] .connect-steps b{color:var(--gold-bright)}
+#connect-btn{margin-top:18px; width:100%; padding:14px 0; border-radius:13px; font-size:15.5px; font-weight:700;
+  background:linear-gradient(145deg,var(--gold-bright),var(--gold)); color:#FFFDF7; display:flex; align-items:center; justify-content:center; gap:9px}
+#connect-btn[disabled]{opacity:.78; pointer-events:none}
+#connect-btn .spinner{border-color:rgba(255,253,247,.35); border-top-color:#FFFDF7}
+.connect-note{margin-top:13px; font-size:12px; line-height:1.45; color:var(--muted)}
+.connect-from{margin-top:18px; font-size:12px; letter-spacing:.4px; color:var(--muted)}
+#unlink-confirm{background:linear-gradient(145deg,var(--gold-bright),var(--gold)); color:#FFFDF7}
+#unlink-cancel{background:var(--panel-2); color:var(--text)}
+
 /* toast */
 #toast{position:absolute; left:50%; bottom:96px; transform:translate(-50%,16px); z-index:120; background:#241C0E; color:#F9F3DF;
   font-size:13.5px; font-weight:600; padding:9px 16px; border-radius:99px; opacity:0; pointer-events:none; transition:all 220ms var(--ease-out);
@@ -506,6 +529,23 @@ html[data-theme="dark"] #toast{background:#F2EAD6; color:#241C0E}
     <div class="splash-name">KosherChat</div>
     <div class="splash-sub">Filtered messaging by KosherWeb</div>
     <div class="from">from KosherWeb</div>
+  </div>
+
+  <div id="connect-screen">
+    <div class="connect-card">
+      <div class="splash-ring"><span class="monogram">W</span></div>
+      <div class="connect-name">KosherChat</div>
+      <div class="connect-sub">Filtered messaging by KosherWeb</div>
+      <p class="connect-copy">Link your WhatsApp account to KosherChat. The connection runs through the secure KosherWeb back end — your chats then open right here, filtered and private.</p>
+      <div class="connect-steps">
+        <div><b>1</b>Tap Connect account below</div>
+        <div><b>2</b>The KosherWeb back end links your account</div>
+        <div><b>3</b>Your chats open here in KosherChat</div>
+      </div>
+      <button id="connect-btn">Connect account</button>
+      <div class="connect-note">Preview — real linking opens when the back end returns (Jan 1)</div>
+    </div>
+    <div class="connect-from">from KosherWeb</div>
   </div>
 
   <div id="demo-banner">Preview — demo chats. Connects to the real service when the back end returns.</div>
@@ -560,6 +600,7 @@ html[data-theme="dark"] #toast{background:#F2EAD6; color:#241C0E}
         <button class="set-row" id="set-lock"><span>Lock now<span class="set-sub">Cover KosherChat with the lock screen</span></span><span class="set-val">›</span></button>
         <button class="set-row" id="set-pin"><span>Set PIN<span class="set-sub" id="pin-state">No PIN set — tap to create a 4-digit PIN</span></span><span class="set-val">›</span></button>
         <button class="set-row" id="set-reset"><span>Reset demo data<span class="set-sub">Restore the original demo chats</span></span><span class="set-val">›</span></button>
+        <button class="set-row" id="set-unlink"><span>Unlink account<span class="set-sub">Linked through the KosherWeb back end (preview)</span></span><span class="set-val">›</span></button>
         <div class="about-card">
           <div class="splash-ring"><span class="monogram">W</span></div>
           <div class="about-name">Kosher W</div>
@@ -692,6 +733,14 @@ html[data-theme="dark"] #toast{background:#F2EAD6; color:#241C0E}
       <p>Stored on this device only (demo). Use it to unlock KosherChat from the lock screen.</p>
       <input class="pin-input" id="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
       <div class="pin-btns"><button id="pin-cancel">Cancel</button><button id="pin-save">Save PIN</button></div>
+    </div>
+  </div>
+
+  <div class="modal-wrap" id="unlink-modal">
+    <div class="modal-card pin-card">
+      <h3>Unlink account?</h3>
+      <p>This disconnects the account link on this device and returns to the connect screen.</p>
+      <div class="pin-btns"><button id="unlink-cancel">Cancel</button><button id="unlink-confirm">Unlink</button></div>
     </div>
   </div>
 
@@ -1287,6 +1336,31 @@ $('#set-sounds').addEventListener('click',()=>{S.settings.sounds=!S.settings.sou
 function resetDemo(){localStorage.removeItem(LS);location.reload();}
 $('#set-reset').addEventListener('click',resetDemo);
 
+/* ---------- link / connect (Round 3) — preview simulation ----------
+   Real linking runs through the KosherWeb back end (Meta WhatsApp API)
+   when it returns Jan 1. Until then Connect only flips a local flag so
+   both first-run states can be reviewed. The WhatsApp web app is never
+   embedded or loaded — everything stays inside this shell. */
+const KC_LINKED='kc_linked';
+function isLinked(){try{return localStorage.getItem(KC_LINKED)==='1';}catch(e){return false;}}
+function showConnect(){$('#connect-screen').classList.add('show');}
+function hideConnect(){$('#connect-screen').classList.remove('show');}
+let connecting=false;
+$('#connect-btn').addEventListener('click',()=>{
+ if(connecting)return; connecting=true;
+ const btn=$('#connect-btn'); btn.disabled=true;
+ btn.innerHTML='<span class="spinner"></span>Connecting…';
+ setTimeout(()=>{try{localStorage.setItem(KC_LINKED,'1');}catch(e){}
+  hideConnect(); connecting=false; btn.disabled=false; btn.textContent='Connect account';
+  toast('Account linked — welcome to KosherChat');},1400);
+});
+$('#set-unlink').addEventListener('click',()=>{$('#unlink-modal').classList.add('show');backdrop.classList.add('show');});
+function closeUnlink(){$('#unlink-modal').classList.remove('show');backdrop.classList.remove('show');}
+$('#unlink-cancel').addEventListener('click',closeUnlink);
+$('#unlink-modal').addEventListener('click',e=>{if(e.target.id==='unlink-modal')closeUnlink();});
+$('#unlink-confirm').addEventListener('click',()=>{try{localStorage.removeItem(KC_LINKED);}catch(e){}
+ closeUnlink(); switchTab('chats',true); showConnect(); toast('Account unlinked');});
+
 /* ---------- PIN + lock ---------- */
 let lockEntry='';
 function syncPinUI(){$('#pin-state').textContent=S.settings.pin?'PIN is set — tap to change it':'No PIN set — tap to create a 4-digit PIN';}
@@ -1324,6 +1398,7 @@ renderList();renderFiltered();renderCalls();switchTab('chats',true);
 const pill=$('#sync-pill');pill.textContent='Connecting…';pill.classList.add('show');
 setTimeout(()=>{pill.textContent='Syncing…';},600);
 setTimeout(()=>{$('#splash').classList.add('hide');pill.classList.remove('show');
+ if(!isLinked())showConnect();
  setTimeout(()=>{const s=$('#splash');if(s)s.remove();},260);},1250);
 if(!navigator.onLine)$('#offline-banner').classList.add('show');
 armIdle();
