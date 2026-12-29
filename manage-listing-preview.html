@@ -631,6 +631,204 @@
       transform: translateX(-50%) translateY(0);
     }
 
+
+    /* Owner View */
+    .icon-btn { position: relative; }
+    .inbox-badge {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--kw-red);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .back-btn {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--kw-blue);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .owner-note {
+      background: #eef4ff;
+      border: 1px solid #d2e3fc;
+      color: #174ea6;
+      border-radius: var(--radius-card);
+      padding: 12px 16px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .count-chip {
+      background: #f0f2f5;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .inbox-empty {
+      color: var(--text-secondary);
+      font-size: 14px;
+      padding: 4px 0 2px;
+    }
+
+    .inbox-entry {
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      animation: fadeIn 0.25s ease;
+    }
+    .inbox-entry:last-child { margin-bottom: 0; }
+
+    .inbox-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .inbox-head strong { font-size: 15px; }
+
+    .inbox-time {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .change-list {
+      margin: 8px 0 0 18px;
+      font-size: 13.5px;
+      color: #2c3545;
+    }
+    .change-list li { margin-bottom: 3px; }
+
+    .inbox-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-approve {
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      color: #ffffff;
+      background: var(--kw-green);
+      border: none;
+      border-radius: var(--radius-btn);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-approve:active { transform: scale(0.97); }
+
+    .btn-sendback {
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--kw-red);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-btn);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-sendback:active { transform: scale(0.97); }
+
+    .owner-foot {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .owner-sub {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: -6px 0 14px;
+      line-height: 1.55;
+    }
+
+    .owner-count {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .owner-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .owner-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eef1f5;
+    }
+    .owner-row:last-child { border-bottom: none; }
+
+    .owner-row-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .owner-row-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .owner-row-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill-on { background: #e6f4ea; color: #137333; }
+    .pill-off { background: #f0f2f5; color: #7a8699; }
+
+    .owner-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--kw-blue);
+      text-decoration: none;
+    }
+
     /* Hidden file inputs */
     input[type="file"] {
       display: none;
@@ -648,12 +846,13 @@
           <span class="brand-name">KosherWeb</span>
         </a>
         <div class="header-actions">
-          <button class="icon-btn" type="button" aria-label="Account" onclick="showToast('Preview — account arrives with the live version')">
+          <button class="icon-btn" type="button" aria-label="Owner access" onclick="openOwner()">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"/>
               <circle cx="12" cy="10" r="3"/>
               <path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/>
             </svg>
+            <span class="inbox-badge" id="inboxBadge" style="display:none;">0</span>
           </button>
           <button class="icon-btn" type="button" aria-label="Menu" onclick="showToast('Preview — menu arrives with the live version')">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -684,7 +883,7 @@
     </header>
 
     <!-- Main Form -->
-    <main class="content">
+    <main class="content" id="formView">
       <div class="page-heading">
         <h1>Manage Your Listing</h1>
         <p>Private Page via Unique QR</p>
@@ -751,12 +950,49 @@
       <!-- Honest review notice (shown on submit in this preview) -->
       <div class="review-notice" id="reviewNotice" style="display:none;">
         <strong>This is a preview — nothing was sent.</strong>
-        When the back end is connected, the changes you submit here go to KosherWeb for review first, and only appear on your listing after they are approved.
+        When the back end is connected, the changes you submit here go to KosherWeb for review first, and only appear on your listing after they are approved. In this preview, your submission also appears in the owner view (account icon, top-right) so you can see the full loop — it stays in this browser only.
       </div>
     </main>
 
+
+    <!-- Owner View (preview) -->
+    <main class="content" id="ownerView" style="display:none;">
+      <button type="button" class="back-btn" onclick="closeOwner()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"/>
+          <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        Back to listing form
+      </button>
+      <div class="page-heading">
+        <h1>Owner Access</h1>
+        <p>Every business page, and everything submitted for review.</p>
+      </div>
+      <div class="owner-note">
+        Preview — in the live version this area opens only after the owner signs in. Here it opens directly so you can see everything.
+      </div>
+
+      <!-- Submissions inbox -->
+      <section class="card">
+        <h2 class="card-title">Submissions<span class="count-chip" id="inboxCount">0 waiting</span></h2>
+        <div id="inboxList"></div>
+        <p class="owner-foot">Preview actions — approving or sending back here changes nothing on the live site and sends nothing to anyone.</p>
+      </section>
+
+      <!-- All listings -->
+      <section class="card">
+        <h2 class="card-title">All Listings</h2>
+        <p class="owner-sub">Every business in the directory gets its own numbered manage page — like <strong>?id=201</strong>. Pages appear here as they are set up.</p>
+        <div class="field">
+          <input type="text" id="ownerSearch" placeholder="Search by name, category or town" oninput="renderOwnerList()" />
+        </div>
+        <p class="owner-count" id="ownerCount"></p>
+        <div class="owner-list" id="ownerList"></div>
+      </section>
+    </main>
+
     <!-- Sticky Bottom Submit Bar -->
-    <div class="bottom-bar">
+    <div class="bottom-bar" id="submitBar">
       <button type="button" class="btn-primary" id="saveBtn" onclick="submitForReview()">
         Submit for Review
       </button>
@@ -975,12 +1211,69 @@
         return;
       }
 
-      // Honest preview behavior: nothing is sent anywhere. The notice explains
-      // what will happen once the back end is connected.
+      // Honest preview behavior: nothing is sent anywhere. The submission is
+      // added to the owner inbox in THIS browser only, so the full review loop
+      // is visible; the notice explains what happens once the back end is live.
+      inbox.unshift({
+        id: ++inboxSeq,
+        biz: name,
+        when: 'Today ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+        changes: summarizeChanges()
+      });
+      renderInbox();
       const notice = document.getElementById('reviewNotice');
       notice.style.display = 'block';
       notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
       showToast('Preview — nothing was sent');
+    }
+
+    function fmtTime(t) {
+      if (!t) return '';
+      const parts = t.split(':');
+      const h = Number(parts[0]);
+      const ap = h >= 12 ? 'PM' : 'AM';
+      const hh = h % 12 === 0 ? 12 : h % 12;
+      return hh + ':' + parts[1] + ' ' + ap;
+    }
+
+    function fmtHours(h) {
+      return h.open ? fmtTime(h.start) + ' – ' + fmtTime(h.end) : 'Closed';
+    }
+
+    // Short summary of what was edited vs. the original listing (existing mode)
+    // or what a new business provided (new mode).
+    function summarizeChanges() {
+      if (state.mode !== 'existing') {
+        const parts = ['New business — not in the directory yet'];
+        if (document.getElementById('businessAddress').value.trim()) parts.push('Address provided');
+        if (document.getElementById('businessWebsite').value.trim()) parts.push('Website provided');
+        if (state.logo) parts.push('Logo added');
+        if (state.photos.length) parts.push(state.photos.length + ' photo' + (state.photos.length > 1 ? 's' : '') + ' added');
+        return parts;
+      }
+      const parts = [];
+      const curName = document.getElementById('businessName').value.trim();
+      const curAddress = document.getElementById('businessAddress').value.trim();
+      const curWebsite = document.getElementById('businessWebsite').value.trim();
+      if (curName !== existingData.name) parts.push('Business name: ' + existingData.name + ' → ' + curName);
+      if (curAddress !== existingData.address) parts.push('Address: ' + existingData.address + ' → ' + curAddress);
+      if (curWebsite !== existingData.website) parts.push('Website: ' + existingData.website + ' → ' + curWebsite);
+      if (state.logo !== existingData.logo) parts.push(state.logo ? 'Logo updated' : 'Logo removed');
+      state.hours.forEach((h, i) => {
+        const o = existingData.hours[i];
+        if (h.open !== o.open || (h.open && (h.start !== o.start || h.end !== o.end))) {
+          parts.push(h.day + ' hours: ' + fmtHours(o) + ' → ' + fmtHours(h));
+        }
+      });
+      const removed = existingData.photos.filter(p => !state.photos.includes(p)).length;
+      const added = state.photos.filter(p => !existingData.photos.includes(p)).length;
+      if (added || removed) {
+        const bits = [];
+        if (added) bits.push(added + ' added');
+        if (removed) bits.push(removed + ' removed');
+        parts.push('Photos: ' + bits.join(', '));
+      }
+      return parts.length ? parts : ['No changes from the current listing'];
     }
 
     let toastTimer;
@@ -992,6 +1285,83 @@
       toastTimer = setTimeout(() => {
         toast.classList.remove('show');
       }, 2400);
+    }
+
+
+    // ---- Owner view (preview) ----
+    // Real directory data from kosherweb.app — the same DIRECTORY dataset the
+    // live directory uses: [id, name, town, category]. Town is shown only
+    // where the directory itself has one.
+    const OWNER_LISTINGS = [[1,"A&B Fish - Monsey","Monsey","Grocery & Food"],[2,"A&M Judaica and Gifts","Hillburn","Judaica & Sefarim"],[3,"AccuInfoList","","Other"],[4,"Adler's Insurance","Spring Valley","Insurance"],[5,"All-ways","Elizabeth","Business Services"],[6,"Amigo","","Other"],[7,"AMP partitions","","Furniture"],[8,"Apstone","Ramapo","Kitchens & Cabinetry"],[9,"Arcwood Hardwood Flooring","","Flooring & Tile"],[10,"Artistic Tile Installation","Monsey","Flooring & Tile"],[11,"Aryeh Braun","","Real Estate"],[12,"Astar Home Capital","Monroe","Financial Services"],[13,"Automatic","","Auto Sales & Service"],[14,"Avrumy's Security","","Security & Fire Safety"],[15,"Badatz Skver – Kashrus (NSKC)","New Square","Other"],[16,"Beigel's","","Grocery & Food"],[17,"Bergen Management","","Real Estate"],[18,"Best Choice Drywall & Painting","","Construction"],[19,"BH Landscaping","Monsey","Landscaping"],[20,"BK Custom Woodworks","Waterbury","Kitchens & Cabinetry"],[21,"Blaze Foam & Insulation LLC","","Construction"],[22,"Blueline","","Other"],[23,"BlueShift","","Cleaning Services"],[24,"Brainstorm","","Marketing & Media"],[25,"Brandsmart","New Square","Printing & Design"],[26,"Braun Plumbing & Heating","Spring Valley","Plumbing"],[27,"Brooklyn Deck and Patio","Brooklyn","Home Improvement"],[28,"BSD Transport Inc.","Montreal","Transportation & Logistics"],[29,"Cabo Kitchen & Bath","New Square","Kitchens & Cabinetry"],[30,"Capital Roofing & Siding","Spring Valley","Construction"],[31,"Cleeco","","Construction"],[32,"Clevrock Design","Spring Valley","Architecture & Engineering"],[33,"Clover Consulting","Spring Valley","Accounting / CPA"],[34,"Codomating","","Computer & IT"],[35,"Comfort Auto","Spring Valley","Auto Sales & Service"],[36,"Complete Equipment","Lakewood","Business Services"],[37,"Credible","","Financial Services"],[38,"Culinary Depot","Lakewood","Electronics & Repair"],[39,"Cyberconvoy","","Security & Fire Safety"],[40,"D&D Electric Service Corp.","Spring Valley","Electrician"],[41,"Devash Farms","Readington Twp","Grocery & Food"],[42,"Di Woch","","Marketing & Media"],[43,"Diggs Lighting","Mahwah","Furniture"],[44,"Document Solutions Unlimited","Spring Valley","Printing & Design"],[45,"Dousefire Sprinkler Systems","Spring Valley","Security & Fire Safety"],[46,"Draino","Spring Valley","Plumbing"],[47,"Dramedy Branding (Pinny Glick)","","Marketing & Media"],[48,"Eagle Adjusters","Spring Valley","Insurance"],[49,"Eastern Union","Brooklyn","Financial Services"],[50,"ElectricAll","Monsey","Electrician"],[51,"Elewitz & Co.","Brooklyn","Accounting / CPA"],[52,"EnerCode Solutions Inc.","Spring Valley","Architecture & Engineering"],[53,"Enforce Electric","","Electrician"],[54,"Epic Electric Inc","","Electrician"],[55,"Estate Realty Management","","Real Estate"],[56,"EZ Wiring","Nanuet","Electrician"],[57,"Fast Forward Permits","Suffern","Architecture & Engineering"],[58,"First Fire Sprinklers","Spring Valley","Security & Fire Safety"],[59,"First Loans","New York","Financial Services"],[60,"Five Star Pools","Airmont","Home Improvement"],[61,"Flex Plumbing","Spring Valley","Plumbing"],[62,"Flowmark Plumbing Supply","Airmont","Plumbing"],[63,"FluenTalk","","Tutoring & Education"],[64,"FM Home Loans","Brooklyn","Financial Services"],[65,"Forward (Commercial Coverage)","New Square","Insurance"],[66,"Forward Media","Spring Valley","Marketing & Media"],[67,"Front","","Home Improvement"],[68,"FSI Five Star Interiors","Spring Valley","Construction"],[69,"Funding Source","Chestnut Ridge","Financial Services"],[70,"Glass Pro New York","Orangetown","Home Improvement"],[71,"Go Green Pest Control","Spring Valley","Pest Control"],[72,"Gold Shtreimel","Spring Valley","Judaica & Sefarim"],[73,"Goldklang Architecture","","Architecture & Engineering"],[74,"Goldmine","","Financial Services"],[75,"Grand & Essex Events","","Catering"],[76,"Greatgate Fencing","Spring Valley","Home Improvement"],[77,"Green & Co. CPAs","Monsey","Accounting / CPA"],[78,"Greenland Management","","Real Estate"],[79,"gross printing","Spring Valley","Printing & Design"],[80,"Handy Equip","Goshen","Transportation & Logistics"],[81,"High Bar Fitness","Chestnut Ridge","Other"],[82,"Hoffman's Homestyle Products","","Grocery & Food"],[83,"HSS Commercial Kitchen Equipment","Brooklyn","Electronics & Repair"],[84,"ICT Mortgage Team","","Financial Services"],[85,"IG PPC","New York","Marketing & Media"],[86,"Imperial Marble & Granite","Ramsey","Kitchens & Cabinetry"],[87,"Impress","","Printing & Design"],[88,"Incline","","Business Services"],[89,"Inn House Realty","","Real Estate"],[90,"Jacob Frieder CPA, PC","","Accounting / CPA"],[91,"Jay Developers","","Real Estate"],[92,"JB Party Rentals","Ramapo","Event Planning"],[93,"Jey Furniture","","Furniture"],[94,"Kaufman's Furniture Repair","","Furniture"],[95,"Kentco","Brooklyn","Kitchens & Cabinetry"],[96,"Kitchenco","Spring Valley","Kitchens & Cabinetry"],[97,"Kitchenette","New Square","Kitchens & Cabinetry"],[98,"Klein's Real Kosher","Brooklyn","Grocery & Food"],[99,"Korn's Torah Truck","Chestnut Ridge","Judaica & Sefarim"],[100,"Lacquer Design Group","Spring Valley","Kitchens & Cabinetry"],[101,"Lease It","New Square","Auto Sales & Service"],[102,"Lehasig Training","Brooklyn","Tutoring & Education"],[103,"Lifesize Plans","","Architecture & Engineering"],[104,"Lion Rock Brokerage Group","Brooklyn","Insurance"],[105,"Luach Hatzibur","","Marketing & Media"],[106,"Luxuride","","Travel & Tourism"],[107,"Luxury Interior Decorating Corp","","Furniture"],[108,"M. Kohn & Co.","Ramapo","Accounting / CPA"],[109,"M&D Plumbing and Heating","Monsey","Plumbing"],[110,"M&M Glass","","Home Improvement"],[111,"Mable Home Furnishings","Spring Valley","Furniture"],[112,"Mag Paving","New City","Construction"],[113,"Maintain It","","Auto Sales & Service"],[114,"Mashmanim","New Square","Catering"],[115,"Master Roofing and Siding","Monsey","Construction"],[116,"Mayim B'sason","","Grocery & Food"],[117,"MBH Furniture Innovations Inc.","Congers","Furniture"],[118,"Medallion","","Other"],[119,"MEK Accounting","","Accounting / CPA"],[120,"Meridian Capital Group","Iselin","Financial Services"],[121,"Mint Wood","","Kitchens & Cabinetry"],[122,"MM Tires","Spring Valley","Auto Sales & Service"],[123,"Mogini Imports","","Transportation & Logistics"],[124,"Monsey Trail","New Square","Travel & Tourism"],[125,"Mount Ridge","","Restaurant"],[126,"Move Rite","New Square","Transportation & Logistics"],[127,"mpoint","","Architecture & Engineering"],[128,"Ner Mitzvah","Bayonne","Judaica & Sefarim"],[129,"New Square Fish Market","New Square","Grocery & Food"],[130,"Norman's Dairy","Rutherford","Grocery & Food"],[131,"Oakwood Interiors","","Kitchens & Cabinetry"],[132,"Oiz Vehadar - Store","New Square","Judaica & Sefarim"],[133,"OKG Tech","Monsey","Computer & IT"],[134,"OTP Payroll LLC","","Accounting / CPA"],[135,"P&G Insurance Brokers","Brooklyn","Insurance"],[136,"Paintstyle","","Home Improvement"],[137,"Pinbooks Financials","","Accounting / CPA"],[138,"Pinny's Dryer Vent Cleaning","","HVAC"],[139,"Pleasant Air","Spring Valley","HVAC"],[140,"Pledger Charitable","New York","Other"],[141,"Plumbright","","Plumbing"],[142,"Portfolio Strategies","","Financial Services"],[143,"Powerco Excavation","Spring Valley","Construction"],[144,"Premier Custom Furniture","","Furniture"],[145,"Prime Security & Communications","Monsey","Security & Fire Safety"],[146,"Print On Broadway","Brooklyn","Printing & Design"],[147,"Promo Spot","New York","Printing & Design"],[148,"Push-to-talk radio company (red 'A' logo)","","Security & Fire Safety"],[149,"Quality Paper Goods","Hillburn","Transportation & Logistics"],[150,"Ramapo Iron Works","Hillburn","Home Improvement"],[151,"Rectangle","Location","Printing & Design"],[152,"Red Stone Title Agency","New York","Insurance"],[153,"Refuah Health","Spring Valley (Main Site)","Medical / Doctor"],[154,"Refunds Central","Spring Valley","Financial Services"],[155,"Rock Leadership Solutions","","Business Services"],[156,"Rosewood Fine Cabinetry","","Kitchens & Cabinetry"],[157,"Safeside Insurance","Spring Valley","Insurance"],[158,"Scrubbish","New Hempstead","Cleaning Services"],[159,"SellerClaims","","Financial Services"],[160,"Shulem Capital Group","Monsey","Financial Services"],[161,"Signature Appliances","","Electronics & Repair"],[162,"Signature Elevator Maintenance","Lakewood","Construction"],[163,"Simcha Warmers Rental","","Grocery & Food"],[164,"Skver Matzos","New Square","Bakery"],[165,"Sofar Capital Group","Location","Financial Services"],[166,"Sola","","HVAC"],[167,"SouthEdge Property Group","East Orange","Real Estate"],[168,"Square (tax filings)","","Accounting / CPA"],[169,"Square Appliances","","Electronics & Repair"],[170,"Succeed","","Business Services"],[171,"Supreme Talent","New York","Business Services"],[172,"SureSecure Inc","","Security & Fire Safety"],[173,"Taam Eden Heimishe Bakery","New Square","Bakery"],[174,"Team SRB – CrossCountry Mortgage","New City","Financial Services"],[175,"Team U Mortgage","","Financial Services"],[176,"The Fiscal Group / KJ Filing","Kiryas Joel","Accounting / CPA"],[177,"The Mint Capital","Monroe","Financial Services"],[178,"Tiled","","Flooring & Tile"],[179,"Triple B Coordinations","Spring Valley","Event Planning"],[180,"TwinRocks Natural Spring Water","Lakewood","Grocery & Food"],[181,"Tzeva Painting","New Square","Home Improvement"],[182,"Upscale Concrete Coating","Suffern","Flooring & Tile"],[183,"Uptown Estates Management","","Real Estate"],[184,"US Asset Finders","Brooklyn","Financial Services"],[185,"Value Power Washing","Spring Valley","Home Improvement"],[186,"Valyou","","Business Services"],[187,"Vassity","","Furniture"],[188,"Vativa Custom Deco","Congers","Furniture"],[189,"Vello","","Other"],[190,"Volvi Lowy Architect","","Architecture & Engineering"],[191,"Waymore Truck Repairs","Spring Valley","Auto Sales & Service"],[192,"Windohr","Liberty","Home Improvement"],[193,"Wiz Fire Sprinklers","","Security & Fire Safety"],[194,"World of Appliances","Spring Valley","Electronics & Repair"],[195,"WWW Fire Sprinklers","","Security & Fire Safety"],[196,"Y&T Finishings","Spring Valley","Construction"],[197,"Yanky's HVAC","","HVAC"],[198,"Zahav Decor","Ramapo","Furniture"],[199,"Ze Mize – Chasidei Skver Phone Book","","Marketing & Media"],[200,"Zoomz Pro","New Square","Printing & Design"],[201,"Schonfeld Jewelers","Monsey","Other"]];
+    const PAGE_READY = { 201: '?id=201' };
+    let inbox = [];
+    let inboxSeq = 0;
+
+    function escHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function openOwner() {
+      document.getElementById('formView').style.display = 'none';
+      document.getElementById('submitBar').style.display = 'none';
+      document.querySelector('.mode-banner').style.display = 'none';
+      document.getElementById('ownerView').style.display = 'flex';
+      renderOwnerList();
+      renderInbox();
+      window.scrollTo({ top: 0 });
+    }
+
+    function closeOwner() {
+      document.getElementById('ownerView').style.display = 'none';
+      document.querySelector('.mode-banner').style.display = 'flex';
+      document.getElementById('formView').style.display = 'flex';
+      document.getElementById('submitBar').style.display = 'block';
+      window.scrollTo({ top: 0 });
+    }
+
+    function renderOwnerList() {
+      const q = (document.getElementById('ownerSearch').value || '').trim().toLowerCase();
+      const rows = OWNER_LISTINGS.filter(r => !q || (r[1] + ' ' + r[2] + ' ' + r[3]).toLowerCase().includes(q));
+      document.getElementById('ownerCount').textContent = q
+        ? 'Showing ' + rows.length + ' of ' + OWNER_LISTINGS.length + ' businesses'
+        : OWNER_LISTINGS.length + ' businesses';
+      document.getElementById('ownerList').innerHTML = rows.length ? rows.map(r => {
+        const sub = [r[3], r[2]].filter(Boolean).join(' • ') + ' · #' + r[0];
+        const side = PAGE_READY[r[0]]
+          ? '<div class="owner-row-side"><span class="pill pill-on">Page ready</span><a class="owner-link" href="' + PAGE_READY[r[0]] + '">Open ?id=' + r[0] + '</a></div>'
+          : '<span class="pill pill-off">Not set up yet</span>';
+        return '<div class="owner-row"><div class="owner-row-main"><div class="owner-row-name">' + escHtml(r[1]) + '</div><div class="owner-row-sub">' + escHtml(sub) + '</div></div>' + side + '</div>';
+      }).join('') : '<p class="inbox-empty">No businesses match that search.</p>';
+    }
+
+    function renderInbox() {
+      document.getElementById('inboxCount').textContent = inbox.length + ' waiting';
+      const badge = document.getElementById('inboxBadge');
+      badge.style.display = inbox.length ? 'flex' : 'none';
+      badge.textContent = inbox.length;
+      const box = document.getElementById('inboxList');
+      if (!inbox.length) {
+        box.innerHTML = '<p class="inbox-empty">No submissions waiting.</p>';
+        return;
+      }
+      box.innerHTML = inbox.map(s =>
+        '<div class="inbox-entry">' +
+          '<div class="inbox-head"><strong>' + escHtml(s.biz) + '</strong><span class="inbox-time">' + escHtml(s.when) + '<br/>Preview — this browser only</span></div>' +
+          '<ul class="change-list">' + s.changes.map(c => '<li>' + escHtml(c) + '</li>').join('') + '</ul>' +
+          '<div class="inbox-actions">' +
+            '<button type="button" class="btn-approve" onclick="actOnSubmission(' + s.id + ', \'approve\')">Approve</button>' +
+            '<button type="button" class="btn-sendback" onclick="actOnSubmission(' + s.id + ', \'back\')">Send back</button>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+    }
+
+    function actOnSubmission(id, action) {
+      inbox = inbox.filter(s => s.id !== id);
+      renderInbox();
+      showToast(action === 'approve'
+        ? 'Preview — marked approved (nothing was published)'
+        : 'Preview — sent back (nothing was sent)');
     }
 
     // Auto-detect mode from URL query (?mode=existing or ?id=201)
