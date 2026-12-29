@@ -987,12 +987,13 @@
 
     function tickClock() {
       const now = new Date();
-      let h = now.getHours() % 12;
+      const timeParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit', hour12: true }).formatToParts(now);
+      let h = parseInt(timeParts.find(p => p.type === 'hour').value, 10) % 12;
       if (h === 0) h = 12;
-      const m = String(now.getMinutes()).padStart(2, '0');
-      const fullDate = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-      const shortDay = now.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
-      const dayNum = now.getDate();
+      const m = timeParts.find(p => p.type === 'minute').value;
+      const fullDate = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric' }).format(now);
+      const shortDay = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(now).toUpperCase();
+      const dayNum = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', day: 'numeric' }).format(now);
 
       document.getElementById('lock-hour').textContent = h;
       document.getElementById('lock-minute').textContent = m;
