@@ -135,8 +135,9 @@
       border-radius: 44% 56% 52% 48% / 48% 42% 58% 52%;
       filter: blur(78px);
       pointer-events: none;
-      will-change: transform;
+      will-change: transform, filter;
       transform: translate3d(0, 0, 0);
+      transition: filter 0.6s ease;
       z-index: 0;
     }
 
@@ -146,7 +147,7 @@
       width: 58vw;
       height: 88vh;
       background: radial-gradient(circle at 46% 52%, rgba(56, 189, 248, 0.38), rgba(147, 197, 253, 0.28) 46%, rgba(196, 181, 253, 0.14) 74%, transparent 100%);
-      animation: driftLeftA 20s ease-in-out infinite alternate;
+      animation: driftLeftA 20s ease-in-out infinite alternate, waveHue 12s ease-in-out -2s infinite alternate;
     }
 
     .wave-l2 {
@@ -155,7 +156,7 @@
       width: 50vw;
       height: 62vh;
       background: radial-gradient(circle at 50% 50%, rgba(125, 211, 252, 0.32), rgba(167, 243, 208, 0.22) 55%, transparent 100%);
-      animation: driftLeftB 15s ease-in-out -3s infinite alternate;
+      animation: driftLeftB 15s ease-in-out -3s infinite alternate, waveHue 10s ease-in-out -5s infinite alternate;
     }
 
     .wave-r1 {
@@ -164,7 +165,7 @@
       width: 58vw;
       height: 92vh;
       background: radial-gradient(circle at 54% 48%, rgba(139, 92, 246, 0.28), rgba(196, 181, 253, 0.24) 44%, rgba(224, 231, 255, 0.18) 72%, transparent 100%);
-      animation: driftRightA 22s ease-in-out infinite alternate;
+      animation: driftRightA 22s ease-in-out infinite alternate, waveHue 11s ease-in-out -7s infinite alternate;
     }
 
     .wave-r2 {
@@ -173,7 +174,7 @@
       width: 48vw;
       height: 58vh;
       background: radial-gradient(circle at 50% 50%, rgba(186, 230, 253, 0.34), rgba(221, 214, 254, 0.24) 55%, transparent 100%);
-      animation: driftRightB 17s ease-in-out -5s infinite alternate;
+      animation: driftRightB 17s ease-in-out -5s infinite alternate, waveHue 9s ease-in-out -1s infinite alternate;
     }
 
     .pearl-bloom {
@@ -205,6 +206,18 @@
       100% { transform: translate3d(-3vw, -4vh, 0) rotate(6deg) scale(1.04); }
     }
 
+    /* Idle ambient: slow hue drift + light shift across the wave colors (9–12s loops) */
+    @keyframes waveHue {
+      0%   { filter: blur(78px) hue-rotate(-7deg) saturate(1.03); }
+      100% { filter: blur(78px) hue-rotate(9deg) saturate(1.12); }
+    }
+
+    /* Unlock brightening: wave colors lift seamlessly as the lock opens */
+    #kiosk-shell.unlocking .light-wave {
+      animation: none;
+      filter: blur(78px) brightness(1.16) saturate(1.18);
+    }
+
     #lock-screen {
       position: fixed;
       inset: 0;
@@ -216,16 +229,42 @@
       cursor: grab;
       touch-action: none;
       will-change: transform, opacity;
-      transition: transform 0.65s var(--spring-ease), opacity 0.55s var(--spring-ease), visibility 0.65s;
+      transition: transform 0.62s var(--spring-ease), opacity 0.5s var(--spring-ease), visibility 0.65s;
     }
 
     #lock-screen:active { cursor: grabbing; }
 
     #lock-screen.unlocked {
-      opacity: 0;
-      transform: translate3d(0, -32px, 0) scale(1.08);
       visibility: hidden;
       pointer-events: none;
+    }
+
+    /* Split-unlock: hero (date + clock) glides up and out while the cue sinks away,
+       revealing the home screen rising underneath — one fluid spring motion. */
+    .lock-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform, opacity;
+      transition: transform 0.54s var(--spring-ease) 0.08s, opacity 0.42s ease-out 0.08s;
+    }
+
+    #lock-screen.unlocked .lock-hero {
+      transform: translate3d(0, -120%, 0) scale(1.08);
+      opacity: 0;
+    }
+
+    #lock-screen.unlocked .unlock-cue {
+      animation: none;
+      transform: translate3d(-50%, 72px, 0);
+      opacity: 0;
+    }
+
+    /* Live drag-follow: transitions off while the pointer is driving the layers */
+    #kiosk-shell.dragging #lock-screen,
+    #kiosk-shell.dragging .lock-hero,
+    #kiosk-shell.dragging #home-screen {
+      transition: none !important;
     }
 
     .lock-date {
@@ -261,6 +300,15 @@
         drop-shadow(0 10px 24px rgba(15, 23, 42, 0.10))
         drop-shadow(0 1px 2px rgba(15, 23, 42, 0.10))
         drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.95));
+      /* Idle sheen: light slowly sweeps through the glass numerals (interior stays clear) */
+      background-size: 100% 260%;
+      background-position: 50% 0%;
+      animation: clockSheen 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes clockSheen {
+      0%   { background-position: 50% 0%; }
+      100% { background-position: 50% 100%; }
     }
 
     .lock-colon {
@@ -295,6 +343,7 @@
       color: rgba(20, 30, 48, 0.78);
       letter-spacing: -0.01em;
       animation: cueFloat 2.8s ease-in-out infinite;
+      transition: transform 0.5s var(--spring-ease), opacity 0.4s ease-out;
     }
 
     @keyframes cueFloat {
@@ -310,10 +359,10 @@
       display: flex;
       flex-direction: column;
       opacity: 0;
-      transform: translate3d(0, 26px, 0) scale(0.95);
+      transform: translate3d(0, 26px, 0) scale(0.96);
       pointer-events: none;
       will-change: transform, opacity;
-      transition: transform 0.65s var(--spring-ease), opacity 0.55s var(--spring-ease);
+      transition: transform 0.62s var(--spring-ease), opacity 0.5s var(--spring-ease);
     }
 
     #home-screen.visible {
@@ -703,6 +752,19 @@
     @media (min-width: 560px) {
       .modal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
+
+    /* Reduced motion: no drift, sheen, or split travel — a simple fade in/out */
+    @media (prefers-reduced-motion: reduce) {
+      .light-wave, .lock-clock, .lock-colon, .unlock-cue, .gemini-bloom {
+        animation: none !important;
+      }
+      #lock-screen, .lock-hero, #home-screen, .unlock-cue {
+        transition: opacity 0.3s ease !important;
+      }
+      #lock-screen.unlocked .lock-hero { transform: none; }
+      #lock-screen.unlocked .unlock-cue { transform: translate3d(-50%, 0, 0); }
+      #home-screen, #home-screen.visible { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -720,9 +782,11 @@
     <div class="pearl-bloom"></div>
 
     <section id="lock-screen" aria-label="Lock Screen">
-      <div id="lock-date" class="lock-date">Monday, December 28</div>
-      <div class="lock-clock" aria-label="Current Time">
-        <span id="lock-hour">8</span><span class="lock-colon">:</span><span id="lock-minute">10</span>
+      <div class="lock-hero">
+        <div id="lock-date" class="lock-date">Monday, December 28</div>
+        <div class="lock-clock" aria-label="Current Time">
+          <span id="lock-hour">8</span><span class="lock-colon">:</span><span id="lock-minute">10</span>
+        </div>
       </div>
       <div class="unlock-cue">
         <span>Swipe anywhere to unlock</span>
@@ -1005,12 +1069,25 @@
 
     const lockScreen = document.getElementById('lock-screen');
     const homeScreen = document.getElementById('home-screen');
+    const shellEl = document.getElementById('kiosk-shell');
+    const lockHero = lockScreen.querySelector('.lock-hero');
     let isLocked = true;
     let lockDragStart = null;
+
+    function clearDragFollow() {
+      shellEl.classList.remove('dragging');
+      lockScreen.style.transform = '';
+      lockHero.style.transform = '';
+      lockHero.style.opacity = '';
+      homeScreen.style.transform = '';
+      homeScreen.style.opacity = '';
+    }
 
     function unlockKiosk() {
       if (!isLocked) return;
       isLocked = false;
+      clearDragFollow();
+      shellEl.classList.add('unlocking');
       lockScreen.classList.add('unlocked');
       homeScreen.classList.add('visible');
     }
@@ -1019,25 +1096,43 @@
       isLocked = true;
       closeFolderModal();
       closeLaunchModal();
+      clearDragFollow();
+      shellEl.classList.remove('unlocking');
       homeScreen.classList.remove('visible');
       lockScreen.classList.remove('unlocked');
     }
 
     lockScreen.addEventListener('pointerdown', (e) => {
       lockDragStart = { x: e.clientX, y: e.clientY };
+      if (isLocked) shellEl.classList.add('dragging');
     });
 
     window.addEventListener('pointermove', (e) => {
       if (!isLocked || !lockDragStart) return;
       const dx = e.clientX - lockDragStart.x;
       const dy = e.clientY - lockDragStart.y;
+      if (dy < 0) {
+        // Live 1:1 follow: the lock layer rides the pointer upward, the hero
+        // parallaxes slightly ahead, and the home screen pre-rises underneath.
+        const travel = Math.max(-240, dy);
+        const p = Math.min(1, -travel / 180);
+        lockScreen.style.transform = `translate3d(0, ${travel}px, 0)`;
+        lockHero.style.transform = `translate3d(0, ${travel * 0.22}px, 0)`;
+        lockHero.style.opacity = String(1 - p * 0.55);
+        homeScreen.style.opacity = String(p * 0.95);
+        homeScreen.style.transform = `translate3d(0, ${26 * (1 - p)}px, 0) scale(${0.96 + 0.04 * p})`;
+      }
       if (Math.hypot(dx, dy) >= 40) {
         lockDragStart = null;
         unlockKiosk();
       }
     });
 
-    window.addEventListener('pointerup', () => { lockDragStart = null; });
+    window.addEventListener('pointerup', () => {
+      const wasDragging = !!lockDragStart;
+      lockDragStart = null;
+      if (isLocked && wasDragging) clearDragFollow();
+    });
     lockScreen.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaX) > 12 || Math.abs(e.deltaY) > 12) unlockKiosk();
     }, { passive: true });
