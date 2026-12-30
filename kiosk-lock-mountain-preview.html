@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Kiosk Lock — Mountain Preview</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; background:#0a1020; }
+  body {
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color:#fff; user-select:none; -webkit-user-select:none;
+  }
+  .bg {
+    position:fixed; inset:0; width:100%; height:100%;
+    object-fit:cover; object-position:center 38%;
+  }
+  .shade-top {
+    position:fixed; inset:0; pointer-events:none;
+    background:linear-gradient(to bottom, rgba(8,12,28,.42) 0%, rgba(8,12,28,.14) 22%, rgba(8,12,28,0) 42%);
+  }
+  .shade-bottom {
+    position:fixed; inset:0; pointer-events:none;
+    background:linear-gradient(to top, rgba(8,12,28,.30) 0%, rgba(8,12,28,0) 20%);
+  }
+  .clock-wrap {
+    position:fixed; left:0; right:0; top:calc(env(safe-area-inset-top, 0px) + 7vh);
+    text-align:center; pointer-events:none; padding:0 2vw;
+  }
+  .date {
+    font-size:clamp(17px, 4.6vw, 30px);
+    font-weight:600; letter-spacing:.01em;
+    color:rgba(255,255,255,.92);
+    text-shadow:0 1px 12px rgba(10,16,38,.35);
+    margin-bottom:.4vh;
+  }
+  .time {
+    font-size:26vw;
+    font-weight:800;
+    letter-spacing:-.025em;
+    line-height:1.02;
+    color:rgba(255,255,255,.82);
+    text-shadow:0 2px 34px rgba(10,16,38,.22);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  @media (orientation:landscape) {
+    .time { font-size:34vh; }
+    .clock-wrap { top:calc(env(safe-area-inset-top, 0px) + 4vh); }
+    .date { font-size:3.4vh; }
+  }
+  .pill-zone {
+    position:fixed; left:0; right:0; bottom:calc(env(safe-area-inset-bottom, 0px) + 30px);
+    display:flex; flex-direction:column; align-items:center; gap:16px;
+  }
+  .pill {
+    font:inherit; cursor:pointer;
+    font-size:clamp(15px, 4vw, 19px); font-weight:600; letter-spacing:.01em;
+    color:#fff;
+    background:rgba(255,255,255,.20);
+    border:1px solid rgba(255,255,255,.38);
+    border-radius:999px;
+    padding:13px 30px;
+    backdrop-filter:blur(16px) saturate(1.4);
+    -webkit-backdrop-filter:blur(16px) saturate(1.4);
+    box-shadow:0 8px 28px rgba(6,10,26,.28), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .pill:active { transform:scale(.97); }
+  .pill.bounce { animation:bounce .55s cubic-bezier(.28,.84,.42,1); }
+  @keyframes bounce {
+    0% { transform:translateY(0); }
+    30% { transform:translateY(-14px); }
+    55% { transform:translateY(2px); }
+    78% { transform:translateY(-6px); }
+    100% { transform:translateY(0); }
+  }
+  .home-bar {
+    width:134px; height:5px; border-radius:3px;
+    background:rgba(255,255,255,.85);
+    box-shadow:0 1px 6px rgba(6,10,26,.35);
+  }
+</style>
+</head>
+<body>
+  <img class="bg" src="kiosk-lock-mountain.jpg" alt="">
+  <div class="shade-top"></div>
+  <div class="shade-bottom"></div>
+
+  <div class="clock-wrap">
+    <div class="date" id="date">—</div>
+    <div class="time" id="time">--:--</div>
+  </div>
+
+  <div class="pill-zone">
+    <button class="pill" id="pill" type="button">Swipe up to open</button>
+    <div class="home-bar"></div>
+  </div>
+
+<script>
+  var TZ = 'America/New_York';
+  var dateEl = document.getElementById('date');
+  var timeEl = document.getElementById('time');
+  var dateFmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric'
+  });
+  var timeFmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true
+  });
+  function tick() {
+    var now = new Date();
+    dateEl.textContent = dateFmt.format(now);
+    var parts = timeFmt.formatToParts(now);
+    var h = '', m = '';
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].type === 'hour') h = parts[i].value;
+      if (parts[i].type === 'minute') m = parts[i].value;
+    }
+    timeEl.textContent = h + ':' + m;
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  var pill = document.getElementById('pill');
+  pill.addEventListener('click', function () {
+    pill.classList.remove('bounce');
+    void pill.offsetWidth;
+    pill.classList.add('bounce');
+  });
+</script>
+</body>
+</html>
