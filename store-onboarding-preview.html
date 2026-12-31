@@ -11,13 +11,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --ink: #141a26;
-      --ink-2: #39415a;
-      --ink-3: #5c6577;
-      --ink-4: #8a94a6;
+      --ink: #1F1E1C;
+      --ink-2: #45413a;
+      --ink-3: #6f6a5e;
+      --ink-4: #9a958a;
       --line: #d9dfe9;
-      --line-soft: #e5e9ef;
+      --line-soft: #e7e4da;
       --blue: #1a73e8;
+      --green: #137333;
+      --red: #b3261e;
+      --ivory: #f4f0e6;
       --radius: 8px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -40,12 +43,26 @@
       position: relative;
       width: 415px;
       margin: 78px 0 48px 80px;
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px) saturate(1.05);
+      -webkit-backdrop-filter: blur(16px) saturate(1.05);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 16px;
       box-shadow: 0 24px 60px rgba(23, 43, 74, 0.20), 0 4px 16px rgba(23, 43, 74, 0.10);
       padding: 26px 28px 24px;
+      transform-origin: top center;
+      animation: kwUnfold 1s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+    }
+    /* Frosted Glass Unfold — the card emerges top-to-bottom; only
+       transform / opacity / clip-path move, so the settled state is sharp. */
+    @keyframes kwUnfold {
+      from { opacity: 0.35; transform: translateY(-12px) scaleY(0.965); clip-path: inset(0 0 100% 0 round 16px); }
+      to   { opacity: 1; transform: translateY(0) scaleY(1); clip-path: inset(0 0 0% 0 round 16px); }
+    }
+    .rv { opacity: 0; transform: translateY(10px); animation: kwRise 0.55s ease forwards; animation-delay: var(--d, 0.35s); }
+    @keyframes kwRise { to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      .card, .rv { animation: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important; }
     }
     .preview-badge {
       position: absolute; top: 16px; right: 16px;
@@ -77,7 +94,24 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235c6577' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat; background-position: right 12px center; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .row2 label.field-label { margin-top: 11px; }
+
+    /* ---- inline validation ---- */
+    .field { position: relative; }
+    .field .check {
+      position: absolute; right: 10px; top: 9px;
+      width: 19px; height: 19px; border-radius: 50%;
+      background: var(--green); color: #fff;
+      display: none; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .field .check svg { display: block; }
+    .field.valid .check { display: flex; }
+    .field.valid input, .field.valid select { padding-right: 36px; }
+    .field.field-select.valid .check { right: 32px; }
+    .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--red); }
+    .field.invalid input:focus, .field.invalid select:focus { box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.13); }
+    .err { display: none; font-size: 12px; color: var(--red); margin-top: 5px; line-height: 1.4; }
+    .field.invalid .err { display: block; }
 
     /* ---- Visuals & Media ---- */
     .media-grid { display: grid; grid-template-columns: 96px 1fr; gap: 14px; margin-top: 4px; }
@@ -136,13 +170,13 @@
     .report-title { font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chip {
       display: inline-flex; align-items: center; gap: 4px;
-      background: #eef1f5; color: var(--ink-3);
+      background: var(--ivory); color: var(--ink-3);
       font-size: 10.5px; font-weight: 500;
       padding: 2px 8px; border-radius: 999px; margin-top: 3px;
     }
     .report-box .up-icon { flex: 0 0 auto; color: var(--ink-3); display: flex; }
-    .media-error { display: none; font-size: 12px; color: #b3261e; margin-top: 7px; }
-    .media-ok { display: none; font-size: 12px; color: #137333; margin-top: 7px; }
+    .media-error { display: none; font-size: 12px; color: var(--red); margin-top: 7px; }
+    .media-ok { display: none; font-size: 12px; color: var(--green); margin-top: 7px; }
 
     .btn-row { display: flex; align-items: center; justify-content: space-between; margin-top: 22px; }
     .btn-save {
@@ -158,12 +192,35 @@
     }
     .btn-submit:hover { background: #232a33; }
     .fine-note { font-size: 11px; color: #6d7686; margin-top: 14px; line-height: 1.5; }
-    .success-notice {
-      display: none; margin-top: 16px;
-      background: #e9f6ee; border: 1px solid #bfe6cc; color: #14532d;
-      font-size: 13px; line-height: 1.5;
-      padding: 12px 14px; border-radius: 10px;
+
+    /* ---- saving + confirmation states ---- */
+    .saving-state { display: none; margin-top: 22px; text-align: center; padding: 10px 0 4px; }
+    .g-spinner {
+      width: 38px; height: 38px; margin: 0 auto 12px; border-radius: 50%;
+      border: 4px solid rgba(26, 115, 232, 0.16); border-top-color: var(--blue);
+      animation: kwSpin 0.75s linear infinite;
     }
+    @keyframes kwSpin { to { transform: rotate(360deg); } }
+    .saving-state p { font-size: 13.5px; color: var(--ink-2); }
+    .confirm-card {
+      display: none; margin-top: 22px; text-align: center;
+      background: #fbfaf6; border: 1px solid var(--line-soft); border-radius: 14px;
+      padding: 22px 18px 20px;
+    }
+    .confirm-check {
+      width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 50%;
+      background: var(--green); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .confirm-card h3 { font-size: 18px; font-weight: 700; }
+    .confirm-card p { font-size: 12.5px; color: var(--ink-3); margin: 6px auto 16px; max-width: 300px; line-height: 1.5; }
+    .btn-live {
+      background: #0f1318; border: 1px solid #0f1318; color: #fff;
+      font: 600 14px 'Inter', sans-serif;
+      padding: 12px 26px; border-radius: 999px; cursor: pointer;
+    }
+    .btn-live:hover { background: #232a33; }
+
     .toast {
       position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
       background: #111827; color: #fff; font-size: 13px; font-weight: 500;
@@ -171,6 +228,162 @@
       opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 99; max-width: 90vw; text-align: center;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ---- live look overlay (chrome: back arrow only) ---- */
+    #liveLook { position: fixed; inset: 0; z-index: 3000; background: #F1F3F4; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    #liveLookBack { position: fixed; top: 12px; left: 12px; z-index: 3001; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid rgba(15,23,42,0.08); background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.18); display: flex; align-items: center; justify-content: center; cursor: pointer; color: #0f172a; }
+    #liveLookInner { max-width: 752px; margin: 0 auto; padding: 66px 16px 48px; }
+    #liveLookInner .kd-card { margin: 0 auto; }
+    .ll-preview-banner {
+      max-width: 720px; margin: 0 auto 14px;
+      background: #fff8e1; border: 1px solid #f0d48a; color: #6d4c00;
+      font-size: 13px; line-height: 1.5; padding: 11px 14px; border-radius: 10px;
+    }
+        /* Business Directory — letter tiles + clean rows */
+    .dir-tile { width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 700; font-size: 17px; letter-spacing: 0.01em; overflow: hidden; }
+
+    .dir-tile-logo { background: #ffffff; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08); padding: 3px; }
+
+    .dir-tile-logo img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
+
+    .dir-tile-logo img.logo-svg { width: 100%; height: 100%; }
+
+    .dir-tile-dark { background: #0f172a; }
+
+    .dir-row { display: flex; align-items: center; gap: 12px; background: #ffffff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.03); padding: 12px 14px; min-width: 0; }
+
+    .dir-group-title { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #3c4043; margin: 0 0 10px 2px; }
+
+    .dir-group-count { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #9aa0a6; }
+
+    .dir-row { cursor: pointer; }
+
+    .dir-slot { font-size: 13.5px; font-weight: 500; white-space: nowrap; flex-shrink: 0; padding: 4px 2px; text-decoration: none; }
+
+    .dir-slot-web { color: #1A73E8; }
+
+    .dir-slot-web:hover { text-decoration: underline; }
+
+    .dir-slot-det { color: #5f6368; }
+
+    /* ---------- directory detail view ---------- */
+    .kd-back-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; padding: 6px 4px; font-family: inherit; font-size: 14px; font-weight: 600; color: #334155; cursor: pointer; margin-bottom: 14px; }
+
+    .kd-back-btn:hover { color: #0f172a; }
+
+    .kd-card { background: #fff; border-radius: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 8px 28px rgba(0,0,0,0.05); padding: 20px; max-width: 720px; }
+
+    .kd-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+
+    .kd-head-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .kd-name { font-size: 18px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+
+    .kd-verified { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 500; color: #16a34a; margin-top: 3px; }
+
+    .kd-meta { margin-top: 16px; padding-top: 14px; border-top: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 10px; }
+
+    .kd-line { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; color: #334155; line-height: 1.45; }
+
+    .kd-line svg { flex-shrink: 0; margin-top: 1px; color: #94a3b8; }
+
+    .kd-hours { font-size: 13.5px; color: #475569; line-height: 1.55; }
+
+    .kd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+    .kd-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; border: 1px solid #d1d5db; background: #fff; color: #0f172a; font-family: inherit; font-size: 13.5px; font-weight: 500; text-decoration: none; cursor: pointer; }
+
+    .kd-btn:hover { background: #f8fafc; }
+
+    .kd-btn[aria-expanded="true"] { border-color: #1A73E8; background: rgba(26,115,232,0.08); color: #1d4ed8; }
+
+    .kd-drawer { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 13.5px; }
+
+    .kd-drawer .kd-phone { color: #1A73E8; font-weight: 600; text-decoration: none; font-size: 14.5px; }
+
+    .kd-drawer .kd-phone:hover { text-decoration: underline; }
+
+    .kd-drawer .kd-addr { color: #64748b; margin-top: 3px; }
+
+    .kd-photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 16px; }
+
+    .kd-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
+
+    /* ---------- business photo gallery (horizontal strip, captioned) ---------- */
+    /* ---------- business photo carousel (auto-rotating, one photo at a time) ---------- */
+    .kd-carousel { margin-top: 16px; }
+
+    .kd-carousel-viewport { position: relative; overflow: hidden; border-radius: 10px; background: #0b0b0d; aspect-ratio: 6 / 5; touch-action: pan-y; }
+
+    .kd-carousel-track { display: flex; height: 100%; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .kd-carousel-slide { flex: 0 0 100%; height: 100%; }
+
+    .kd-carousel-slide img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+    .kd-carousel-cap { font-size: 12px; color: #64748b; margin-top: 6px; line-height: 1.35; text-align: center; transition: opacity 0.2s ease; }
+
+    .kd-carousel-dots { display: flex; gap: 2px; justify-content: center; margin-top: 2px; }
+
+    .kd-carousel-dot { width: 8px; height: 8px; padding: 6px; border: 0; border-radius: 50%; background-color: #cbd5e1; background-clip: content-box; cursor: pointer; }
+
+    .kd-carousel-dot.active { background-color: #0f172a; }
+
+    /* ---------- multi-location blocks ---------- */
+    .kd-loc { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e8edf3; }
+
+    .kd-loc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .kd-loc-title { font-size: 15px; font-weight: 700; color: #0f172a; display: inline-flex; align-items: center; gap: 6px; }
+
+    .kd-loc-title svg { color: #1A73E8; }
+
+    .kd-closed-badge { font-size: 11px; font-weight: 600; color: #b45309; background: #fef3c7; border: 1px solid #fde68a; padding: 2px 8px; border-radius: 999px; }
+
+    .kd-note { font-size: 12.5px; color: #94a3b8; margin-top: 6px; }
+
+    .kd-loc .kd-meta { margin-top: 10px; padding-top: 0; border-top: none; }
+
+    .kd-loc .kd-actions { margin-top: 12px; }
+
+    .kd-sv { margin-top: 16px; }
+
+    .kd-sv iframe { width: 100%; height: 300px; border: 0; border-radius: 10px; display: block; background: #e8edf3; }
+
+    .kd-sv-cap { font-size: 12px; color: #64748b; margin-top: 6px; }
+
+    /* ---------- Street View instant placeholder: saved capture first, Google-color spinner, real embed fades in ---------- */
+    .kd-sv-stage { position: relative; width: 100%; height: 300px; border-radius: 10px; overflow: hidden; background: #e8edf3; }
+
+    .kd-sv-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.6s ease; }
+
+    .kd-sv .kd-sv-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: transparent; opacity: 0; transition: opacity 0.6s ease; }
+
+    .kd-sv-pre.kd-sv-done .kd-sv-frame { opacity: 1; }
+
+    .kd-sv-pre.kd-sv-done .kd-sv-img { opacity: 0; }
+
+    .kd-sv-spinwrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; transition: opacity 0.3s ease; }
+
+    .kd-sv-pre.kd-sv-done .kd-sv-spinwrap, .kd-sv-pre.kd-sv-stuck .kd-sv-spinwrap { opacity: 0; }
+
+    .kd-sv-spinbadge { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.94); box-shadow: 0 2px 12px rgba(15,23,42,0.28); display: flex; align-items: center; justify-content: center; }
+
+    .kd-gspin { width: 30px; height: 30px; border-radius: 50%; background: conic-gradient(#4285F4 0 25%, #EA4335 0 50%, #FBBC05 0 75%, #34A853 0 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); animation: kdGSpin 1.1s linear infinite; }
+
+    /* ---------- single photo: aligned to the side (left), natural aspect ---------- */
+    .kd-photos-1 { margin-top: 16px; }
+
+    .kd-photos-1 img { display: block; width: calc((100% - 8px) / 2); max-width: 340px; height: auto; max-height: 260px; object-fit: contain; object-position: left top; border-radius: 10px; }
+
+    /* ---------- skeleton loading (details at 0.5s; map boxes keep the skeleton until 2s) ---------- */
+    .kd-skel { background: #e6ebf1; border-radius: 8px; position: relative; overflow: hidden; }
+
+    .kd-skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0) 80%); transform: translateX(-100%); animation: kdShimmer 1.15s ease-in-out infinite; }
+
+    .kd-fade-in { animation: kdFadeIn 0.45s ease both; }
+
+    #liveLookInner .kd-card { margin: 0 auto; }
     @media (max-width: 820px) {
       .card { width: auto; margin: 18px 12px 30px; padding: 22px 18px 20px; }
       h1 { font-size: 22px; }
@@ -180,10 +393,10 @@
 <body>
   <div class="bg" aria-hidden="true"></div>
   <div class="page">
-    <main class="card">
+    <main class="card" id="card">
       <span class="preview-badge">PREVIEW</span>
 
-      <div class="brand">
+      <div class="brand rv" style="--d:.30s">
         <img src="assets/kosher-web-logo.jpg" alt="KosherWeb" />
         <div>
           <div class="brand-name">KosherWeb</div>
@@ -191,125 +404,175 @@
         </div>
       </div>
 
-      <h1>Store Onboarding &amp; Profile Update</h1>
-      <p class="subtitle">Expo Vendor Quick Form • Takes ~2 minutes</p>
-      <p class="prefill-line" id="prefillLine"></p>
-      <div class="divider"></div>
+      <div class="rv" style="--d:.38s">
+        <h1>Store Onboarding &amp; Profile Update</h1>
+        <p class="subtitle">Expo Vendor Quick Form • Takes ~2 minutes</p>
+        <p class="prefill-line" id="prefillLine"></p>
+      </div>
+      <div class="divider rv" style="--d:.44s"></div>
 
-      <h2 class="section">1. Business Details</h2>
+      <div class="rv" style="--d:.50s">
+        <h2 class="section">1. Business Details</h2>
 
-      <label class="field-label" for="storeName">Company / Store Name</label>
-      <input type="text" id="storeName" placeholder="e.g., Premier Kosher Flooring" autocomplete="organization" />
-
-      <label class="field-label" for="category">Business Category</label>
-      <select id="category">
-        <option value="" selected>Select a category</option>
-        <option value="Accounting / CPA">Accounting / CPA</option>
-        <option value="Architecture & Engineering">Architecture & Engineering</option>
-        <option value="Auto Sales & Service">Auto Sales & Service</option>
-        <option value="Bakery">Bakery</option>
-        <option value="Business Services">Business Services</option>
-        <option value="Catering">Catering</option>
-        <option value="Cleaning Services">Cleaning Services</option>
-        <option value="Computer & IT">Computer & IT</option>
-        <option value="Construction">Construction</option>
-        <option value="Electrician">Electrician</option>
-        <option value="Electronics & Repair">Electronics & Repair</option>
-        <option value="Event Planning">Event Planning</option>
-        <option value="Financial Services">Financial Services</option>
-        <option value="Flooring & Tile">Flooring & Tile</option>
-        <option value="Furniture">Furniture</option>
-        <option value="Grocery & Food">Grocery & Food</option>
-        <option value="HVAC">HVAC</option>
-        <option value="Home Improvement">Home Improvement</option>
-        <option value="Insurance">Insurance</option>
-        <option value="Judaica & Sefarim">Judaica & Sefarim</option>
-        <option value="Kitchens & Cabinetry">Kitchens & Cabinetry</option>
-        <option value="Landscaping">Landscaping</option>
-        <option value="Marketing & Media">Marketing & Media</option>
-        <option value="Medical / Doctor">Medical / Doctor</option>
-        <option value="Other">Other</option>
-        <option value="Pest Control">Pest Control</option>
-        <option value="Plumbing">Plumbing</option>
-        <option value="Printing & Design">Printing & Design</option>
-        <option value="Real Estate">Real Estate</option>
-        <option value="Restaurant">Restaurant</option>
-        <option value="Security & Fire Safety">Security & Fire Safety</option>
-        <option value="Transportation & Logistics">Transportation & Logistics</option>
-        <option value="Travel & Tourism">Travel & Tourism</option>
-        <option value="Tutoring & Education">Tutoring & Education</option>
-      </select>
-
-      <div class="row2">
-        <div>
-          <label class="field-label" for="phone">Phone Number</label>
-          <input type="tel" id="phone" placeholder="(845) 555-0199" autocomplete="tel" />
+        <label class="field-label" for="storeName">Company / Store Name</label>
+        <div class="field" data-validate="name">
+          <input type="text" id="storeName" placeholder="e.g., Premier Kosher Flooring" autocomplete="organization" />
+          <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <p class="err"></p>
         </div>
-        <div>
-          <label class="field-label" for="whatsapp">WhatsApp Number (Optional)</label>
-          <input type="tel" id="whatsapp" placeholder="(845) 555-0199" />
+
+        <label class="field-label" for="category">Business Category</label>
+        <div class="field field-select" data-validate="category">
+          <select id="category">
+            <option value="" selected>Select a category</option>
+            <option value="Accounting / CPA">Accounting / CPA</option>
+            <option value="Architecture & Engineering">Architecture & Engineering</option>
+            <option value="Auto Sales & Service">Auto Sales & Service</option>
+            <option value="Bakery">Bakery</option>
+            <option value="Business Services">Business Services</option>
+            <option value="Catering">Catering</option>
+            <option value="Cleaning Services">Cleaning Services</option>
+            <option value="Computer & IT">Computer & IT</option>
+            <option value="Construction">Construction</option>
+            <option value="Electrician">Electrician</option>
+            <option value="Electronics & Repair">Electronics & Repair</option>
+            <option value="Event Planning">Event Planning</option>
+            <option value="Financial Services">Financial Services</option>
+            <option value="Flooring & Tile">Flooring & Tile</option>
+            <option value="Furniture">Furniture</option>
+            <option value="Grocery & Food">Grocery & Food</option>
+            <option value="HVAC">HVAC</option>
+            <option value="Home Improvement">Home Improvement</option>
+            <option value="Insurance">Insurance</option>
+            <option value="Judaica & Sefarim">Judaica & Sefarim</option>
+            <option value="Kitchens & Cabinetry">Kitchens & Cabinetry</option>
+            <option value="Landscaping">Landscaping</option>
+            <option value="Marketing & Media">Marketing & Media</option>
+            <option value="Medical / Doctor">Medical / Doctor</option>
+            <option value="Other">Other</option>
+            <option value="Pest Control">Pest Control</option>
+            <option value="Plumbing">Plumbing</option>
+            <option value="Printing & Design">Printing & Design</option>
+            <option value="Real Estate">Real Estate</option>
+            <option value="Restaurant">Restaurant</option>
+            <option value="Security & Fire Safety">Security & Fire Safety</option>
+            <option value="Transportation & Logistics">Transportation & Logistics</option>
+            <option value="Travel & Tourism">Travel & Tourism</option>
+            <option value="Tutoring & Education">Tutoring & Education</option>
+          </select>
+          <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <p class="err"></p>
         </div>
-      </div>
 
-      <label class="field-label" for="address">Street Address / City / ZIP</label>
-      <input type="text" id="address" placeholder="e.g., 12 Main St, Monsey, NY 10952" autocomplete="street-address" />
-
-      <label class="field-label" for="description">Short Description</label>
-      <textarea id="description" placeholder="Tell us about recent jobs, projects, and what you accomplished..."></textarea>
-
-      <h2 class="section">2. Visuals &amp; Media</h2>
-
-      <div class="media-grid">
-        <div>
-          <div class="sub-label">Store Logo</div>
-          <div id="logoSlot"></div>
+        <div class="row2">
+          <div>
+            <label class="field-label" for="phone">Phone Number</label>
+            <div class="field" data-validate="phone">
+              <input type="tel" id="phone" placeholder="(845) 555-0199" autocomplete="tel" />
+              <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <p class="err"></p>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="whatsapp">WhatsApp Number (Optional)</label>
+            <div class="field" data-validate="whatsapp">
+              <input type="tel" id="whatsapp" placeholder="(845) 555-0199" />
+              <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <p class="err"></p>
+            </div>
+          </div>
         </div>
-        <div>
-          <div class="sub-label">Project / Job Photos</div>
-          <div class="photos-wrap" id="photosWrap"></div>
+
+        <label class="field-label" for="address">Street Address / City / ZIP</label>
+        <div class="field" data-validate="address">
+          <input type="text" id="address" placeholder="e.g., 12 Main St, Monsey, NY 10952" autocomplete="street-address" />
+          <span class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          <p class="err"></p>
         </div>
+
+        <label class="field-label" for="description">Short Description</label>
+        <textarea id="description" placeholder="Tell us about recent jobs, projects, and what you accomplished..."></textarea>
       </div>
 
-      <div class="logo-opts" id="logoOpts">
-        <span class="opt-label">Logo:</span>
-        <button type="button" id="logoUploadBtn">Upload from device</button>
-        <span class="dot">•</span>
-        <button type="button" id="logoPhotoBtn">Take a photo</button>
-        <span class="dot" id="existingDot" style="display:none;">•</span>
-        <button type="button" id="logoExistingBtn" style="display:none;">Use the logo already on my listing</button>
-        <span class="dot" id="removeDot" style="display:none;">•</span>
-        <button type="button" id="logoRemoveBtn" style="display:none;">Remove logo</button>
+      <div class="rv" style="--d:.62s">
+        <h2 class="section">2. Visuals &amp; Media</h2>
+
+        <div class="media-grid">
+          <div>
+            <div class="sub-label">Store Logo</div>
+            <div id="logoSlot"></div>
+          </div>
+          <div>
+            <div class="sub-label">Project / Job Photos</div>
+            <div class="photos-wrap" id="photosWrap"></div>
+          </div>
+        </div>
+
+        <div class="logo-opts" id="logoOpts">
+          <span class="opt-label">Logo:</span>
+          <button type="button" id="logoUploadBtn">Upload from device</button>
+          <span class="dot">•</span>
+          <button type="button" id="logoPhotoBtn">Take a photo</button>
+          <span class="dot" id="existingDot" style="display:none;">•</span>
+          <button type="button" id="logoExistingBtn" style="display:none;">Use the logo already on my listing</button>
+          <span class="dot" id="removeDot" style="display:none;">•</span>
+          <button type="button" id="logoRemoveBtn" style="display:none;">Remove logo</button>
+        </div>
+
+        <p class="policy"><span class="warn">⚠</span> Policy: Upload logos, products, and finished project/job photos only (no human models).</p>
+
+        <label class="field-label" for="reportBox">Video / Audio Report</label>
+        <div class="report-box" id="reportBox" role="button" tabindex="0" aria-label="Upload a video or audio report, maximum 2 minutes">
+          <span class="mic">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </span>
+          <span class="report-texts">
+            <span class="report-title" id="reportTitle">Video or Audio Report (Max 2 min)</span><br/>
+            <span class="chip" id="reportChip">◷ 2-minute check enabled</span>
+          </span>
+          <span class="up-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
+          </span>
+        </div>
+        <p class="media-error" id="mediaError"></p>
+        <p class="media-ok" id="mediaOk"></p>
       </div>
 
-      <p class="policy"><span class="warn">⚠</span> Policy: Upload logos, products, and finished project/job photos only (no human models).</p>
+      <div class="rv" style="--d:.72s">
+        <div class="btn-row" id="btnRow">
+          <button type="button" class="btn-save" id="saveBtn">Save to Device</button>
+          <button type="button" class="btn-submit" id="submitBtn">Submit &amp; Go Live&nbsp;&nbsp;→</button>
+        </div>
 
-      <label class="field-label" for="reportBox">Video / Audio Report</label>
-      <div class="report-box" id="reportBox" role="button" tabindex="0" aria-label="Upload a video or audio report, maximum 2 minutes">
-        <span class="mic">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        </span>
-        <span class="report-texts">
-          <span class="report-title" id="reportTitle">Video or Audio Report (Max 2 min)</span><br/>
-          <span class="chip" id="reportChip">◷ 2-minute check enabled</span>
-        </span>
-        <span class="up-icon">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
-        </span>
+        <div class="saving-state" id="savingState">
+          <div class="g-spinner" role="status" aria-label="Saving"></div>
+          <p>Please wait a moment — we&rsquo;re saving your details...</p>
+        </div>
+
+        <div class="confirm-card" id="confirmCard">
+          <div class="confirm-check">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h3>Your details are saved!</h3>
+          <p>Your submission is with the owner for review. It goes live on KosherWeb only after the owner approves it — nothing is public yet.</p>
+          <button type="button" class="btn-live" id="seeLiveBtn">Continue to see it live</button>
+        </div>
+
+        <p class="fine-note">Preview — this form is not connected to a back end yet. “Save to Device” keeps your filled form on this device. “Submit &amp; Go Live” sends the form to the owner for review first (in this preview it waits in the owner&rsquo;s inbox on Manage Your Listing, in this browser only); it goes live only after the owner approves it.</p>
       </div>
-      <p class="media-error" id="mediaError"></p>
-      <p class="media-ok" id="mediaOk"></p>
-
-      <div class="success-notice" id="successNotice">
-        <strong>Submitted for review.</strong> Your listing is <strong>not live yet</strong> — in this preview, your submission was saved in this browser and now waits in the owner&rsquo;s review inbox on Manage Your Listing (Owner Access). Nothing appears on KosherWeb until the owner approves it.
-      </div>
-
-      <div class="btn-row">
-        <button type="button" class="btn-save" id="saveBtn">Save to Device</button>
-        <button type="button" class="btn-submit" id="submitBtn">Submit &amp; Go Live&nbsp;&nbsp;→</button>
-      </div>
-
-      <p class="fine-note">Preview — this form is not connected to a back end yet. “Save to Device” downloads your filled form as a file on this device. “Submit &amp; Go Live” sends the form to the owner for review first; it goes live only after the owner approves it.</p>
     </main>
+  </div>
+
+  <!-- Live Look: the listing exactly as the public directory shows it.
+       The ONLY chrome is the back arrow, which returns to the form. -->
+  <div id="liveLook" style="display:none;" role="dialog" aria-label="Your listing as visitors see it">
+    <button type="button" id="liveLookBack" aria-label="Back to the form">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"/>
+        <polyline points="12 19 5 12 12 5"/>
+      </svg>
+    </button>
+    <div id="liveLookInner"><div id="liveLookSlot"></div></div>
   </div>
 
   <input type="file" id="logoUploadInput" accept="image/*" style="display:none;" />
@@ -319,10 +582,19 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Real directory data from kosherweb.app (same dataset the Manage Your
-    // Listing preview uses): id -> name / category / address / logo on file.
-    const PREFILL = {"1":{"name":"A&B Fish - Monsey","category":"Grocery & Food","address":"84 NY-59, Ramapo, NY, 10952","logo":"https://kosherweb.app/assets/directory/ab-fish.png"},"2":{"name":"A&M Judaica and Gifts","category":"Judaica & Sefarim","address":"143 NY-59 #6B, Hillburn, NY, 10931","logo":"https://kosherweb.app/assets/directory/logos/002.jpg"},"3":{"name":"AccuInfoList","category":"Other","address":"","logo":"https://kosherweb.app/assets/directory/logos/003.svg"},"4":{"name":"Adler's Insurance","category":"Insurance","address":"86 RT-59, Spring Valley, NY, 10977-5214","logo":"https://kosherweb.app/assets/directory/logos/004.png"},"5":{"name":"All-ways","category":"Business Services","address":"701 Newark Ave, Elizabeth, NJ, 07208-3550","logo":"https://kosherweb.app/assets/directory/logos/005.webp"},"6":{"name":"Amigo","category":"Other","address":"","logo":null},"7":{"name":"AMP partitions","category":"Furniture","address":"","logo":"https://kosherweb.app/assets/directory/logos/007.png"},"8":{"name":"Apstone","category":"Kitchens & Cabinetry","address":"389 NY-59, Ramapo, NY, 10977","logo":"https://kosherweb.app/assets/directory/logos/008.webp"},"9":{"name":"Arcwood Hardwood Flooring","category":"Flooring & Tile","address":"","logo":null},"10":{"name":"Artistic Tile Installation","category":"Flooring & Tile","address":"191 NY-59, Ramapo, NY, 10952","logo":null},"11":{"name":"Aryeh Braun","category":"Real Estate","address":"","logo":null},"12":{"name":"Astar Home Capital","category":"Financial Services","address":"48 Bakertown Rd Suite #307, Kiryas Joel, NY, 10950","logo":"https://kosherweb.app/assets/directory/logos/012.svg"},"13":{"name":"Automatic","category":"Auto Sales & Service","address":"","logo":null},"14":{"name":"Avrumy's Security","category":"Security & Fire Safety","address":"","logo":"https://kosherweb.app/assets/directory/logos/r2-014.svg"},"15":{"name":"Badatz Skver – Kashrus (NSKC)","category":"Other","address":"8 Truman Ave Apartment 2, New Square, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-015.png"},"16":{"name":"Beigel's","category":"Grocery & Food","address":"","logo":"https://kosherweb.app/assets/directory/logos/016.svg"},"17":{"name":"Bergen Management","category":"Real Estate","address":"","logo":"https://kosherweb.app/assets/directory/logos/017.png"},"18":{"name":"Best Choice Drywall & Painting","category":"Construction","address":"","logo":null},"19":{"name":"BH Landscaping","category":"Landscaping","address":"830 N Main St, Spring Valley, NY, 10977","logo":"https://kosherweb.app/assets/directory/logos/019.png"},"20":{"name":"BK Custom Woodworks","category":"Kitchens & Cabinetry","address":"1063 Maggies Way, Waterbury, VT","logo":null},"21":{"name":"Blaze Foam & Insulation LLC","category":"Construction","address":"","logo":"https://kosherweb.app/assets/directory/logos/r2-021.png"},"22":{"name":"Blueline","category":"Other","address":"","logo":null},"23":{"name":"BlueShift","category":"Cleaning Services","address":"","logo":"https://kosherweb.app/assets/directory/logos/023.svg"},"24":{"name":"Brainstorm","category":"Marketing & Media","address":"","logo":null},"25":{"name":"Brandsmart","category":"Printing & Design","address":"58 Reagan Rd, New Square, NY","logo":"https://kosherweb.app/assets/directory/logos/025.svg"},"26":{"name":"Braun Plumbing & Heating","category":"Plumbing","address":"14 Taft Ln, New Square, NY, 10977","logo":null},"27":{"name":"Brooklyn Deck and Patio","category":"Home Improvement","address":"266 Broadway Ste 504, New York, NY, 11211","logo":"https://kosherweb.app/assets/directory/logos/027.png"},"28":{"name":"BSD Transport Inc.","category":"Transportation & Logistics","address":"6163 Durocher, Montreal, QC, H2V 3Y7","logo":"https://kosherweb.app/assets/directory/logos/r2-028.jpg"},"29":{"name":"Cabo Kitchen & Bath","category":"Kitchens & Cabinetry","address":"12 Jackson Ave, New Square, NY, 10977","logo":null},"30":{"name":"Capital Roofing & Siding","category":"Construction","address":"51 Reagan Rd, Spring Valley, NY, 10977-1983","logo":"https://kosherweb.app/assets/directory/logos/030.svg"},"31":{"name":"Cleeco","category":"Construction","address":"","logo":"https://kosherweb.app/assets/directory/logos/r2-031.png"},"32":{"name":"Clevrock Design","category":"Architecture & Engineering","address":"156 NY-59, Airmont, NY","logo":null},"33":{"name":"Clover Consulting","category":"Accounting / CPA","address":"67 NY-59 Ste 309, Spring Valley, NY, 10977","logo":"https://kosherweb.app/assets/directory/logos/r2-033.jpg"},"34":{"name":"Codomating","category":"Computer & IT","address":"","logo":"https://kosherweb.app/assets/directory/logos/034.png"},"35":{"name":"Comfort Auto","category":"Auto Sales & Service","address":"15 Perlman Dr #107, Spring Valley, NY, 10977","logo":"https://kosherweb.app/assets/directory/logos/r3-035-comfort-auto.png"},"36":{"name":"Complete Equipment","category":"Business Services","address":"1360 Ocean Ave, Lakewood, NJ, 08701","logo":null},"37":{"name":"Credible","category":"Financial Services","address":"","logo":null},"38":{"name":"Culinary Depot","category":"Electronics & Repair","address":"500 Oberlin Ave S, Lakewood, NJ, 08701","logo":null},"39":{"name":"Cyberconvoy","category":"Security & Fire Safety","address":"","logo":null},"40":{"name":"D&D Electric Service Corp.","category":"Electrician","address":"9 Taft Ln, New Square, NY","logo":null},"41":{"name":"Devash Farms","category":"Grocery & Food","address":"12 Mill Rd, Readington Twp, NJ, 08889","logo":"https://kosherweb.app/assets/directory/logos/r2-041.webp"},"42":{"name":"Di Woch","category":"Marketing & Media","address":"","logo":"https://kosherweb.app/assets/directory/logos/042.png"},"43":{"name":"Diggs Lighting","category":"Furniture","address":"180 Franklin Tpke, Mahwah, NJ, 07430","logo":"https://kosherweb.app/assets/directory/logos/r2-043.jpg"},"44":{"name":"Document Solutions Unlimited","category":"Printing & Design","address":"74 NY-59, Spring Valley, NY, 10977","logo":"https://kosherweb.app/assets/directory/logos/044.webp"},"45":{"name":"Dousefire Sprinkler Systems","category":"Security & Fire Safety","address":"35 Commerce St, Spring Valley, NY, 10977","logo":"https://kosherweb.app/assets/directory/logos/045.png"},"46":{"name":"Draino","category":"Plumbing","address":"7 Adams Ln, New Square, NY","logo":"https://kosherweb.app/assets/directory/logos/046.svg"},"47":{"name":"Dramedy Branding (Pinny Glick)","category":"Marketing & Media","address":"","logo":null},"48":{"name":"Eagle Adjusters","category":"Insurance","address":"106 Washington Ave, Spring Valley, NY, 10977","logo":null},"49":{"name":"Eastern Union","category":"Financial Services","address":"3839 Flatlands Ave, Brooklyn, NY, 11234-3533","logo":"https://kosherweb.app/assets/directory/logos/049.png"},"50":{"name":"ElectricAll","category":"Electrician","address":"","logo":null},"51":{"name":"Elewitz & Co.","category":"Accounting / CPA","address":"5314 16th Ave, Suite 262, Brooklyn, NY, 11204","logo":null},"52":{"name":"EnerCode Solutions Inc.","category":"Architecture & Engineering","address":"70 Reagan Rd, Spring Valley, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-052.svg"},"53":{"name":"Enforce Electric","category":"Electrician","address":"","logo":null},"54":{"name":"Epic Electric Inc","category":"Electrician","address":"","logo":null},"55":{"name":"Estate Realty Management","category":"Real Estate","address":"","logo":"https://kosherweb.app/assets/directory/logos/r2-055.png"},"56":{"name":"EZ Wiring","category":"Electrician","address":"168 Main St, Clarkstown, NY, 10954","logo":"https://kosherweb.app/assets/directory/logos/056.png"},"57":{"name":"Fast Forward Permits","category":"Architecture & Engineering","address":"156 NY-59 b4, Airmont, NY","logo":null},"58":{"name":"First Fire Sprinklers","category":"Security & Fire Safety","address":"","logo":null},"59":{"name":"First Loans","category":"Financial Services","address":"1109 McDonald Ave, New York, NY","logo":"https://kosherweb.app/assets/directory/logos/059.png"},"60":{"name":"Five Star Pools","category":"Home Improvement","address":"382 NY-59 Ste 334, Airmont, NY","logo":"https://kosherweb.app/assets/directory/logos/r3-060-five-star-pools.png"},"61":{"name":"Flex Plumbing","category":"Plumbing","address":"873 NY-45 Ste 105 B-6, New Hempstead, NY","logo":null},"62":{"name":"Flowmark Plumbing Supply","category":"Plumbing","address":"382 NY-59 Ste 336, Airmont, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-062.png"},"63":{"name":"FluenTalk","category":"Tutoring & Education","address":"","logo":"https://kosherweb.app/assets/directory/logos/063.png"},"64":{"name":"FM Home Loans","category":"Financial Services","address":"2329 Nostrand Ave, Brooklyn, NY","logo":"https://kosherweb.app/assets/directory/logos/064.png"},"65":{"name":"Forward (Commercial Coverage)","category":"Insurance","address":"25 Allik Way Ste 101 PMB 547, New Square, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-065.svg"},"66":{"name":"Forward Media","category":"Marketing & Media","address":"118 Teteiv Way unit 201, Spring Valley, NY, 10977","logo":"https://kosherweb.app/assets/directory/logos/r2-066.png"},"67":{"name":"Front","category":"Home Improvement","address":"","logo":null},"68":{"name":"FSI Five Star Interiors","category":"Construction","address":"711 Executive Blvd # W, Clarkstown, NY","logo":"https://kosherweb.app/assets/directory/logos/068.webp"},"69":{"name":"Funding Source","category":"Financial Services","address":"747 Chestnut Ridge Rd Ste 301, Chestnut Ridge, NY","logo":"https://kosherweb.app/assets/directory/logos/069.jpg"},"70":{"name":"Glass Pro New York","category":"Home Improvement","address":"1 Old Middletown Rd, Orangetown, NY","logo":null},"71":{"name":"Go Green Pest Control","category":"Pest Control","address":"1 Perlman Dr Ste 202, Spring Valley, NY","logo":"https://kosherweb.app/assets/directory/logos/071.jpg"},"72":{"name":"Gold Shtreimel","category":"Judaica & Sefarim","address":"1 Perlman Dr 2nd floor suite 200, Spring Valley, NY","logo":null},"73":{"name":"Goldklang Architecture","category":"Architecture & Engineering","address":"","logo":null},"74":{"name":"Goldmine","category":"Financial Services","address":"","logo":"https://kosherweb.app/assets/directory/logos/074.png"},"75":{"name":"Grand & Essex Events","category":"Catering","address":"","logo":null},"76":{"name":"Greatgate Fencing","category":"Home Improvement","address":"17 Lori Ct, Spring Valley, NY","logo":null},"77":{"name":"Green & Co. CPAs","category":"Accounting / CPA","address":"","logo":"https://kosherweb.app/assets/directory/logos/077.svg"},"78":{"name":"Greenland Management","category":"Real Estate","address":"","logo":null},"79":{"name":"gross printing","category":"Printing & Design","address":"6 Jackson Ave, New Square, NY","logo":"https://kosherweb.app/assets/directory/logos/079.png"},"80":{"name":"Handy Equip","category":"Transportation & Logistics","address":"442 Big Island Rd, Goshen, NY","logo":"https://kosherweb.app/assets/directory/logos/080.svg"},"81":{"name":"High Bar Fitness","category":"Other","address":"7 Levitsky Ct, Chestnut Ridge, NY","logo":"https://kosherweb.app/assets/directory/logos/081.png"},"82":{"name":"Hoffman's Homestyle Products","category":"Grocery & Food","address":"","logo":null},"83":{"name":"HSS Commercial Kitchen Equipment","category":"Electronics & Repair","address":"4403 15th Ave, New York, NY","logo":"https://kosherweb.app/assets/directory/logos/083.svg"},"84":{"name":"ICT Mortgage Team","category":"Financial Services","address":"","logo":null},"85":{"name":"IG PPC","category":"Marketing & Media","address":"18 Spencer St, New York, NY","logo":"https://kosherweb.app/assets/directory/logos/085.png"},"86":{"name":"Imperial Marble & Granite","category":"Kitchens & Cabinetry","address":"663 E Crescent Ave, Ramsey, NJ","logo":"https://kosherweb.app/assets/directory/logos/r3-086-imperial-marble-granite.png"},"87":{"name":"Impress","category":"Printing & Design","address":"","logo":null},"88":{"name":"Incline","category":"Business Services","address":"","logo":null},"89":{"name":"Inn House Realty","category":"Real Estate","address":"","logo":null},"90":{"name":"Jacob Frieder CPA, PC","category":"Accounting / CPA","address":"","logo":null},"91":{"name":"Jay Developers","category":"Real Estate","address":"","logo":null},"92":{"name":"JB Party Rentals","category":"Event Planning","address":"38 Briarcliff Dr, Ramapo, NY","logo":"https://kosherweb.app/assets/directory/logos/092.svg"},"93":{"name":"Jey Furniture","category":"Furniture","address":"","logo":"https://kosherweb.app/assets/directory/logos/093.png"},"94":{"name":"Kaufman's Furniture Repair","category":"Furniture","address":"","logo":null},"95":{"name":"Kentco","category":"Kitchens & Cabinetry","address":"870 De Kalb Ave, Brooklyn, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-095.png"},"96":{"name":"Kitchenco","category":"Kitchens & Cabinetry","address":"11 Harmony Rd, Spring Valley, NY","logo":"https://kosherweb.app/assets/directory/logos/096.webp"},"97":{"name":"Kitchenette","category":"Kitchens & Cabinetry","address":"23 Washington Ave, New Square, NY","logo":null},"98":{"name":"Klein's Real Kosher","category":"Grocery & Food","address":"3614 15th Ave, Brooklyn, NY","logo":"https://kosherweb.app/assets/directory/logos/098.png"},"99":{"name":"Korn's Torah Truck","category":"Judaica & Sefarim","address":"40 Red Schoolhouse Rd, Chestnut Ridge, NY","logo":"https://kosherweb.app/assets/directory/logos/099.png"},"100":{"name":"Lacquer Design Group","category":"Kitchens & Cabinetry","address":"36 N Roosevelt Ave, Spring Valley, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-100.jpg"},"101":{"name":"Lease It","category":"Auto Sales & Service","address":"117 Clinton Ln, New Square, NY","logo":null},"102":{"name":"Lehasig Training","category":"Tutoring & Education","address":"1649 61st St, New York, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-102.svg"},"103":{"name":"Lifesize Plans","category":"Architecture & Engineering","address":"","logo":"https://kosherweb.app/assets/directory/logos/r2-103.png"},"104":{"name":"Lion Rock Brokerage Group","category":"Insurance","address":"1242 58th St, Brooklyn, NY, 11219","logo":"https://kosherweb.app/assets/directory/logos/104.png"},"105":{"name":"Luach Hatzibur","category":"Marketing & Media","address":"","logo":"https://kosherweb.app/assets/directory/logos/105.png"},"106":{"name":"Luxuride","category":"Travel & Tourism","address":"","logo":null},"107":{"name":"Luxury Interior Decorating Corp","category":"Furniture","address":"","logo":null},"108":{"name":"M. Kohn & Co.","category":"Accounting / CPA","address":"Robert Pitt Professional Plaza, 21 Robert Pitt Dr Ste 308, Ramapo, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-108.svg"},"109":{"name":"M&D Plumbing and Heating","category":"Plumbing","address":"23 Lawrence St, Spring Valley, NY","logo":null},"110":{"name":"M&M Glass","category":"Home Improvement","address":"","logo":null},"111":{"name":"Mable Home Furnishings","category":"Furniture","address":"40 Jefferson Ave, New Square, NY","logo":null},"112":{"name":"Mag Paving","category":"Construction","address":"35 Fastov Ave, New City, NY","logo":"https://kosherweb.app/assets/directory/logos/112.svg"},"113":{"name":"Maintain It","category":"Auto Sales & Service","address":"","logo":null},"114":{"name":"Mashmanim","category":"Catering","address":"37 Truman Ave, New Square, NY","logo":"https://kosherweb.app/assets/directory/logos/114.png"},"115":{"name":"Master Roofing and Siding","category":"Construction","address":"1 Paragon Dr Ste 122, Montvale, NJ","logo":"https://kosherweb.app/assets/directory/logos/r2-115.png"},"116":{"name":"Mayim B'sason","category":"Grocery & Food","address":"","logo":null},"117":{"name":"MBH Furniture Innovations Inc.","category":"Furniture","address":"331 US-9W Ste 124, Clarkstown, NY","logo":null},"118":{"name":"Medallion","category":"Other","address":"","logo":null},"119":{"name":"MEK Accounting","category":"Accounting / CPA","address":"","logo":null},"120":{"name":"Meridian Capital Group","category":"Financial Services","address":"517 Route 1 South, Suite 4000, Iselin, NJ 08830","logo":"https://kosherweb.app/assets/directory/logos/120.svg"},"121":{"name":"Mint Wood","category":"Kitchens & Cabinetry","address":"","logo":null},"122":{"name":"MM Tires","category":"Auto Sales & Service","address":"674 N Main St, Spring Valley, NY","logo":"https://kosherweb.app/assets/directory/logos/122.png"},"123":{"name":"Mogini Imports","category":"Transportation & Logistics","address":"","logo":"https://kosherweb.app/assets/directory/logos/r3-123-mogini-imports.png"},"124":{"name":"Monsey Trail","category":"Travel & Tourism","address":"8 Washington Ave, New Square, NY","logo":"https://kosherweb.app/assets/directory/logos/124.png"},"125":{"name":"Mount Ridge","category":"Restaurant","address":"","logo":null},"126":{"name":"Move Rite","category":"Transportation & Logistics","address":"25 Allik Way Ste 101 PMB 594, New Square, NY","logo":null},"127":{"name":"mpoint","category":"Architecture & Engineering","address":"","logo":null},"128":{"name":"Ner Mitzvah","category":"Judaica & Sefarim","address":"101 W 7th St, Bayonne, NJ","logo":"https://kosherweb.app/assets/directory/logos/128.webp"},"129":{"name":"New Square Fish Market","category":"Grocery & Food","address":"10 Adams Ln, New Square, NY","logo":null},"130":{"name":"Norman's Dairy","category":"Grocery & Food","address":"1 Industrial Dr, Rutherford, NJ","logo":"https://kosherweb.app/assets/directory/logos/130.png"},"131":{"name":"Oakwood Interiors","category":"Kitchens & Cabinetry","address":"","logo":null},"132":{"name":"Oiz Vehadar - Store","category":"Judaica & Sefarim","address":"8 Truman Ave, New Square, NY, 10977","logo":null},"133":{"name":"OKG Tech","category":"Computer & IT","address":"4A Medical Park Dr, Ramapo, NY","logo":"https://kosherweb.app/assets/directory/logos/133.png"},"134":{"name":"OTP Payroll LLC","category":"Accounting / CPA","address":"","logo":null},"135":{"name":"P&G Insurance Brokers","category":"Insurance","address":"1648 61st St, Brooklyn, NY","logo":null},"136":{"name":"Paintstyle","category":"Home Improvement","address":"","logo":null},"137":{"name":"Pinbooks Financials","category":"Accounting / CPA","address":"","logo":"https://kosherweb.app/assets/directory/logos/r2-137.png"},"138":{"name":"Pinny's Dryer Vent Cleaning","category":"HVAC","address":"","logo":"https://kosherweb.app/assets/directory/logos/r2-138.jpg"},"139":{"name":"Pleasant Air","category":"HVAC","address":"31 E Willow Tree Rd, Spring Valley, NY","logo":"https://kosherweb.app/assets/directory/logos/139.webp"},"140":{"name":"Pledger Charitable","category":"Other","address":"3611 14th Ave #403, New York, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-140.png"},"141":{"name":"Plumbright","category":"Plumbing","address":"","logo":null},"142":{"name":"Portfolio Strategies","category":"Financial Services","address":"","logo":null},"143":{"name":"Powerco Excavation","category":"Construction","address":"6 Melnick Dr, Spring Valley, NY","logo":"https://kosherweb.app/assets/directory/logos/143.svg"},"144":{"name":"Premier Custom Furniture","category":"Furniture","address":"","logo":null},"145":{"name":"Prime Security & Communications","category":"Security & Fire Safety","address":"37 Commerce St, Spring Valley, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-145.png"},"146":{"name":"Print On Broadway","category":"Printing & Design","address":"91 Emerson Pl, New York, NY","logo":"https://kosherweb.app/assets/directory/logos/146.png"},"147":{"name":"Promo Spot","category":"Printing & Design","address":"134 Hewes St, New York, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-147.png"},"148":{"name":"Push-to-talk radio company (red 'A' logo)","category":"Security & Fire Safety","address":"","logo":null},"149":{"name":"Quality Paper Goods","category":"Transportation & Logistics","address":"143 NY-59 BLDG 11M, Hillburn, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-149.png"},"150":{"name":"Ramapo Iron Works","category":"Home Improvement","address":"143 NY-59 Bldg 11E, Hillburn, NY","logo":null},"151":{"name":"Rectangle","category":"Printing & Design","address":"","logo":null},"152":{"name":"Red Stone Title Agency","category":"Insurance","address":"579 5th Ave floor 2, New York, NY","logo":"https://kosherweb.app/assets/directory/logos/152.png"},"153":{"name":"Refuah Health","category":"Medical / Doctor","address":"728 N Main St, Spring Valley, NY, 10977","logo":"https://kosherweb.app/assets/directory/logos/153.png"},"154":{"name":"Refunds Central","category":"Financial Services","address":"20 Robert Pitt Dr, Spring Valley, NY","logo":"https://kosherweb.app/assets/directory/logos/r3-154-refunds-central.png"},"155":{"name":"Rock Leadership Solutions","category":"Business Services","address":"","logo":"https://kosherweb.app/assets/directory/logos/155.png"},"156":{"name":"Rosewood Fine Cabinetry","category":"Kitchens & Cabinetry","address":"","logo":null},"157":{"name":"Safeside Insurance","category":"Insurance","address":"324 N Main St, Spring Valley, NY","logo":"https://kosherweb.app/assets/directory/logos/157.png"},"158":{"name":"Scrubbish","category":"Cleaning Services","address":"873 N Main St, New Hempstead, NY","logo":null},"159":{"name":"SellerClaims","category":"Financial Services","address":"","logo":"https://kosherweb.app/assets/directory/logos/r2-159.png"},"160":{"name":"Shulem Capital Group","category":"Financial Services","address":"25 Robert Pitt Dr, Suite 200-F, Monsey, NY, 10952","logo":"https://kosherweb.app/assets/directory/logos/160.png"},"161":{"name":"Signature Appliances","category":"Electronics & Repair","address":"","logo":null},"162":{"name":"Signature Elevator Maintenance","category":"Construction","address":"251 2nd St Ste 203, Lakewood, NJ","logo":"https://kosherweb.app/assets/directory/logos/r2-162.png"},"163":{"name":"Simcha Warmers Rental","category":"Grocery & Food","address":"","logo":null},"164":{"name":"Skver Matzos","category":"Bakery","address":"11 Eisenhower Ave, Spring Valley, NY","logo":null},"165":{"name":"Sofar Capital Group","category":"Financial Services","address":"","logo":null},"166":{"name":"Sola","category":"HVAC","address":"","logo":null},"167":{"name":"SouthEdge Property Group","category":"Real Estate","address":"528 Prospect St, East Orange, NJ","logo":"https://kosherweb.app/assets/directory/logos/167.svg"},"168":{"name":"Square (tax filings)","category":"Accounting / CPA","address":"","logo":null},"169":{"name":"Square Appliances","category":"Electronics & Repair","address":"","logo":null},"170":{"name":"Succeed","category":"Business Services","address":"","logo":null},"171":{"name":"Supreme Talent","category":"Business Services","address":"29 Little Nassau St, New York, NY","logo":"https://kosherweb.app/assets/directory/logos/171.png"},"172":{"name":"SureSecure Inc","category":"Security & Fire Safety","address":"","logo":null},"173":{"name":"Taam Eden Heimishe Bakery","category":"Bakery","address":"31 B Jefferson Ave, New Square, NY, 10977","logo":"https://kosherweb.app/assets/directory/logos/r2-173.jpg"},"174":{"name":"Team SRB – CrossCountry Mortgage","category":"Financial Services","address":"873 Rt 45, Suite 107, New City, NY 10956","logo":null},"175":{"name":"Team U Mortgage","category":"Financial Services","address":"","logo":null},"176":{"name":"The Fiscal Group / KJ Filing","category":"Accounting / CPA","address":"2 Buchanan Ct Unit 301, Kiryas Joel, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-176.svg"},"177":{"name":"The Mint Capital","category":"Financial Services","address":"24 Gilbert St Ext, Monroe, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-177.png"},"178":{"name":"Tiled","category":"Flooring & Tile","address":"","logo":null},"179":{"name":"Triple B Coordinations","category":"Event Planning","address":"13 Taft Ln, New Square, NY","logo":"https://kosherweb.app/assets/directory/logos/179.png"},"180":{"name":"TwinRocks Natural Spring Water","category":"Grocery & Food","address":"1985 Swarthmore Ave #8, Lakewood, NJ","logo":"https://kosherweb.app/assets/directory/logos/180.svg"},"181":{"name":"Tzeva Painting","category":"Home Improvement","address":"46 Truman Ave, New Square, NY","logo":"https://kosherweb.app/assets/directory/logos/181.png"},"182":{"name":"Upscale Concrete Coating","category":"Flooring & Tile","address":"100 Rt 59 Bay 119, Suffern, NY 10901","logo":"https://kosherweb.app/assets/directory/logos/182.png"},"183":{"name":"Uptown Estates Management","category":"Real Estate","address":"","logo":null},"184":{"name":"US Asset Finders","category":"Financial Services","address":"130 Lee Ave, Brooklyn, NY","logo":null},"185":{"name":"Value Power Washing","category":"Home Improvement","address":"35 N Rigaud Rd, Spring Valley, NY, 10977","logo":"https://kosherweb.app/assets/directory/logos/r2-185.png"},"186":{"name":"Valyou","category":"Business Services","address":"","logo":"https://kosherweb.app/assets/directory/logos/r2-186.png"},"187":{"name":"Vassity","category":"Furniture","address":"","logo":"https://kosherweb.app/assets/directory/logos/r2-187.png"},"188":{"name":"Vativa Custom Deco","category":"Furniture","address":"331 US-9W, Congers, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-188.jpg"},"189":{"name":"Vello","category":"Other","address":"","logo":null},"190":{"name":"Volvi Lowy Architect","category":"Architecture & Engineering","address":"","logo":null},"191":{"name":"Waymore Truck Repairs","category":"Auto Sales & Service","address":"245 Quaker Rd, Haverstraw, NY","logo":"https://kosherweb.app/assets/directory/logos/191.webp"},"192":{"name":"Windohr","category":"Home Improvement","address":"190 Mill St, Liberty, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-192.png"},"193":{"name":"Wiz Fire Sprinklers","category":"Security & Fire Safety","address":"","logo":null},"194":{"name":"World of Appliances","category":"Electronics & Repair","address":"128 Bailey Rd, Monroe, NY","logo":"https://kosherweb.app/assets/directory/logos/r2-194.png"},"195":{"name":"WWW Fire Sprinklers","category":"Security & Fire Safety","address":"","logo":null},"196":{"name":"Y&T Finishings","category":"Construction","address":"1 Orchard Street, Spring Valley, NY, 10977","logo":null},"197":{"name":"Yanky's HVAC","category":"HVAC","address":"","logo":"https://kosherweb.app/assets/directory/logos/r2-197.png"},"198":{"name":"Zahav Decor","category":"Furniture","address":"144 NY-59 Unit 4, Ramapo, NY","logo":"https://kosherweb.app/assets/directory/logos/198.png"},"199":{"name":"Ze Mize – Chasidei Skver Phone Book","category":"Marketing & Media","address":"","logo":null},"200":{"name":"Zoomz Pro","category":"Printing & Design","address":"20 Mezritch Rd Ste 1, New Square, NY","logo":"https://kosherweb.app/assets/directory/logos/200.png"},"201":{"name":"Schonfeld Jewelers","category":"Other","address":"34 Main Street, Monsey, NY 10952","logo":"assets/directory/logos/201.svg"}};
+    // Real directory data from kosherweb.app — the same dataset the Manage
+    // Your Listing preview carries: full records for the live look, plus
+    // LIVE_META (phone numbers, rendered ONLY inside the Call drawer,
+    // exactly like the public view; business 201 also has its real gallery
+    // and saved Street View capture).
+    const PREFILL = {"1":{"name":"A&B Fish - Monsey","category":"Grocery & Food","address":"84 NY-59, Ramapo, NY, 10952","website":"https://anbgefiltefish.com","logo":"https://kosherweb.app/assets/directory/ab-fish.png","note":null,"hours":[{"day":"Sunday","open":true,"start":"11:00","end":"14:30"},{"day":"Mon–Tue","open":true,"start":"09:00","end":"18:00"},{"day":"Wednesday","open":true,"start":"08:30","end":"19:00"},{"day":"Thursday","open":true,"start":"09:00","end":"19:30"},{"day":"Friday","open":true,"start":"08:30","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/001-0-a-b-fish-monsey-monsey.jpg"]},"2":{"name":"A&M Judaica and Gifts","category":"Judaica & Sefarim","address":"143 NY-59 #6B, Hillburn, NY, 10931","website":"http://www.amjudaicaandgifts.com/","logo":"https://kosherweb.app/assets/directory/logos/002.jpg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:00"},{"day":"Friday","open":true,"start":"09:00","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/002-0-a-m-judaica-and-gifts-hillburn.jpg"]},"3":{"name":"AccuInfoList","category":"Other","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/003.svg","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"4":{"name":"Adler's Insurance","category":"Insurance","address":"86 RT-59, Spring Valley, NY, 10977-5214","website":"http://adlersinsurance.com/","logo":"https://kosherweb.app/assets/directory/logos/004.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:00"},{"day":"Friday","open":true,"start":"09:00","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/4-1.jpg"]},"5":{"name":"All-ways","category":"Business Services","address":"701 Newark Ave, Elizabeth, NJ, 07208-3550","website":"https://shipallways.com/","logo":"https://kosherweb.app/assets/directory/logos/005.webp","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:30"},{"day":"Friday","open":true,"start":"09:00","end":"16:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"6":{"name":"Amigo","category":"Other","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"7":{"name":"AMP partitions","category":"Furniture","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/007.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"8":{"name":"Apstone","category":"Kitchens & Cabinetry","address":"389 NY-59, Ramapo, NY, 10977","website":"https://www.apstone.com/","logo":"https://kosherweb.app/assets/directory/logos/008.webp","note":null,"hours":[{"day":"Sun–Tue","open":true,"start":"11:30","end":"18:30"},{"day":"Wednesday","open":true,"start":"11:30","end":"21:00"},{"day":"Thursday","open":true,"start":"11:30","end":"18:30"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/008-0-apstone-ramapo.jpg"]},"9":{"name":"Arcwood Hardwood Flooring","category":"Flooring & Tile","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"10":{"name":"Artistic Tile Installation","category":"Flooring & Tile","address":"191 NY-59, Ramapo, NY, 10952","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"06:30","end":"17:30"},{"day":"Friday","open":true,"start":"06:30","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/010-0-artistic-tile-installation-monsey.jpg"]},"11":{"name":"Aryeh Braun","category":"Real Estate","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"12":{"name":"Astar Home Capital","category":"Financial Services","address":"48 Bakertown Rd Suite #307, Kiryas Joel, NY, 10950","website":"https://astarhomecapital.com/","logo":"https://kosherweb.app/assets/directory/logos/012.svg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"18:00"},{"day":"Friday","open":true,"start":"09:00","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/012-0-astar-home-capital-monroe.jpg"]},"13":{"name":"Automatic","category":"Auto Sales & Service","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"14":{"name":"Avrumy's Security","category":"Security & Fire Safety","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/r2-014.svg","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"15":{"name":"Badatz Skver – Kashrus (NSKC)","category":"Other","address":"8 Truman Ave Apartment 2, New Square, NY","website":"http://www.kashrut.com","logo":"https://kosherweb.app/assets/directory/logos/r2-015.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Fri","open":true,"start":"09:00","end":"18:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/015-0-badatz-skver-kashrus-nskc-new-square.jpg"]},"16":{"name":"Beigel's","category":"Grocery & Food","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/016.svg","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"17":{"name":"Bergen Management","category":"Real Estate","address":"","website":"https://bergenmanage.com","logo":"https://kosherweb.app/assets/directory/logos/017.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"18":{"name":"Best Choice Drywall & Painting","category":"Construction","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"19":{"name":"BH Landscaping","category":"Landscaping","address":"830 N Main St, Spring Valley, NY, 10977","website":"http://www.bhlawn.com/","logo":"https://kosherweb.app/assets/directory/logos/019.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"18:00"},{"day":"Friday","open":true,"start":"09:00","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/019-0-bh-landscaping-monsey.jpg"]},"20":{"name":"BK Custom Woodworks","category":"Kitchens & Cabinetry","address":"1063 Maggies Way, Waterbury, VT","website":"http://bkcustomwoodworks.com/","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"21":{"name":"Blaze Foam & Insulation LLC","category":"Construction","address":"","website":"https://blazefoamins.com","logo":"https://kosherweb.app/assets/directory/logos/r2-021.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"22":{"name":"Blueline","category":"Other","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"23":{"name":"BlueShift","category":"Cleaning Services","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/023.svg","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"24":{"name":"Brainstorm","category":"Marketing & Media","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"25":{"name":"Brandsmart","category":"Printing & Design","address":"58 Reagan Rd, New Square, NY","website":"http://www.brandsmart.co/","logo":"https://kosherweb.app/assets/directory/logos/025.svg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:30","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/025-0-brandsmart-new-square.jpg"]},"26":{"name":"Braun Plumbing & Heating","category":"Plumbing","address":"14 Taft Ln, New Square, NY, 10977","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:00"},{"day":"Friday","open":true,"start":"09:00","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/026-0-braun-plumbing-heating-spring-valley.jpg"]},"27":{"name":"Brooklyn Deck and Patio","category":"Home Improvement","address":"266 Broadway Ste 504, New York, NY, 11211","website":"https://brooklyndeckandpatio.com/","logo":"https://kosherweb.app/assets/directory/logos/027.png","note":null,"hours":[{"day":"Sun–Thu","open":true,"start":"08:00","end":"22:00"},{"day":"Friday","open":true,"start":"08:00","end":"19:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/27-1.jpg","https://kosherweb.app/assets/directory/photos/27-2.jpg","https://kosherweb.app/assets/directory/photos/27-3.jpg","https://kosherweb.app/assets/directory/photos/27-4.jpg"]},"28":{"name":"BSD Transport Inc.","category":"Transportation & Logistics","address":"6163 Durocher, Montreal, QC, H2V 3Y7","website":"https://bsdtransport.ca","logo":"https://kosherweb.app/assets/directory/logos/r2-028.jpg","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/028-0-bsd-transport-inc-montreal.jpg"]},"29":{"name":"Cabo Kitchen & Bath","category":"Kitchens & Cabinetry","address":"12 Jackson Ave, New Square, NY, 10977","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/029-0-cabo-kitchen-bath-new-square.jpg"]},"30":{"name":"Capital Roofing & Siding","category":"Construction","address":"51 Reagan Rd, Spring Valley, NY, 10977-1983","website":"http://capitalroofingweb.com/","logo":"https://kosherweb.app/assets/directory/logos/030.svg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"18:00"},{"day":"Friday","open":true,"start":"09:00","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/30-1.jpg","https://kosherweb.app/assets/directory/photos/30-2.jpg","https://kosherweb.app/assets/directory/photos/30-3.jpg","https://kosherweb.app/assets/directory/photos/30-4.jpg"]},"31":{"name":"Cleeco","category":"Construction","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/r2-031.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"32":{"name":"Clevrock Design","category":"Architecture & Engineering","address":"156 NY-59, Airmont, NY","website":"https://instagram.com/clevrock_design?igshid=dnI2YzQ5OGN0dTB6","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"08:30","end":"18:30"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/032-0-clevrock-design-spring-valley.jpg"]},"33":{"name":"Clover Consulting","category":"Accounting / CPA","address":"67 NY-59 Ste 309, Spring Valley, NY, 10977","website":"https://clovercanhelp.com","logo":"https://kosherweb.app/assets/directory/logos/r2-033.jpg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:00"},{"day":"Friday","open":true,"start":"09:00","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"34":{"name":"Codomating","category":"Computer & IT","address":"","website":"https://codomating.com","logo":"https://kosherweb.app/assets/directory/logos/034.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"35":{"name":"Comfort Auto","category":"Auto Sales & Service","address":"15 Perlman Dr #107, Spring Valley, NY, 10977","website":"http://www.comfortautoinc.com/","logo":"https://kosherweb.app/assets/directory/logos/r3-035-comfort-auto.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"19:00"},{"day":"Friday","open":true,"start":"09:00","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/035-0-comfort-auto-spring-valley.jpg"]},"36":{"name":"Complete Equipment","category":"Business Services","address":"1360 Ocean Ave, Lakewood, NJ, 08701","website":"https://completeequipment.com","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"07:00","end":"17:00"},{"day":"Friday","open":true,"start":"07:00","end":"16:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/036-0-complete-equipment-lakewood.jpg"]},"37":{"name":"Credible","category":"Financial Services","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"38":{"name":"Culinary Depot","category":"Electronics & Repair","address":"500 Oberlin Ave S, Lakewood, NJ, 08701","website":"https://www.culinarydepotinc.com/","logo":null,"note":null,"hours":[{"day":"Sunday","open":true,"start":"10:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"19:00"},{"day":"Friday","open":true,"start":"09:00","end":"14:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/38-1.jpg","https://kosherweb.app/assets/directory/photos/38-2.jpg"]},"39":{"name":"Cyberconvoy","category":"Security & Fire Safety","address":"","website":"https://cyberconvoy.com","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"40":{"name":"D&D Electric Service Corp.","category":"Electrician","address":"9 Taft Ln, New Square, NY","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":true,"start":"10:00","end":"20:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/040-0-d-d-electric-service-corp-spring-valley.jpg"]},"41":{"name":"Devash Farms","category":"Grocery & Food","address":"12 Mill Rd, Readington Twp, NJ, 08889","website":"https://www.devashfarms.com/","logo":"https://kosherweb.app/assets/directory/logos/r2-041.webp","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:00"},{"day":"Friday","open":true,"start":"09:00","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"42":{"name":"Di Woch","category":"Marketing & Media","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/042.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"43":{"name":"Diggs Lighting","category":"Furniture","address":"180 Franklin Tpke, Mahwah, NJ, 07430","website":"https://diggslighting.com/","logo":"https://kosherweb.app/assets/directory/logos/r2-043.jpg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:00"},{"day":"Friday","open":true,"start":"09:00","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/043-0-diggs-lighting-mahwah.jpg"]},"44":{"name":"Document Solutions Unlimited","category":"Printing & Design","address":"74 NY-59, Spring Valley, NY, 10977","website":"http://docsolunlimited.com/","logo":"https://kosherweb.app/assets/directory/logos/044.webp","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"18:00"},{"day":"Friday","open":true,"start":"09:00","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/044-0-document-solutions-unlimited-spring-valley.jpg"]},"45":{"name":"Dousefire Sprinkler Systems","category":"Security & Fire Safety","address":"35 Commerce St, Spring Valley, NY, 10977","website":"https://www.dousefire.co/","logo":"https://kosherweb.app/assets/directory/logos/045.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:00"},{"day":"Friday","open":true,"start":"09:00","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/045-0-dousefire-sprinkler-systems-spring-valley.jpg"]},"46":{"name":"Draino","category":"Plumbing","address":"7 Adams Ln, New Square, NY","website":"https://www.draino24.com/","logo":"https://kosherweb.app/assets/directory/logos/046.svg","note":null,"hours":[{"day":"Sunday","open":true,"start":"00:00","end":"00:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/46-1.jpg"]},"47":{"name":"Dramedy Branding (Pinny Glick)","category":"Marketing & Media","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"48":{"name":"Eagle Adjusters","category":"Insurance","address":"106 Washington Ave, Spring Valley, NY, 10977","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/048-0-eagle-adjusters-spring-valley.jpg"]},"49":{"name":"Eastern Union","category":"Financial Services","address":"3839 Flatlands Ave, Brooklyn, NY, 11234-3533","website":"https://easternunion.com/","logo":"https://kosherweb.app/assets/directory/logos/049.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"18:00"},{"day":"Friday","open":true,"start":"09:00","end":"13:30"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/049-0-eastern-union-brooklyn.jpg"]},"50":{"name":"ElectricAll","category":"Electrician","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"51":{"name":"Elewitz & Co.","category":"Accounting / CPA","address":"5314 16th Ave, Suite 262, Brooklyn, NY, 11204","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/051-0-elewitz-co-brooklyn.jpg"]},"52":{"name":"EnerCode Solutions Inc.","category":"Architecture & Engineering","address":"70 Reagan Rd, Spring Valley, NY","website":"http://www.enercode.us/","logo":"https://kosherweb.app/assets/directory/logos/r2-052.svg","note":null,"hours":[{"day":"Sunday","open":true,"start":"10:30","end":"17:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/052-0-enercode-solutions-inc-spring-valley.jpg"]},"53":{"name":"Enforce Electric","category":"Electrician","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"54":{"name":"Epic Electric Inc","category":"Electrician","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"55":{"name":"Estate Realty Management","category":"Real Estate","address":"","website":"https://estaterm.com","logo":"https://kosherweb.app/assets/directory/logos/r2-055.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"56":{"name":"EZ Wiring","category":"Electrician","address":"168 Main St, Clarkstown, NY, 10954","website":"https://www.ezwiring.net/","logo":"https://kosherweb.app/assets/directory/logos/056.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:00"},{"day":"Friday","open":true,"start":"09:00","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/056-0-ez-wiring-nanuet.jpg"]},"57":{"name":"Fast Forward Permits","category":"Architecture & Engineering","address":"156 NY-59 b4, Airmont, NY","website":"https://www.fastforwardpermit.com/","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:30","end":"18:00"},{"day":"Friday","open":true,"start":"09:30","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/057-0-fast-forward-permits-suffern.jpg"]},"58":{"name":"First Fire Sprinklers","category":"Security & Fire Safety","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"59":{"name":"First Loans","category":"Financial Services","address":"1109 McDonald Ave, New York, NY","website":"https://www.firstloanscapital.com/","logo":"https://kosherweb.app/assets/directory/logos/059.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/059-0-first-loans-new-york.jpg"]},"60":{"name":"Five Star Pools","category":"Home Improvement","address":"382 NY-59 Ste 334, Airmont, NY","website":"","logo":"https://kosherweb.app/assets/directory/logos/r3-060-five-star-pools.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/060-0-five-star-pools-airmont.jpg"]},"61":{"name":"Flex Plumbing","category":"Plumbing","address":"873 NY-45 Ste 105 B-6, New Hempstead, NY","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"08:30","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/061-0-flex-plumbing-spring-valley.jpg"]},"62":{"name":"Flowmark Plumbing Supply","category":"Plumbing","address":"382 NY-59 Ste 336, Airmont, NY","website":"http://flowmarksupply.com/","logo":"https://kosherweb.app/assets/directory/logos/r2-062.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"08:00","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/062-0-flowmark-plumbing-supply-airmont.jpg"]},"63":{"name":"FluenTalk","category":"Tutoring & Education","address":"","website":"https://myfluentalk.com","logo":"https://kosherweb.app/assets/directory/logos/063.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"64":{"name":"FM Home Loans","category":"Financial Services","address":"2329 Nostrand Ave, Brooklyn, NY","website":"https://www.fmm.com/","logo":"https://kosherweb.app/assets/directory/logos/064.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/064-0-fm-home-loans-brooklyn.jpg"]},"65":{"name":"Forward (Commercial Coverage)","category":"Insurance","address":"25 Allik Way Ste 101 PMB 547, New Square, NY","website":"https://forwardcoverage.com/contact","logo":"https://kosherweb.app/assets/directory/logos/r2-065.svg","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/065-0-forward-commercial-coverage-new-square.jpg"]},"66":{"name":"Forward Media","category":"Marketing & Media","address":"118 Teteiv Way unit 201, Spring Valley, NY, 10977","website":"https://forwardmediany.com","logo":"https://kosherweb.app/assets/directory/logos/r2-066.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"10:00","end":"17:00"},{"day":"Friday","open":true,"start":"10:00","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"67":{"name":"Front","category":"Home Improvement","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"68":{"name":"FSI Five Star Interiors","category":"Construction","address":"711 Executive Blvd # W, Clarkstown, NY","website":"https://www.fsiinteriors.com/","logo":"https://kosherweb.app/assets/directory/logos/068.webp","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/068-0-fsi-five-star-interiors-spring-valley.jpg"]},"69":{"name":"Funding Source","category":"Financial Services","address":"747 Chestnut Ridge Rd Ste 301, Chestnut Ridge, NY","website":"http://fundingsource.com/","logo":"https://kosherweb.app/assets/directory/logos/069.jpg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"08:00","end":"18:00"},{"day":"Friday","open":true,"start":"08:00","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/069-0-funding-source-chestnut-ridge.jpg"]},"70":{"name":"Glass Pro New York","category":"Home Improvement","address":"1 Old Middletown Rd, Orangetown, NY","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"08:30","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/070-0-glass-pro-new-york-orangetown.jpg"]},"71":{"name":"Go Green Pest Control","category":"Pest Control","address":"1 Perlman Dr Ste 202, Spring Valley, NY","website":"https://www.gogreenpestcontrol.org/","logo":"https://kosherweb.app/assets/directory/logos/071.jpg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/071-0-go-green-pest-control-spring-valley.jpg"]},"72":{"name":"Gold Shtreimel","category":"Judaica & Sefarim","address":"1 Perlman Dr 2nd floor suite 200, Spring Valley, NY","website":"http://www.goldshtreimel.com/","logo":null,"note":null,"hours":[{"day":"Sunday","open":true,"start":"14:00","end":"18:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/072-0-gold-shtreimel-spring-valley.jpg"]},"73":{"name":"Goldklang Architecture","category":"Architecture & Engineering","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"74":{"name":"Goldmine","category":"Financial Services","address":"","website":"https://goldmineny.com","logo":"https://kosherweb.app/assets/directory/logos/074.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"75":{"name":"Grand & Essex Events","category":"Catering","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"76":{"name":"Greatgate Fencing","category":"Home Improvement","address":"17 Lori Ct, Spring Valley, NY","website":"https://www.greatgatefencing.com/","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"07:30","end":"17:30"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/076-0-greatgate-fencing-spring-valley.jpg"]},"77":{"name":"Green & Co. CPAs","category":"Accounting / CPA","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/077.svg","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"78":{"name":"Greenland Management","category":"Real Estate","address":"","website":"https://greenlandmanagementus.com","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"79":{"name":"gross printing","category":"Printing & Design","address":"6 Jackson Ave, New Square, NY","website":"https://grossprinting.com/","logo":"https://kosherweb.app/assets/directory/logos/079.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"10:00","end":"17:00"},{"day":"Friday","open":true,"start":"10:00","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/079-0-gross-printing-spring-valley.jpg"]},"80":{"name":"Handy Equip","category":"Transportation & Logistics","address":"442 Big Island Rd, Goshen, NY","website":"http://www.handyequip.com/","logo":"https://kosherweb.app/assets/directory/logos/080.svg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"81":{"name":"High Bar Fitness","category":"Other","address":"7 Levitsky Ct, Chestnut Ridge, NY","website":"http://highbarfit.com/","logo":"https://kosherweb.app/assets/directory/logos/081.png","note":null,"hours":[{"day":"Sunday","open":true,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"16:00"},{"day":"Friday","open":true,"start":"09:00","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/081-0-high-bar-fitness-chestnut-ridge.jpg"]},"82":{"name":"Hoffman's Homestyle Products","category":"Grocery & Food","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"83":{"name":"HSS Commercial Kitchen Equipment","category":"Electronics & Repair","address":"4403 15th Ave, New York, NY","website":"http://hsskitchens.com/","logo":"https://kosherweb.app/assets/directory/logos/083.svg","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/083-0-hss-commercial-kitchen-equipment-brooklyn.jpg"]},"84":{"name":"ICT Mortgage Team","category":"Financial Services","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"85":{"name":"IG PPC","category":"Marketing & Media","address":"18 Spencer St, New York, NY","website":"http://igppc.com/","logo":"https://kosherweb.app/assets/directory/logos/085.png","note":null,"hours":[{"day":"Sunday","open":true,"start":"09:00","end":"17:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/085-0-ig-ppc-new-york.jpg"]},"86":{"name":"Imperial Marble & Granite","category":"Kitchens & Cabinetry","address":"663 E Crescent Ave, Ramsey, NJ","website":"https://imperialmarblegranite.com/","logo":"https://kosherweb.app/assets/directory/logos/r3-086-imperial-marble-granite.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:00"},{"day":"Friday","open":true,"start":"09:00","end":"12:30"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/86-1.jpg","https://kosherweb.app/assets/directory/photos/86-2.jpg","https://kosherweb.app/assets/directory/photos/86-3.jpg","https://kosherweb.app/assets/directory/photos/86-4.jpg"]},"87":{"name":"Impress","category":"Printing & Design","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"88":{"name":"Incline","category":"Business Services","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"89":{"name":"Inn House Realty","category":"Real Estate","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"90":{"name":"Jacob Frieder CPA, PC","category":"Accounting / CPA","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"91":{"name":"Jay Developers","category":"Real Estate","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"92":{"name":"JB Party Rentals","category":"Event Planning","address":"38 Briarcliff Dr, Ramapo, NY","website":"https://jbpartyrentalsny.com/","logo":"https://kosherweb.app/assets/directory/logos/092.svg","note":null,"hours":[{"day":"Sunday","open":true,"start":"08:00","end":"23:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"93":{"name":"Jey Furniture","category":"Furniture","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/093.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"94":{"name":"Kaufman's Furniture Repair","category":"Furniture","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"95":{"name":"Kentco","category":"Kitchens & Cabinetry","address":"870 De Kalb Ave, Brooklyn, NY","website":"http://www.kentco.com/","logo":"https://kosherweb.app/assets/directory/logos/r2-095.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/095-0-kentco-brooklyn.jpg"]},"96":{"name":"Kitchenco","category":"Kitchens & Cabinetry","address":"11 Harmony Rd, Spring Valley, NY","website":"http://www.kitchencony.com/","logo":"https://kosherweb.app/assets/directory/logos/096.webp","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"18:00"},{"day":"Friday","open":true,"start":"09:00","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/096-0-kitchenco-spring-valley.jpg"]},"97":{"name":"Kitchenette","category":"Kitchens & Cabinetry","address":"23 Washington Ave, New Square, NY","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/097-0-kitchenette-new-square.jpg"]},"98":{"name":"Klein's Real Kosher","category":"Grocery & Food","address":"3614 15th Ave, Brooklyn, NY","website":"http://www.koshericecream.com/","logo":"https://kosherweb.app/assets/directory/logos/098.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/98-1.jpg","https://kosherweb.app/assets/directory/photos/98-2.jpg","https://kosherweb.app/assets/directory/photos/98-3.jpg"]},"99":{"name":"Korn's Torah Truck","category":"Judaica & Sefarim","address":"40 Red Schoolhouse Rd, Chestnut Ridge, NY","website":"http://www.torahtruck.com/","logo":"https://kosherweb.app/assets/directory/logos/099.png","note":null,"hours":[{"day":"Sun–Thu","open":true,"start":"10:00","end":"19:00"},{"day":"Friday","open":true,"start":"10:00","end":"14:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/099-0-korn-s-torah-truck-chestnut-ridge.jpg"]},"100":{"name":"Lacquer Design Group","category":"Kitchens & Cabinetry","address":"36 N Roosevelt Ave, Spring Valley, NY","website":"","logo":"https://kosherweb.app/assets/directory/logos/r2-100.jpg","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"101":{"name":"Lease It","category":"Auto Sales & Service","address":"117 Clinton Ln, New Square, NY","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/101-0-lease-it-new-square.jpg"]},"102":{"name":"Lehasig Training","category":"Tutoring & Education","address":"1649 61st St, New York, NY","website":"https://lehasig.com/","logo":"https://kosherweb.app/assets/directory/logos/r2-102.svg","note":null,"hours":[{"day":"Sunday","open":true,"start":"09:00","end":"17:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/102-0-lehasig-training-brooklyn.jpg"]},"103":{"name":"Lifesize Plans","category":"Architecture & Engineering","address":"","website":"https://lifesizeplans.com","logo":"https://kosherweb.app/assets/directory/logos/r2-103.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"104":{"name":"Lion Rock Brokerage Group","category":"Insurance","address":"1242 58th St, Brooklyn, NY, 11219","website":"","logo":"https://kosherweb.app/assets/directory/logos/104.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/104-0-lion-rock-brokerage-group-brooklyn.jpg"]},"105":{"name":"Luach Hatzibur","category":"Marketing & Media","address":"","website":"https://monseyluach.com","logo":"https://kosherweb.app/assets/directory/logos/105.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"106":{"name":"Luxuride","category":"Travel & Tourism","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"107":{"name":"Luxury Interior Decorating Corp","category":"Furniture","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"108":{"name":"M. Kohn & Co.","category":"Accounting / CPA","address":"Robert Pitt Professional Plaza, 21 Robert Pitt Dr Ste 308, Ramapo, NY","website":"http://mkohncpa.com/","logo":"https://kosherweb.app/assets/directory/logos/r2-108.svg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"109":{"name":"M&D Plumbing and Heating","category":"Plumbing","address":"23 Lawrence St, Spring Valley, NY","website":"https://www.buildzoom.com/contractor/m-d-plumbing-inc","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"08:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/109-0-m-d-plumbing-and-heating-monsey.jpg"]},"110":{"name":"M&M Glass","category":"Home Improvement","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"111":{"name":"Mable Home Furnishings","category":"Furniture","address":"40 Jefferson Ave, New Square, NY","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":true,"start":"11:00","end":"18:30"},{"day":"Mon–Thu","open":true,"start":"10:30","end":"18:30"},{"day":"Friday","open":true,"start":"10:30","end":"12:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/111-0-mable-home-furnishings-spring-valley.jpg"]},"112":{"name":"Mag Paving","category":"Construction","address":"35 Fastov Ave, New City, NY","website":"https://www.magpaving.com/","logo":"https://kosherweb.app/assets/directory/logos/112.svg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/112-0-mag-paving-new-city.jpg"]},"113":{"name":"Maintain It","category":"Auto Sales & Service","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"114":{"name":"Mashmanim","category":"Catering","address":"37 Truman Ave, New Square, NY","website":"https://www.mashmanim.com/","logo":"https://kosherweb.app/assets/directory/logos/114.png","note":null,"hours":[{"day":"Sunday","open":true,"start":"09:00","end":"19:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/114-0-mashmanim-new-square.jpg"]},"115":{"name":"Master Roofing and Siding","category":"Construction","address":"1 Paragon Dr Ste 122, Montvale, NJ","website":"","logo":"https://kosherweb.app/assets/directory/logos/r2-115.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/115-0-master-roofing-and-siding-monsey.jpg"]},"116":{"name":"Mayim B'sason","category":"Grocery & Food","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"117":{"name":"MBH Furniture Innovations Inc.","category":"Furniture","address":"331 US-9W Ste 124, Clarkstown, NY","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:30","end":"17:30"},{"day":"Friday","open":true,"start":"09:30","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/117-0-mbh-furniture-innovations-inc-congers.jpg"]},"118":{"name":"Medallion","category":"Other","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"119":{"name":"MEK Accounting","category":"Accounting / CPA","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"120":{"name":"Meridian Capital Group","category":"Financial Services","address":"517 Route 1 South, Suite 4000, Iselin, NJ 08830","website":"","logo":"https://kosherweb.app/assets/directory/logos/120.svg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Fri","open":true,"start":"08:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/120-0-meridian-capital-group-iselin.jpg"]},"121":{"name":"Mint Wood","category":"Kitchens & Cabinetry","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"122":{"name":"MM Tires","category":"Auto Sales & Service","address":"674 N Main St, Spring Valley, NY","website":"","logo":"https://kosherweb.app/assets/directory/logos/122.png","note":null,"hours":[{"day":"Sunday","open":true,"start":"08:00","end":"17:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/122-1.jpg","https://kosherweb.app/assets/directory/photos/122-2.jpg"]},"123":{"name":"Mogini Imports","category":"Transportation & Logistics","address":"","website":"https://moginidesigns.com","logo":"https://kosherweb.app/assets/directory/logos/r3-123-mogini-imports.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"124":{"name":"Monsey Trail","category":"Travel & Tourism","address":"8 Washington Ave, New Square, NY","website":"http://www.monseytrails.com/","logo":"https://kosherweb.app/assets/directory/logos/124.png","note":null,"hours":[{"day":"Sunday","open":true,"start":"06:00","end":"22:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/124-0-monsey-trail-new-square.jpg"]},"125":{"name":"Mount Ridge","category":"Restaurant","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"126":{"name":"Move Rite","category":"Transportation & Logistics","address":"25 Allik Way Ste 101 PMB 594, New Square, NY","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:30","end":"16:30"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/126-0-move-rite-new-square.jpg"]},"127":{"name":"mpoint","category":"Architecture & Engineering","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"128":{"name":"Ner Mitzvah","category":"Judaica & Sefarim","address":"101 W 7th St, Bayonne, NJ","website":"http://www.nermitzvah.com","logo":"https://kosherweb.app/assets/directory/logos/128.webp","note":null,"hours":[{"day":"Sunday","open":true,"start":"10:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"18:30"},{"day":"Tue–Thu","open":true,"start":"09:00","end":"18:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/128-0-ner-mitzvah-bayonne.jpg"]},"129":{"name":"New Square Fish Market","category":"Grocery & Food","address":"10 Adams Ln, New Square, NY","website":"https://newsquarefish10.wixsite.com/new-square-fish/menus","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Tue","open":true,"start":"09:00","end":"19:00"},{"day":"Wed–Thu","open":true,"start":"08:30","end":"19:00"},{"day":"Friday","open":true,"start":"09:00","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/129-0-new-square-fish-market-new-square.jpg"]},"130":{"name":"Norman's Dairy","category":"Grocery & Food","address":"1 Industrial Dr, Rutherford, NJ","website":"http://www.normansdairy.com/","logo":"https://kosherweb.app/assets/directory/logos/130.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:00"},{"day":"Friday","open":true,"start":"09:00","end":"15:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/130-0-norman-s-dairy-rutherford.jpg"]},"131":{"name":"Oakwood Interiors","category":"Kitchens & Cabinetry","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"132":{"name":"Oiz Vehadar - Store","category":"Judaica & Sefarim","address":"8 Truman Ave, New Square, NY, 10977","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Wed","open":true,"start":"20:30","end":"21:30"},{"day":"Thu–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/132-0-oiz-vehadar-store-new-square.jpg"]},"133":{"name":"OKG Tech","category":"Computer & IT","address":"4A Medical Park Dr, Ramapo, NY","website":"https://okgtech.com","logo":"https://kosherweb.app/assets/directory/logos/133.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/133-0-okg-tech-monsey.jpg"]},"134":{"name":"OTP Payroll LLC","category":"Accounting / CPA","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"135":{"name":"P&G Insurance Brokers","category":"Insurance","address":"1648 61st St, Brooklyn, NY","website":"http://www.pandginsurance.com/","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:00"},{"day":"Friday","open":true,"start":"09:00","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/135-0-p-g-insurance-brokers-brooklyn.jpg"]},"136":{"name":"Paintstyle","category":"Home Improvement","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"137":{"name":"Pinbooks Financials","category":"Accounting / CPA","address":"","website":"https://pinbooksinc.com","logo":"https://kosherweb.app/assets/directory/logos/r2-137.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"138":{"name":"Pinny's Dryer Vent Cleaning","category":"HVAC","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/r2-138.jpg","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"139":{"name":"Pleasant Air","category":"HVAC","address":"31 E Willow Tree Rd, Spring Valley, NY","website":"https://pleasantair.net/","logo":"https://kosherweb.app/assets/directory/logos/139.webp","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"08:30","end":"18:30"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/139-1.jpg","https://kosherweb.app/assets/directory/photos/139-2.jpg","https://kosherweb.app/assets/directory/photos/139-3.jpg","https://kosherweb.app/assets/directory/photos/139-4.jpg"]},"140":{"name":"Pledger Charitable","category":"Other","address":"3611 14th Ave #403, New York, NY","website":"https://pledgercharitable.org/","logo":"https://kosherweb.app/assets/directory/logos/r2-140.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/140-0-pledger-charitable-new-york.jpg"]},"141":{"name":"Plumbright","category":"Plumbing","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"142":{"name":"Portfolio Strategies","category":"Financial Services","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"143":{"name":"Powerco Excavation","category":"Construction","address":"6 Melnick Dr, Spring Valley, NY","website":"https://powercoexcavation.com/","logo":"https://kosherweb.app/assets/directory/logos/143.svg","note":null,"hours":[{"day":"Sunday","open":true,"start":"07:00","end":"17:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"144":{"name":"Premier Custom Furniture","category":"Furniture","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"145":{"name":"Prime Security & Communications","category":"Security & Fire Safety","address":"37 Commerce St, Spring Valley, NY","website":"https://primesecurityny.com","logo":"https://kosherweb.app/assets/directory/logos/r2-145.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"08:00","end":"17:30"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/145-0-prime-security-communications-monsey.jpg"]},"146":{"name":"Print On Broadway","category":"Printing & Design","address":"91 Emerson Pl, New York, NY","website":"http://www.printonbroadway.com/","logo":"https://kosherweb.app/assets/directory/logos/146.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/146-1.jpg","https://kosherweb.app/assets/directory/photos/146-2.jpg"]},"147":{"name":"Promo Spot","category":"Printing & Design","address":"134 Hewes St, New York, NY","website":"http://promospot.nyc/","logo":"https://kosherweb.app/assets/directory/logos/r2-147.png","note":null,"hours":[{"day":"Sun–Fri","open":true,"start":"10:00","end":"17:00"},{"day":"Shabbos","open":true,"start":"10:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/147-0-promo-spot-new-york.jpg"]},"148":{"name":"Push-to-talk radio company (red 'A' logo)","category":"Security & Fire Safety","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"149":{"name":"Quality Paper Goods","category":"Transportation & Logistics","address":"143 NY-59 BLDG 11M, Hillburn, NY","website":"http://goodqualitypaper.com/","logo":"https://kosherweb.app/assets/directory/logos/r2-149.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/149-0-quality-paper-goods-hillburn.jpg"]},"150":{"name":"Ramapo Iron Works","category":"Home Improvement","address":"143 NY-59 Bldg 11E, Hillburn, NY","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"08:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"151":{"name":"Rectangle","category":"Printing & Design","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":true,"start":"13:00","end":"18:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"152":{"name":"Red Stone Title Agency","category":"Insurance","address":"579 5th Ave floor 2, New York, NY","website":"http://redstonetitleagency.com/","logo":"https://kosherweb.app/assets/directory/logos/152.png","note":null,"hours":[{"day":"Sunday","open":true,"start":"06:00","end":"23:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/152-0-red-stone-title-agency-new-york.jpg"]},"153":{"name":"Refuah Health","category":"Medical / Doctor","address":"728 N Main St, Spring Valley, NY, 10977","website":"","logo":"https://kosherweb.app/assets/directory/logos/153.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/153-0-refuah-health-spring-valley-main.jpg"]},"154":{"name":"Refunds Central","category":"Financial Services","address":"20 Robert Pitt Dr, Spring Valley, NY","website":"https://refundscentral.com/","logo":"https://kosherweb.app/assets/directory/logos/r3-154-refunds-central.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/154-0-refunds-central-spring-valley.jpg"]},"155":{"name":"Rock Leadership Solutions","category":"Business Services","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/155.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"156":{"name":"Rosewood Fine Cabinetry","category":"Kitchens & Cabinetry","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"157":{"name":"Safeside Insurance","category":"Insurance","address":"324 N Main St, Spring Valley, NY","website":"http://www.safesideins.com/","logo":"https://kosherweb.app/assets/directory/logos/157.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/157-0-safeside-insurance-spring-valley.jpg"]},"158":{"name":"Scrubbish","category":"Cleaning Services","address":"873 N Main St, New Hempstead, NY","website":"","logo":null,"note":null,"hours":[{"day":"Sunday","open":true,"start":"00:00","end":"00:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/158-0-scrubbish-new-hempstead.jpg"]},"159":{"name":"SellerClaims","category":"Financial Services","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/r2-159.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"160":{"name":"Shulem Capital Group","category":"Financial Services","address":"25 Robert Pitt Dr, Suite 200-F, Monsey, NY, 10952","website":"https://shulemcapital.com","logo":"https://kosherweb.app/assets/directory/logos/160.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"161":{"name":"Signature Appliances","category":"Electronics & Repair","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"162":{"name":"Signature Elevator Maintenance","category":"Construction","address":"251 2nd St Ste 203, Lakewood, NJ","website":"http://signatureelevator.net/","logo":"https://kosherweb.app/assets/directory/logos/r2-162.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/162-0-signature-elevator-maintenance-lakewood.jpg"]},"163":{"name":"Simcha Warmers Rental","category":"Grocery & Food","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"164":{"name":"Skver Matzos","category":"Bakery","address":"11 Eisenhower Ave, Spring Valley, NY","website":"https://skverematzahbakery.com","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":true,"start":"09:00","end":"16:30"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/164-0-skver-matzos-new-square.jpg"]},"165":{"name":"Sofar Capital Group","category":"Financial Services","address":"","website":"http://sofarcapital.com/","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/165-0-sofar-capital-group-location.jpg"]},"166":{"name":"Sola","category":"HVAC","address":"","website":"https://ojbanewyork.com/sola","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"167":{"name":"SouthEdge Property Group","category":"Real Estate","address":"528 Prospect St, East Orange, NJ","website":"https://southedgepropertygroup.com/","logo":"https://kosherweb.app/assets/directory/logos/167.svg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/167-0-southedge-property-group-east-orange.jpg"]},"168":{"name":"Square (tax filings)","category":"Accounting / CPA","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"169":{"name":"Square Appliances","category":"Electronics & Repair","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"170":{"name":"Succeed","category":"Business Services","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"171":{"name":"Supreme Talent","category":"Business Services","address":"29 Little Nassau St, New York, NY","website":"https://thesupremetalent.com","logo":"https://kosherweb.app/assets/directory/logos/171.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:00"},{"day":"Friday","open":true,"start":"09:00","end":"11:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/171-0-supreme-talent-new-york.jpg"]},"172":{"name":"SureSecure Inc","category":"Security & Fire Safety","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"173":{"name":"Taam Eden Heimishe Bakery","category":"Bakery","address":"31 B Jefferson Ave, New Square, NY, 10977","website":"","logo":"https://kosherweb.app/assets/directory/logos/r2-173.jpg","note":null,"hours":[{"day":"Sun–Tue","open":true,"start":"08:00","end":"18:00"},{"day":"Wed–Thu","open":true,"start":"08:00","end":"22:00"},{"day":"Friday","open":true,"start":"08:00","end":"15:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/173-L0-1.jpg","https://kosherweb.app/assets/directory/photos/173-L0-2.jpg","https://kosherweb.app/assets/directory/photos/173-L0-3.jpg"]},"174":{"name":"Team SRB – CrossCountry Mortgage","category":"Financial Services","address":"873 Rt 45, Suite 107, New City, NY 10956","website":"https://crosscountrymortgage.com/team-srb/","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/174-0-team-srb-crosscountry-mortgage-new-city.jpg"]},"175":{"name":"Team U Mortgage","category":"Financial Services","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"176":{"name":"The Fiscal Group / KJ Filing","category":"Accounting / CPA","address":"2 Buchanan Ct Unit 301, Kiryas Joel, NY","website":"http://thefiscalgroupny.com/","logo":"https://kosherweb.app/assets/directory/logos/r2-176.svg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/176-0-the-fiscal-group-kj-filing-kiryas-joel.jpg"]},"177":{"name":"The Mint Capital","category":"Financial Services","address":"24 Gilbert St Ext, Monroe, NY","website":"https://www.blink.mortgage/app/signup/partner/8THBW26J/TMFR5WH3?campaign=insurancefunnels","logo":"https://kosherweb.app/assets/directory/logos/r2-177.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Mon–Thu","open":true,"start":"09:00","end":"17:30"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"178":{"name":"Tiled","category":"Flooring & Tile","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"179":{"name":"Triple B Coordinations","category":"Event Planning","address":"13 Taft Ln, New Square, NY","website":"https://www.triplebny.com/","logo":"https://kosherweb.app/assets/directory/logos/179.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:30","end":"17:30"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/179-0-triple-b-coordinations-spring-valley.jpg"]},"180":{"name":"TwinRocks Natural Spring Water","category":"Grocery & Food","address":"1985 Swarthmore Ave #8, Lakewood, NJ","website":"https://twinrockswater.com/areas-we-serve/spring-water-delivery-in-lakewood-nj","logo":"https://kosherweb.app/assets/directory/logos/180.svg","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/180-1.jpg"]},"181":{"name":"Tzeva Painting","category":"Home Improvement","address":"46 Truman Ave, New Square, NY","website":"https://www.tzevapainting.com/","logo":"https://kosherweb.app/assets/directory/logos/181.png","note":null,"hours":[{"day":"Sunday","open":true,"start":"09:00","end":"17:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/181-0-tzeva-painting-new-square.jpg"]},"182":{"name":"Upscale Concrete Coating","category":"Flooring & Tile","address":"100 Rt 59 Bay 119, Suffern, NY 10901","website":"https://www.upscaleconcretecoating.com","logo":"https://kosherweb.app/assets/directory/logos/182.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/182-0-upscale-concrete-coating-suffern.jpg"]},"183":{"name":"Uptown Estates Management","category":"Real Estate","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"184":{"name":"US Asset Finders","category":"Financial Services","address":"130 Lee Ave, Brooklyn, NY","website":"https://www.usassetfinders.com/","logo":null,"note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:30","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/184-0-us-asset-finders-brooklyn.jpg"]},"185":{"name":"Value Power Washing","category":"Home Improvement","address":"35 N Rigaud Rd, Spring Valley, NY, 10977","website":"https://valuepowerwashing.com","logo":"https://kosherweb.app/assets/directory/logos/r2-185.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/185-0-value-power-washing-spring-valley.jpg"]},"186":{"name":"Valyou","category":"Business Services","address":"","website":"https://morevalyou.com","logo":"https://kosherweb.app/assets/directory/logos/r2-186.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"187":{"name":"Vassity","category":"Furniture","address":"","website":"","logo":"https://kosherweb.app/assets/directory/logos/r2-187.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"188":{"name":"Vativa Custom Deco","category":"Furniture","address":"331 US-9W, Congers, NY","website":"https://www.vativadecor.com/","logo":"https://kosherweb.app/assets/directory/logos/r2-188.jpg","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/directory/photos/188-1.jpg","https://kosherweb.app/assets/directory/photos/188-2.jpg","https://kosherweb.app/assets/directory/photos/188-3.jpg","https://kosherweb.app/assets/directory/photos/188-4.jpg"]},"189":{"name":"Vello","category":"Other","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"190":{"name":"Volvi Lowy Architect","category":"Architecture & Engineering","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"191":{"name":"Waymore Truck Repairs","category":"Auto Sales & Service","address":"245 Quaker Rd, Haverstraw, NY","website":"https://waymoreauto.com/","logo":"https://kosherweb.app/assets/directory/logos/191.webp","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"18:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"192":{"name":"Windohr","category":"Home Improvement","address":"190 Mill St, Liberty, NY","website":"https://windohr.com/","logo":"https://kosherweb.app/assets/directory/logos/r2-192.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"17:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/192-0-windohr-liberty.jpg"]},"193":{"name":"Wiz Fire Sprinklers","category":"Security & Fire Safety","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"194":{"name":"World of Appliances","category":"Electronics & Repair","address":"128 Bailey Rd, Monroe, NY","website":"http://woappliances.com/","logo":"https://kosherweb.app/assets/directory/logos/r2-194.png","note":null,"hours":[{"day":"Sunday","open":true,"start":"12:00","end":"18:00"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/194-0-world-of-appliances-spring-valley.jpg"]},"195":{"name":"WWW Fire Sprinklers","category":"Security & Fire Safety","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"196":{"name":"Y&T Finishings","category":"Construction","address":"1 Orchard Street, Spring Valley, NY, 10977","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/196-0-y-t-finishings-spring-valley.jpg"]},"197":{"name":"Yanky's HVAC","category":"HVAC","address":"","website":"https://yankyshvac.com","logo":"https://kosherweb.app/assets/directory/logos/r2-197.png","note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"198":{"name":"Zahav Decor","category":"Furniture","address":"144 NY-59 Unit 4, Ramapo, NY","website":"https://zahavdecor.com/","logo":"https://kosherweb.app/assets/directory/logos/198.png","note":null,"hours":[{"day":"Sunday","open":true,"start":"11:00","end":"18:30"},{"day":"Mon–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/198-0-zahav-decor-ramapo.jpg"]},"199":{"name":"Ze Mize – Chasidei Skver Phone Book","category":"Marketing & Media","address":"","website":"","logo":null,"note":null,"hours":[{"day":"Sun–Thu","open":false,"start":"09:00","end":"17:00"},{"day":"Friday","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":[]},"200":{"name":"Zoomz Pro","category":"Printing & Design","address":"20 Mezritch Rd Ste 1, New Square, NY","website":"https://zoomzpro.com/","logo":"https://kosherweb.app/assets/directory/logos/200.png","note":null,"hours":[{"day":"Sunday","open":false,"start":"09:00","end":"17:00"},{"day":"Monday","open":true,"start":"09:00","end":"16:00"},{"day":"Tue–Fri","open":false,"start":"09:00","end":"17:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["https://kosherweb.app/assets/sv/200-0-zoomz-pro-new-square.jpg"]},"201":{"name":"Schonfeld Jewelers","category":"Other","address":"34 Main Street, Monsey, NY 10952","website":"https://schonfeldjewelers.com/","logo":"assets/directory/logos/201.svg","note":"Appointments only","hours":[{"day":"Sun–Thu","open":true,"start":"11:00","end":"18:00"},{"day":"Friday","open":true,"start":"10:00","end":"13:00"},{"day":"Shabbos","open":false,"start":"09:00","end":"17:00"}],"photos":["assets/directory/photos/201-1.jpg","assets/directory/photos/201-2.jpg","assets/directory/photos/201-3.jpg","assets/directory/photos/201-4.jpg"]}};
+    const LIVE_META = {"1":{"phone":"(845) 425-3990","tel":"+18454253990"},"2":{"phone":"(845) 354-5779","tel":"+18453545779"},"4":{"phone":"(845) 356-5656","tel":"+18453565656"},"5":{"phone":"(908) 353-4000","tel":"+19083534000"},"8":{"phone":"(845) 371-9700","tel":"+18453719700"},"10":{"phone":"(845) 250-8453","tel":"+18452508453"},"12":{"phone":"(888) 278-2711","tel":"+18882782711"},"15":{"phone":"(845) 354-5120","tel":"+18453545120"},"19":{"phone":"(845) 354-5296","tel":"+18453545296"},"20":{"phone":"(845) 400-4800","tel":"+18454004800"},"24":{"phone":"(845) 444-5095","tel":"+18454445095"},"25":{"phone":"(845) 445-6944","tel":"+18454456944"},"26":{"phone":"(845) 354-6399","tel":"+18453546399"},"27":{"phone":"(347) 212-0637","tel":"+13472120637"},"28":{"phone":"(514) 418-2933","tel":"+15144182933"},"29":{"phone":"(845) 459-2226","tel":"+18454592226"},"30":{"phone":"(845) 354-3034","tel":"+18453543034"},"32":{"phone":"(845) 286-2018","tel":"+18452862018"},"33":{"phone":"(845) 533-6700","tel":"+18455336700"},"35":{"phone":"(845) 694-8255","tel":"+18456948255"},"36":{"phone":"(844) 547-7368","tel":"+18445477368"},"38":{"phone":"(888) 981-8162","tel":"+18889818162"},"40":{"phone":"(845) 354-6684","tel":"+18453546684"},"41":{"phone":"(845) 426-3000","tel":"+18454263000"},"43":{"phone":"(845) 659-6021","tel":"+18456596021"},"44":{"phone":"(845) 425-5255","tel":"+18454255255"},"45":{"phone":"(845) 352-3601","tel":"+18453523601"},"46":{"phone":"(845) 879-1500","tel":"+18458791500"},"49":{"phone":"(718) 567-8400","tel":"+17185678400"},"50":{"phone":"(845) 425-6644","tel":"+18454256644"},"51":{"phone":"(718) 675-6174","tel":"+17186756174"},"52":{"phone":"(877) 556-1111","tel":"+18775561111"},"56":{"phone":"(845) 777-9911","tel":"+18457779911"},"57":{"phone":"(845) 533-4473","tel":"+18455334473"},"59":{"phone":"(201) 649-8111","tel":"+12016498111"},"60":{"phone":"(845) 459-5514","tel":"+18454595514"},"61":{"phone":"(845) 213-3539","tel":"+18452133539"},"62":{"phone":"(845) 244-4999","tel":"+18452444999"},"64":{"phone":"(718) 377-7900","tel":"+17183777900"},"65":{"phone":"(845) 525-5000","tel":"+18455255000"},"66":{"phone":"(845) 678-3113","tel":"+18456783113"},"68":{"phone":"(845) 268-9100","tel":"+18452689100"},"69":{"phone":"(845) 425-5363","tel":"+18454255363"},"70":{"phone":"(845) 682-0672","tel":"+18456820672"},"71":{"phone":"(845) 354-6100","tel":"+18453546100"},"72":{"phone":"(845) 362-4000","tel":"+18453624000"},"76":{"phone":"(845) 362-3712","tel":"+18453623712"},"77":{"phone":"(845) 573-3000","tel":"+18455733000"},"79":{"phone":"(845) 362-0664","tel":"+18453620664"},"80":{"phone":"(845) 495-5003","tel":"+18454955003"},"81":{"phone":"(845) 304-8838","tel":"+18453048838"},"83":{"phone":"(718) 207-1313","tel":"+17182071313"},"85":{"phone":"(718) 400-8772","tel":"+17184008772"},"86":{"phone":"(201) 818-4567","tel":"+12018184567"},"92":{"phone":"(845) 243-7727","tel":"+18452437727"},"95":{"phone":"(718) 387-0606","tel":"+17183870606"},"96":{"phone":"(845) 362-2144","tel":"+18453622144"},"97":{"phone":"(845) 499-3053","tel":"+18454993053"},"98":{"phone":"(718) 435-0124","tel":"+17184350124"},"99":{"phone":"(845) 642-7204","tel":"+18456427204"},"101":{"phone":"(845) 354-1234","tel":"+18453541234"},"102":{"phone":"(844) 534-2744","tel":"+18445342744"},"103":{"phone":"(332) 244-4050","tel":"+13322444050"},"105":{"phone":"(845) 425-4300","tel":"+18454254300"},"106":{"phone":"(845) 400-4000","tel":"+18454004000"},"108":{"phone":"(718) 840-3444","tel":"+17188403444"},"109":{"phone":"(845) 356-4455","tel":"+18453564455"},"111":{"phone":"(845) 354-2020","tel":"+18453542020"},"112":{"phone":"(845) 442-4000","tel":"+18454424000"},"113":{"phone":"(845) 354-1234","tel":"+18453541234"},"114":{"phone":"(845) 694-6141","tel":"+18456946141"},"115":{"phone":"(845) 425-1619","tel":"+18454251619"},"117":{"phone":"(845) 354-8202","tel":"+18453548202"},"122":{"phone":"(845) 625-2050","tel":"+18456252050"},"123":{"phone":"(845) 244-0661","tel":"+18452440661"},"124":{"phone":"(845) 510-5100","tel":"+18455105100"},"126":{"phone":"(845) 414-6066","tel":"+18454146066"},"128":{"phone":"(973) 371-5400","tel":"+19733715400"},"129":{"phone":"(845) 354-1115","tel":"+18453541115"},"130":{"phone":"(201) 939-7878","tel":"+12019397878"},"132":{"phone":"(845) 600-4433","tel":"+18456004433"},"133":{"phone":"(845) 671-4700","tel":"+18456714700"},"135":{"phone":"(718) 854-2818","tel":"+17188542818"},"138":{"phone":"(845) 402-8393","tel":"+18454028393"},"139":{"phone":"(845) 243-0409","tel":"+18452430409"},"140":{"phone":"(212) 753-3437","tel":"+12127533437"},"141":{"phone":"(845) 813-0800","tel":"+18458130800"},"143":{"phone":"(845) 200-3722","tel":"+18452003722"},"144":{"phone":"(845) 377-5877","tel":"+18453775877"},"145":{"phone":"(845) 356-0018","tel":"+18453560018"},"146":{"phone":"(718) 512-2000","tel":"+17185122000"},"147":{"phone":"(718) 719-2238","tel":"+17187192238"},"149":{"phone":"(845) 362-0252","tel":"+18453620252"},"150":{"phone":"(845) 368-1733","tel":"+18453681733"},"151":{"phone":"(845) 445-8877","tel":"+18454458877"},"152":{"phone":"(212) 235-1151","tel":"+12122351151"},"154":{"phone":"(845) 459-0065","tel":"+18454590065"},"157":{"phone":"(845) 364-0000","tel":"+18453640000"},"158":{"phone":"(347) 762-7623","tel":"+13477627623"},"160":{"phone":"(845) 720-9300","tel":"+18457209300"},"162":{"phone":"(212) 354-3686","tel":"+12123543686"},"163":{"phone":"(347) 675-3553","tel":"+13476753553"},"164":{"phone":"(845) 362-8881","tel":"+18453628881"},"165":{"phone":"(845) 262-0187","tel":"+18452620187"},"167":{"phone":"(212) 321-5114","tel":"+12123215114"},"171":{"phone":"(917) 793-6060","tel":"+19177936060"},"173":{"phone":"(845) 354-8083","tel":"+18453548083"},"176":{"phone":"(845) 244-9096","tel":"+18452449096"},"177":{"phone":"(845) 419-8000","tel":"+18454198000"},"179":{"phone":"(845) 354-1233","tel":"+18453541233"},"180":{"phone":"(732) 730-9877","tel":"+17327309877"},"181":{"phone":"(845) 459-0513","tel":"+18454590513"},"182":{"phone":"(845) 587-1549","tel":"+18455871549"},"184":{"phone":"(718) 782-4000","tel":"+17187824000"},"185":{"phone":"(845) 470-2220","tel":"+18454702220"},"188":{"phone":"(845) 319-3600","tel":"+18453193600"},"191":{"phone":"(845) 293-2266","tel":"+18452932266"},"192":{"phone":"(845) 422-2444","tel":"+18454222444"},"193":{"phone":"(718) 437-2500","tel":"+17184372500"},"194":{"phone":"(845) 517-0973","tel":"+18455170973"},"197":{"phone":"(845) 447-9562","tel":"+18454479562"},"198":{"phone":"(845) 501-9494","tel":"+18455019494"},"200":{"phone":"(845) 818-9666","tel":"+18458189666"},"201":{"phone":"(845) 596-9895","tel":"+18455969895","gallery":[{"src":"assets/directory/photos/201-1.jpg","cap":"Pear & Marquise Diamond Earrings"},{"src":"assets/directory/photos/201-2.jpg","cap":"Tennis Bracelet Settings"},{"src":"assets/directory/photos/201-3.jpg","cap":"Yellow & White Diamond Bracelet"},{"src":"assets/directory/photos/201-4.jpg","cap":"Sapphire & Diamond Earrings"}],"sv":"https://kosherweb.app/assets/sv/201-0-schonfeld-jewelers-monsey.jpg"}};
+        const KD_ICON_PIN = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
+    const KD_ICON_CLOCK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+    const KD_ICON_PHONE = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
+    const KD_ICON_CHECK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
     const SHARED_INBOX_KEY = 'kwSubmissionsV1';
+    const DRAFT_KEY = 'kwOnboardingDraftV1';
     const CLOSED_HOURS = [
       { day: 'Sun–Thu', open: false, start: '09:00', end: '17:00' },
       { day: 'Friday', open: false, start: '09:00', end: '17:00' },
@@ -355,24 +627,80 @@
       const s = Math.round(sec);
       return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     }
+    function fmtTime(t) {
+      if (!t) return '';
+      const parts = String(t).split(':');
+      const h = Number(parts[0]);
+      const ap = h >= 12 ? 'PM' : 'AM';
+      const hh = h % 12 === 0 ? 12 : h % 12;
+      return hh + ':' + parts[1] + ' ' + ap;
+    }
 
-    // ---------- images: read + downscale ----------
+    // ---------- inline validation ----------
+    function digitsOf(v) { return String(v || '').replace(/\D/g, ''); }
+    function isUsPhone(v) {
+      let d = digitsOf(v);
+      if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+      return d.length === 10;
+    }
+    const FIELD_DEFS = {
+      name:     { el: 'storeName', msg: 'Please enter the company / store name.', test: v => v.trim().length > 0 },
+      category: { el: 'category',  msg: 'Please choose a business category.', test: v => !!v },
+      phone:    { el: 'phone',     msg: 'Enter a valid 10-digit US phone number.', test: v => isUsPhone(v) },
+      whatsapp: { el: 'whatsapp',  msg: 'Enter a valid 10-digit US number, or leave it empty.', test: v => !v.trim() || isUsPhone(v), optional: true },
+      address:  { el: 'address',   msg: 'Please enter the street address, city and ZIP.', test: v => v.trim().length > 0 }
+    };
+    function fieldWrap(key) { return document.querySelector('.field[data-validate="' + key + '"]'); }
+    function validateField(key, mark) {
+      const def = FIELD_DEFS[key];
+      const input = document.getElementById(def.el);
+      const wrap = fieldWrap(key);
+      const ok = def.test(input.value);
+      const emptyOptional = def.optional && !input.value.trim();
+      if (mark) {
+        wrap.classList.toggle('invalid', !ok);
+        wrap.classList.toggle('valid', ok && !emptyOptional);
+        if (!ok) wrap.querySelector('.err').textContent = def.msg;
+      }
+      return ok;
+    }
+    Object.keys(FIELD_DEFS).forEach(key => {
+      const input = document.getElementById(FIELD_DEFS[key].el);
+      input.addEventListener('blur', () => validateField(key, true));
+      input.addEventListener('change', () => validateField(key, true));
+      input.addEventListener('input', () => {
+        const wrap = fieldWrap(key);
+        if (wrap.classList.contains('invalid') || wrap.classList.contains('valid')) validateField(key, true);
+      });
+    });
+    function validateAll() {
+      let firstBad = null;
+      Object.keys(FIELD_DEFS).forEach(key => {
+        if (!validateField(key, true) && !firstBad) firstBad = document.getElementById(FIELD_DEFS[key].el);
+      });
+      return firstBad;
+    }
+
+    // ---------- images: read + downscale (FileReader — no blob URLs) ----------
     function readImage(file, maxDim, mime) {
       return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          let w = img.naturalWidth, h = img.naturalHeight;
-          const scale = Math.min(1, maxDim / Math.max(w, h));
-          w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
-          const c = document.createElement('canvas');
-          c.width = w; c.height = h;
-          c.getContext('2d').drawImage(img, 0, 0, w, h);
-          URL.revokeObjectURL(url);
-          resolve(c.toDataURL(mime || 'image/jpeg', 0.85));
+        const fr = new FileReader();
+        fr.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.naturalWidth, h = img.naturalHeight;
+            const scale = Math.min(1, maxDim / Math.max(w, h));
+            w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL(mime || 'image/jpeg', 0.85));
+          };
+          img.onerror = () => reject(new Error('Could not read that image'));
+          img.src = fr.result;
         };
-        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that image')); };
-        img.src = url;
+        fr.onerror = () => reject(new Error('Could not read that image'));
+        fr.readAsDataURL(file);
       });
     }
 
@@ -430,11 +758,13 @@
     document.getElementById('photoInput').addEventListener('change', async e => {
       const files = Array.from(e.target.files || []);
       e.target.value = '';
+      let added = 0, failed = 0;
       for (const f of files) {
-        try { state.photos.push(await readImage(f, 900, 'image/jpeg')); }
-        catch (err) { showToast('One image could not be read'); }
+        try { state.photos.push(await readImage(f, 900, 'image/jpeg')); added++; }
+        catch (err) { failed++; }
       }
-      if (files.length) { renderPhotos(); showToast(files.length + (files.length > 1 ? ' photos' : ' photo') + ' added'); }
+      if (added) { renderPhotos(); showToast(added + (added > 1 ? ' photos' : ' photo') + ' added'); }
+      else if (failed) { showToast('Could not read ' + (failed > 1 ? 'those images' : 'that image')); }
     });
 
     // ---------- video / audio report: 2-minute check ----------
@@ -472,9 +802,6 @@
     reportBox.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mediaInput.click(); } });
     mediaInput.addEventListener('change', e => { const f = e.target.files[0]; if (f) probeMediaFile(f); });
 
-    // Exposed for the preview's own verification of the duration check.
-    window.kwOnboarding = { applyMediaDuration, state, fmtDur };
-
     // ---------- form values ----------
     function formValues() {
       return {
@@ -492,30 +819,46 @@
       };
     }
 
-    // ---------- Save to Device ----------
+    // ---------- Save to Device (persists the form on this device) ----------
     document.getElementById('saveBtn').addEventListener('click', () => {
-      const data = formValues();
-      data.savedAt = new Date().toISOString();
-      data.note = 'Saved from the KosherWeb Store Onboarding form (preview). The video/audio report file itself is not embedded — only its name and length.';
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'store-onboarding.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      showToast('Saved to this device');
+      try {
+        const data = formValues();
+        data.savedAt = new Date().toISOString();
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+        showToast('Saved on this device');
+      } catch (err) { showToast('Could not save on this device'); }
     });
+    function restoreDraft() {
+      if (rec) return; // a directory pre-fill wins over a saved draft
+      let data = null;
+      try { data = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { data = null; }
+      if (!data) return;
+      document.getElementById('storeName').value = data.name || '';
+      document.getElementById('category').value = data.category || '';
+      document.getElementById('phone').value = data.phone || '';
+      document.getElementById('whatsapp').value = data.whatsapp || '';
+      document.getElementById('address').value = data.address || '';
+      document.getElementById('description').value = data.description || '';
+      if (data.logo) setLogo({ kind: data.logoSource || 'upload', src: data.logo });
+      if (Array.isArray(data.photos) && data.photos.length) { state.photos = data.photos.slice(); renderPhotos(); }
+      if (data.media) {
+        document.getElementById('reportTitle').textContent = data.media.name;
+        document.getElementById('reportChip').textContent = '◷ saved on this device — please re-attach the file to send it';
+      }
+      showToast('Your saved form was restored from this device');
+    }
 
-    // ---------- Submit (for review — never straight to live) ----------
+    // ---------- Submit: validate -> spinner -> saved in the review inbox ----------
+    let submittedEntry = null;
     document.getElementById('submitBtn').addEventListener('click', () => {
-      const v = formValues();
-      if (!v.name) {
-        document.getElementById('storeName').focus();
-        showToast('Please enter the company / store name');
+      const firstBad = validateAll();
+      if (firstBad) {
+        firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => firstBad.focus({ preventScroll: true }), 350);
+        showToast('Please fix the highlighted fields');
         return;
       }
+      const v = formValues();
       const changes = [];
       if (rec) changes.push('Profile update via the Store Onboarding form (directory #' + bizId + ')');
       if (v.category) changes.push('Category: ' + v.category);
@@ -546,20 +889,205 @@
           photos: [...state.photos]
         };
       }
-      try {
-        const raw = localStorage.getItem(SHARED_INBOX_KEY);
-        const arr = raw ? JSON.parse(raw) : [];
-        (Array.isArray(arr) ? arr : []).push(entry);
-        localStorage.setItem(SHARED_INBOX_KEY, JSON.stringify(Array.isArray(arr) ? arr : [entry]));
-      } catch (err) {
-        showToast('Could not save the submission in this browser');
-        return;
-      }
-      const notice = document.getElementById('successNotice');
-      notice.style.display = 'block';
-      notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showToast('Submitted for review');
+      submittedEntry = entry;
+
+      document.getElementById('btnRow').style.display = 'none';
+      document.getElementById('savingState').style.display = 'block';
+      setTimeout(() => {
+        try {
+          const raw = localStorage.getItem(SHARED_INBOX_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          const arr = Array.isArray(parsed) ? parsed : [];
+          arr.push(entry);
+          localStorage.setItem(SHARED_INBOX_KEY, JSON.stringify(arr));
+        } catch (err) {
+          document.getElementById('savingState').style.display = 'none';
+          document.getElementById('btnRow').style.display = 'flex';
+          showToast('Could not save the submission in this browser');
+          return;
+        }
+        document.getElementById('savingState').style.display = 'none';
+        const cc = document.getElementById('confirmCard');
+        cc.style.display = 'block';
+        cc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 900);
     });
+
+    // ---------- live look (the public directory presentation) ----------
+    const LL_TILE_COLORS = ["#4285F4", "#EA4335", "#34A853", "#E37400", "#7B1FA2", "#00838F", "#5F6368", "#1A73E8"];
+    const LL_DAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const LL_DAY_IDX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 };
+    function llDirInitials(name) {
+      const words = String(name || '').match(/[A-Za-z]+/g) || [];
+      if (!words.length) return String(name || '?').charAt(0).toUpperCase();
+      return words.slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('');
+    }
+    function llDirColor(name) {
+      let h = 0; const s = String(name || '');
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return LL_TILE_COLORS[h % LL_TILE_COLORS.length];
+    }
+    function llExpandLabel(label) {
+      if (label === 'Shabbos') return [6];
+      const norm = String(label || '').replace(/–/g, '-');
+      if (norm.indexOf('-') >= 0) {
+        const parts = norm.split('-');
+        const a = LL_DAY_IDX[parts[0]], b = LL_DAY_IDX[parts[1]];
+        const out = [];
+        if (a != null && b != null) for (let d = a; d <= b; d++) out.push(d);
+        return out;
+      }
+      const v = LL_DAY_IDX[norm];
+      return v == null ? [] : [v];
+    }
+    function llHoursLines(hours) {
+      const byDay = {};
+      (hours || []).forEach(row => { llExpandLabel(row.day).forEach(d => { byDay[d] = row; }); });
+      const lines = [];
+      for (let d = 0; d < 7; d++) {
+        const row = byDay[d];
+        if (!row) continue;
+        if (row.open) lines.push(LL_DAY_FULL[d] + ': ' + fmtTime(row.start) + ' - ' + fmtTime(row.end));
+        else if (d !== 6) lines.push(LL_DAY_FULL[d] + ': Closed');
+      }
+      return lines;
+    }
+    let llCarIdx = 0, llCarTimer = null;
+    function llCarStop() { if (llCarTimer) { clearInterval(llCarTimer); llCarTimer = null; } }
+    function llCarGo(i) {
+      const track = document.getElementById('ll-carousel-track');
+      if (!track) return;
+      const n = track.children.length;
+      llCarIdx = ((i % n) + n) % n;
+      track.style.transform = 'translateX(-' + (llCarIdx * 100) + '%)';
+      document.querySelectorAll('[data-ll-dot]').forEach((d, di) => d.classList.toggle('active', di === llCarIdx));
+      const cap = document.getElementById('ll-carousel-cap');
+      const meta = LIVE_META[bizId] || {};
+      if (cap && meta.gallery && meta.gallery[llCarIdx]) cap.textContent = meta.gallery[llCarIdx].cap || '';
+    }
+    function llCarInit() {
+      llCarStop();
+      const track = document.getElementById('ll-carousel-track');
+      if (!track || track.children.length < 2) return;
+      document.querySelectorAll('[data-ll-dot]').forEach(d => d.addEventListener('click', () => { llCarGo(Number(d.getAttribute('data-ll-dot'))); llCarAuto(); }));
+      const vp = document.getElementById('ll-carousel-viewport');
+      if (vp) vp.addEventListener('click', () => { llCarGo(llCarIdx + 1); llCarAuto(); });
+      llCarAuto();
+    }
+    function llCarAuto() { llCarStop(); llCarTimer = setInterval(() => llCarGo(llCarIdx + 1), 3500); }
+
+    function liveRecord() {
+      if (rec) {
+        const meta = LIVE_META[bizId] || {};
+        return {
+          isNew: false,
+          name: rec.name || '',
+          address: rec.address || '',
+          website: rec.website || '',
+          logo: rec.logo || null,
+          note: rec.note || null,
+          hours: rec.hours || [],
+          photos: rec.photos || [],
+          phone: meta.phone || '',
+          tel: meta.tel || '',
+          gallery: meta.gallery || null,
+          sv: meta.sv || null
+        };
+      }
+      const v = formValues();
+      const d = digitsOf(v.phone);
+      return {
+        isNew: true,
+        name: v.name,
+        address: v.address,
+        website: '',
+        logo: v.logo,
+        note: null,
+        hours: [],
+        photos: [...state.photos],
+        phone: v.phone,
+        tel: d ? '+1' + (d.length === 11 ? d.slice(1) : d) : '',
+        gallery: null,
+        sv: null
+      };
+    }
+    function renderLiveLook() {
+      const r = liveRecord();
+      const tile = r.logo
+        ? '<div class="dir-tile dir-tile-logo"><img src="' + escHtml(r.logo) + '" alt="' + escHtml(r.name) + '"' + (String(r.logo).endsWith('.svg') ? ' class="logo-svg"' : '') + ' /></div>'
+        : '<div class="dir-tile" style="background: ' + llDirColor(r.name) + '">' + escHtml(llDirInitials(r.name)) + '</div>';
+      let galleryHtml = '';
+      if (r.gallery && r.gallery.length) {
+        const slides = r.gallery.map(g => '<div class="kd-carousel-slide"><img src="' + escHtml(g.src) + '" alt="' + escHtml(g.cap || '') + '" decoding="async" /></div>').join('');
+        const dots = r.gallery.map((g, i) => '<button type="button" class="kd-carousel-dot' + (i === 0 ? ' active' : '') + '" data-ll-dot="' + i + '" aria-label="Photo ' + (i + 1) + ' of ' + r.gallery.length + '"></button>').join('');
+        galleryHtml = '<div class="kd-carousel" id="ll-carousel"><div class="kd-carousel-viewport" id="ll-carousel-viewport"><div class="kd-carousel-track" id="ll-carousel-track">' + slides + '</div></div><div class="kd-carousel-cap" id="ll-carousel-cap">' + escHtml(r.gallery[0].cap || '') + '</div><div class="kd-carousel-dots">' + dots + '</div></div>';
+      }
+      const lines = llHoursLines(r.hours);
+      const metaRows = [];
+      if (r.address) metaRows.push('<div class="kd-line">' + KD_ICON_PIN + '<span>' + escHtml(r.address) + '</span></div>');
+      if (lines.length) metaRows.push('<div class="kd-line">' + KD_ICON_CLOCK + '<div class="kd-hours">' + lines.map(escHtml).join('<br>') + '</div></div>');
+      const mapsHref = r.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.address) : '';
+      let media = '';
+      if (r.gallery && r.gallery.length) {
+        if (r.sv) media = '<div class="kd-sv"><div class="kd-sv-stage"><img class="kd-sv-img" src="' + escHtml(r.sv) + '" alt="Street View of ' + escHtml(r.address) + '" /></div><div class="kd-sv-cap">From Google Maps Street View</div></div>';
+      } else if (r.photos && r.photos.length) {
+        media = r.photos.length === 1
+          ? '<div class="kd-photos-1"><img src="' + escHtml(r.photos[0]) + '" alt="" /></div>'
+          : '<div class="kd-photos">' + r.photos.map(p => '<img src="' + escHtml(p) + '" alt="" />').join('') + '</div>';
+      }
+      const banner = r.isNew
+        ? '<div class="ll-preview-banner"><strong>Preview of your listing</strong> — this is how your store will look on KosherWeb once the owner approves your submission. It is <strong>not live yet</strong>.</div>'
+        : '';
+      document.getElementById('liveLookSlot').innerHTML = banner +
+      '<div class="kd-card">' +
+        '<div class="kd-head">' +
+          '<div class="kd-head-left">' + tile +
+            '<div style="min-width:0">' +
+              '<div class="kd-name">' + escHtml(r.name) + '</div>' +
+              '<div class="kd-verified">' + KD_ICON_CHECK + ' Verified Local Business</div>' +
+            '</div>' +
+          '</div>' +
+          (r.website ? '<a class="dir-slot dir-slot-web" href="' + escHtml(r.website) + '" target="_blank" rel="noopener">Website ↗</a>' : '') +
+        '</div>' +
+        galleryHtml +
+        (metaRows.length ? '<div class="kd-meta">' + metaRows.join('') + '</div>' : '') +
+        '<div class="kd-actions">' +
+          (r.phone ? '<button type="button" class="kd-btn" id="llCallBtn" aria-expanded="false">' + KD_ICON_PHONE + ' Call</button>' : '') +
+          (r.address ? '<a class="kd-btn" href="' + mapsHref + '" target="_blank" rel="noopener">' + KD_ICON_PIN + ' Directions</a>' : '') +
+        '</div>' +
+        (r.phone ? '<div id="llDrawer" class="kd-drawer" style="display:none;">' +
+          '<div><strong>Direct Line:</strong> <a class="kd-phone" href="tel:' + escHtml(r.tel || r.phone) + '">' + escHtml(r.phone) + '</a></div>' +
+          (r.address ? '<div class="kd-addr">' + escHtml(r.address) + '</div>' : '') +
+        '</div>' : '') +
+        (r.note ? '<div class="kd-note">' + escHtml(r.note) + '</div>' : '') +
+        media +
+      '</div>';
+      const callBtn = document.getElementById('llCallBtn');
+      if (callBtn) callBtn.addEventListener('click', () => {
+        const drawer = document.getElementById('llDrawer');
+        const willOpen = drawer.style.display === 'none';
+        drawer.style.display = willOpen ? 'block' : 'none';
+        callBtn.setAttribute('aria-expanded', String(willOpen));
+      });
+      llCarInit();
+    }
+    function openLiveLook() {
+      renderLiveLook();
+      const ov = document.getElementById('liveLook');
+      ov.style.display = 'block';
+      ov.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLiveLook() {
+      llCarStop();
+      document.getElementById('liveLook').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+    document.getElementById('seeLiveBtn').addEventListener('click', openLiveLook);
+    document.getElementById('liveLookBack').addEventListener('click', closeLiveLook);
+
+    // Exposed for the preview's own verification.
+    window.kwOnboarding = { applyMediaDuration, state, fmtDur, validateField, validateAll, openLiveLook };
 
     // ---------- pre-fill from the directory (?id=) ----------
     if (rec) {
@@ -574,9 +1102,11 @@
         document.getElementById('logoExistingBtn').style.display = '';
         setLogo({ kind: 'existing', src: rec.logo });
       }
+      ['name', 'category', 'address'].forEach(k => validateField(k, true));
     }
     renderLogo();
     renderPhotos();
+    restoreDraft();
   </script>
 </body>
 </html>
