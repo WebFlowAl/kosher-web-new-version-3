@@ -45,11 +45,16 @@
       position: fixed; inset: 0; z-index: 0;
       pointer-events: none;
     }
+    /* The stage zone is the free area to the RIGHT of the form card:
+       the card ends at x=495 (80px margin + 415px width), so the frame
+       spans from there to the viewport's right edge, full height, and
+       each slide centres the art inside that zone. (Owner, Dec 30 22:56:
+       the icons — specially the pinwheel — should be a little more
+       centred, and not so close to the card.) */
     .stage-frame {
       position: absolute;
-      left: 43.8%; top: 56%;
-      width: min(480px, 42vw); height: min(600px, 76vh);
-      transform: translateY(-50%);
+      left: 495px; right: 0; top: 0; bottom: 0;
+      width: auto; height: auto;
     }
     .stage-slide {
       position: absolute; inset: 0;
@@ -59,14 +64,12 @@
     }
     .stage-slide.on { opacity: 1; transform: scale(1); }
     .stage-slide img {
-      max-width: 100%; max-height: 100%;
+      /* Art capped at ~62% of the zone on each axis (whichever binds):
+         centred, with a clear gap to the card and to the viewport edges
+         at every width. Never upscaled past its natural size. */
+      max-width: 62%; max-height: 62%;
       width: auto; height: auto;
       filter: drop-shadow(0 26px 22px rgba(24, 44, 78, 0.28));
-    }
-    @media (max-width: 1151px) and (min-width: 821px) {
-      /* narrower than the reference composition: anchor right so the art
-         can never slide under the card */
-      .stage-frame { left: auto; right: 1.5%; width: min(430px, calc(100vw - 570px)); }
     }
     .page { position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: flex-start; }
     .card {
@@ -425,7 +428,7 @@
     @media (max-width: 820px) {
       body { display: flex; flex-direction: column; }
       .stage { position: relative; inset: auto; flex: 0 0 auto; height: 290px; order: 0; }
-      .stage-frame { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(250px, 68vw); height: 270px; }
+      .stage-frame { left: 50%; top: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); width: min(250px, 68vw); height: 270px; }
       .page { order: 1; min-height: 0; }
       .card { width: auto; margin: 18px 12px 30px; padding: 22px 18px 20px; }
       h1 { font-size: 20px; white-space: normal; }
