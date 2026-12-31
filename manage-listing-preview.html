@@ -1515,6 +1515,32 @@
     let inbox = [];
     let inboxSeq = 0;
 
+    // ---- Shared submissions inbox (preview) ----
+    // The Store Onboarding form (store-onboarding-preview.html) saves its
+    // submissions to localStorage under this key, in the same entry shape
+    // used here, so they arrive in this Owner Access inbox. Acting on one
+    // (Approve / Send back) removes it from the store as well.
+    const SHARED_INBOX_KEY = 'kwSubmissionsV1';
+    function loadSharedInbox() {
+      try {
+        const raw = localStorage.getItem(SHARED_INBOX_KEY);
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return;
+        arr.forEach(e => { if (e && e.id != null && !inbox.some(x => x.id === e.id)) inbox.push(e); });
+      } catch (err) { /* storage unavailable — inbox just starts empty */ }
+    }
+    function dropSharedInbox(id) {
+      try {
+        const raw = localStorage.getItem(SHARED_INBOX_KEY);
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return;
+        localStorage.setItem(SHARED_INBOX_KEY, JSON.stringify(arr.filter(e => !e || e.id !== id)));
+      } catch (err) { /* ignore */ }
+    }
+    loadSharedInbox();
+
     function escHtml(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     }
@@ -1579,6 +1605,7 @@
     function actOnSubmission(id, action) {
       const entry = inbox.find(s => s.id === id);
       inbox = inbox.filter(s => s.id !== id);
+      dropSharedInbox(id);
 
       // Preview loop: approving a NEW business adds it to the All Listings
       // list in this browser, with the next number and a ready page that
