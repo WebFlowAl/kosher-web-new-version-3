@@ -63,7 +63,9 @@
       width: auto; height: auto;
       filter: drop-shadow(0 26px 22px rgba(24, 44, 78, 0.28));
     }
-    @media (max-width: 1240px) and (min-width: 821px) {
+    @media (max-width: 1151px) and (min-width: 821px) {
+      /* narrower than the reference composition: anchor right so the art
+         can never slide under the card */
       .stage-frame { left: auto; right: 1.5%; width: min(430px, calc(100vw - 570px)); }
     }
     .page { position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: flex-start; }
