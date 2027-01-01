@@ -11,12 +11,13 @@
   --bg-canvas:#FFFFFF; --surface-card:#FFFFFF; --surface-subtle:#F8F9FA; --surface-pill:#F1F3F4;
   --border-hairline:#E8EAED; --text-primary:#1F1F1F; --text-secondary:#5F6368; --text-muted:#9AA0A6; --text-time:#70757A;
   --ch-email:#D32F2F; --ch-email-hover:#B71C1C; --ch-email-active:#9D1414; --ch-email-border:#FCE8E6; --ch-email-glow:rgba(211,47,47,.14);
-  --shadow-email:0 2px 8px rgba(211,47,47,.08),0 1px 2px rgba(211,47,47,.04);
+  --shadow-email:0 4px 20px rgba(211,47,47,.10),0 1px 3px rgba(211,47,47,.05);
   --ch-wa:#128C7E; --ch-wa-accent:#25D366; --ch-wa-hover:#075E54; --ch-wa-border:#E8F5E9; --ch-wa-glow:rgba(37,211,102,.16);
-  --shadow-wa:0 2px 8px rgba(37,211,102,.08),0 1px 2px rgba(18,140,126,.04);
+  --shadow-wa:0 4px 20px rgba(37,211,102,.12),0 1px 3px rgba(18,140,126,.05);
   --ch-sms:#1A73E8; --ch-sms-hover:#1557B0; --ch-sms-border:#E8F0FE; --ch-sms-glow:rgba(26,115,232,.16);
-  --shadow-sms:0 2px 8px rgba(26,115,232,.08),0 1px 2px rgba(26,115,232,.04);
+  --shadow-sms:0 4px 20px rgba(26,115,232,.10),0 1px 3px rgba(26,115,232,.05);
   --active-color:var(--ch-email); --active-border:var(--ch-email-border); --active-glow:var(--ch-email-glow);
+  --sgc:#D32F2F; --sgb:#F2C1BE; --sgg:rgba(211,47,47,.13);
   --ease-emphasized:cubic-bezier(.2,0,0,1); --ease-standard:cubic-bezier(.4,0,.2,1); --ease-spring:cubic-bezier(.34,1.56,.64,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -73,11 +74,16 @@ svg{display:block}
 .tb-brand{display:flex;align-items:center;gap:10px;font-size:16.5px;font-weight:700;white-space:nowrap}
 .tb-brand .mark{width:34px;height:34px;border-radius:11px;background:var(--ch-sms);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:700;box-shadow:var(--shadow-sms)}
 .tb-title-sub{font-size:11px;color:var(--text-secondary);font-weight:500}
-.searchpill{flex:1;max-width:560px;height:44px;margin:0 auto;background:var(--surface-pill);border-radius:28px;display:flex;align-items:center;gap:10px;padding:0 16px;color:var(--text-secondary);transition:box-shadow .15s ease,background .15s ease}
-.searchpill:focus-within{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.18)}
-.searchpill input{flex:1;border:none;outline:none;background:transparent;font-size:14px;color:var(--text-primary);font-family:inherit;min-width:0}
+/* search pill — white, hairline, with channel glow reaction */
+.searchpill{flex:1;max-width:620px;height:44px;margin:0 auto;background:#fff;border:1px solid var(--border-hairline);border-radius:28px;display:flex;align-items:center;gap:10px;padding:0 16px;color:var(--text-secondary);position:relative;transition:box-shadow .3s ease,border-color .3s ease}
+.searchpill:focus-within{box-shadow:0 1px 6px rgba(32,33,36,.16)}
+.searchpill.glow-on{border-color:var(--sgb);box-shadow:0 2px 16px var(--sgg)}
+.sg-ring{position:absolute;inset:-1px;border-radius:29px;padding:1.6px;background:linear-gradient(90deg,transparent 41%,var(--sgc) 50%,transparent 59%);background-repeat:no-repeat;background-position:center center;background-size:6% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;opacity:0;pointer-events:none}
+.searchpill.pulsing .sg-ring{opacity:1;animation:sgExpand .68s var(--ease-emphasized) forwards}
+@keyframes sgExpand{0%{background-size:6% 100%;opacity:0}18%{opacity:1}100%{background-size:240% 100%;opacity:.85}}
+.searchpill input{flex:1;border:none;outline:none;background:transparent;font-size:14px;color:var(--text-primary);font-family:inherit;min-width:0;position:relative;z-index:1}
 .searchpill input::placeholder{color:var(--text-secondary)}
-.clear-x{width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:var(--text-secondary);flex-shrink:0}
+.clear-x{width:26px;height:26px;border-radius:50%;display:none;place-items:center;color:var(--text-secondary);flex-shrink:0;position:relative;z-index:1}
 .clear-x:hover{background:#E8EAED}
 .searchpill.hasq .clear-x{display:grid}
 .tb-actions{display:flex;align-items:center;gap:6px}
@@ -122,13 +128,25 @@ svg{display:block}
 
 /* ---------- Thread pane ---------- */
 #pane{flex:1;display:flex;flex-direction:column;min-width:0;background:#fff;position:relative}
-#threadHead{height:60px;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--surface-pill)}
+#threadHead{min-height:64px;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:6px 22px;border-bottom:1px solid var(--surface-pill)}
 #backBtn{display:none}
-.th-avatar{width:40px;height:40px;border-radius:50%;background:#fff;border:1.5px solid var(--border-hairline);display:grid;place-items:center;font-size:13px;font-weight:700;color:#3C4043;flex-shrink:0}
+.th-avatar{width:42px;height:42px;border-radius:50%;background:#fff;border:1.5px solid var(--border-hairline);display:grid;place-items:center;font-size:13.5px;font-weight:700;color:#3C4043;flex-shrink:0}
+.th-avatar[data-last="email"]{box-shadow:0 0 0 1.5px var(--ch-email),0 3px 10px rgba(211,47,47,.14)}
+.th-avatar[data-last="whatsapp"]{box-shadow:0 0 0 1.5px var(--ch-wa-accent),0 3px 10px rgba(37,211,102,.14)}
+.th-avatar[data-last="sms"]{box-shadow:0 0 0 1.5px var(--ch-sms),0 3px 10px rgba(26,115,232,.14)}
 .th-meta{flex:1;min-width:0}
 .th-name{font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .th-sub{font-size:12.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.th-actions{display:flex;gap:2px}
+.th-actions{display:flex;gap:8px}
+.th-actions .icon-btn{width:38px;height:38px;border:1px solid var(--border-hairline);background:#fff;color:var(--text-secondary)}
+.th-actions .icon-btn:hover{background:var(--surface-subtle);border-color:#D2D5D9}
+@media (min-width:768px){
+  .th-meta{display:flex;align-items:baseline;gap:9px}
+  .th-name{font-size:16px;font-weight:700}
+  .th-sub{font-size:13.5px}
+  .th-sub::before{content:"•  "}
+  .th-org{display:none}
+}
 #chips{flex-shrink:0;display:none;gap:8px;padding:10px 24px 2px;overflow-x:auto;scrollbar-width:none}
 #chips::-webkit-scrollbar{display:none}
 #chips.on{display:flex}
@@ -139,40 +157,46 @@ svg{display:block}
 .chip.sel[data-f="whatsapp"]{background:var(--ch-wa-border);border-color:#B9DFC0}
 .chip.sel[data-f="sms"]{background:var(--ch-sms-border);border-color:#B9CFF5}
 .chip.sel[data-f="all"],.chip.sel[data-f="unread"]{background:var(--surface-pill);border-color:#D2D5D9}
-#unifiedStrip{flex-shrink:0;padding:10px 24px 0;display:none}
+#unifiedStrip{flex-shrink:0;padding:12px 30px 0;display:none}
 #unifiedStrip.on{display:block}
 .uni-pill{display:inline-flex;align-items:center;gap:8px;background:var(--surface-subtle);border:1px solid var(--surface-pill);color:var(--text-secondary);font-size:12.5px;font-weight:500;padding:6px 12px;border-radius:999px}
 .uni-pill .dot{width:7px;height:7px;border-radius:50%}
 .uni-break{display:inline-flex;align-items:center;gap:8px}
 .uni-break .dot{margin-left:6px}
 .uni-break .dot:first-child{margin-left:2px}
-#msgs{flex:1;overflow-y:auto;padding:16px 24px 20px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+/* thread — hidden real scrollbar + pictured page-scroll indicator line */
+#msgs{flex:1;overflow-y:auto;padding:22px 30px 24px;display:flex;flex-direction:column;gap:24px;overscroll-behavior:contain;scrollbar-width:none}
+#msgs::-webkit-scrollbar{display:none}
 #msgs .spacer{flex:1}
-.msg-row{display:flex;align-items:flex-end;gap:8px;max-width:70%;animation:arrive .25s var(--ease-emphasized)}
+.scroll-line{position:absolute;right:13px;top:190px;width:3.5px;height:190px;border-radius:99px;background:#E2E4E7;z-index:5;pointer-events:none}
+.msg-row{display:flex;max-width:72%;animation:arrive .25s var(--ease-emphasized)}
 @keyframes arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.msg-row.out{align-self:flex-end;flex-direction:row-reverse}
-.msg-row.same-ch{margin-top:-10px}
-.msg-card{background:#fff;border:1px solid var(--border-hairline);border-radius:16px;padding:12px 16px;font-size:14px;line-height:1.45;min-width:180px}
-.msg-row.in .msg-card{border-bottom-left-radius:4px}
-.msg-row.out .msg-card{border-bottom-right-radius:4px}
-.msg-card.email{border-color:var(--ch-email-border);box-shadow:var(--shadow-email)}
-.msg-card.whatsapp{border-color:var(--ch-wa-border);box-shadow:var(--shadow-wa)}
-.msg-card.sms{border-color:var(--ch-sms-border);box-shadow:var(--shadow-sms)}
-.msg-card.fresh{outline:1px solid currentColor;outline-offset:1px}
-.card-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:5px}
-.ch-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
-.ch-label.email{color:var(--ch-email)} .ch-label.whatsapp{color:var(--ch-wa)} .ch-label.sms{color:var(--ch-sms)}
-.ch-label .ic-sm{width:14px;height:14px}
-.msg-subject{font-weight:600;font-size:13.5px;margin-bottom:3px}
-.msg-text{word-wrap:break-word;unicode-bidi:isolate}
-.msg-foot{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:6px}
-.msg-time{font-size:11px;color:var(--text-time)}
-.ticks{font-size:11px;color:var(--ch-sms);letter-spacing:-2px;font-weight:700}
+.msg-row.in{align-self:flex-start;padding-right:18px}
+.msg-row.out{align-self:flex-end;padding-left:18px}
+.msg-row.same-ch{margin-top:-16px}
+.msg-card{position:relative;background:#fff;border:1px solid var(--border-hairline);border-radius:20px;padding:18px 22px;font-size:14.5px;line-height:1.5;min-width:190px}
+.msg-card.email{border-color:#F9DEDC;box-shadow:var(--shadow-email)}
+.msg-card.whatsapp{border-color:#D3F0D9;box-shadow:var(--shadow-wa)}
+.msg-card.sms{border-color:#D3E0FA;box-shadow:var(--shadow-sms)}
+.msg-subject{font-weight:700;font-size:14.5px;margin-bottom:6px}
+.msg-text{white-space:pre-line;word-wrap:break-word;unicode-bidi:isolate}
+.msg-text.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.chev-row{display:none;align-items:center;justify-content:center;gap:9px;margin-top:11px;color:#C4C7CC;cursor:pointer;padding:2px 0}
+.chev-row.show{display:flex}
+.chev-row .dash{width:26px;border-top:1.5px dashed #D9DBDE}
+.chev-row svg{width:14px;height:14px;fill:currentColor;transition:transform .22s var(--ease-standard)}
+.chev-row.open svg{transform:rotate(180deg)}
+.msg-foot{display:flex;justify-content:flex-end;margin-top:8px}
 .notsent{font-size:10.5px;font-weight:600;color:#B06000;background:#FEF7E0;border-radius:6px;padding:2px 7px}
-.quick-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--border-hairline);background:#fff;display:grid;place-items:center;flex-shrink:0;color:var(--text-secondary);transition:transform .12s ease,box-shadow .15s ease,opacity .15s ease;opacity:.75}
-.quick-btn:hover{opacity:1;transform:scale(1.1)}
-.quick-btn.email{color:var(--ch-email)} .quick-btn.whatsapp{color:var(--ch-wa)} .quick-btn.sms{color:var(--ch-sms)}
-.quick-btn .ic-sm{width:14px;height:14px}
+/* circular channel icon, halfway outside the card edge — no text label */
+.ch-icon{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.10);transition:transform .13s var(--ease-spring),box-shadow .15s ease;padding:0}
+.ch-icon svg{width:15px;height:15px;fill:currentColor}
+.msg-row.in .ch-icon{right:-15px}
+.msg-row.out .ch-icon{left:-15px}
+.ch-icon.email{border:1.5px solid #F3C2BE;color:var(--ch-email)}
+.ch-icon.whatsapp{border:1.5px solid #A9DFB4;color:var(--ch-wa)}
+.ch-icon.sms{border:1.5px solid #AECBFA;color:var(--ch-sms)}
+.ch-icon:hover{transform:translateY(-50%) scale(1.14);box-shadow:0 3px 12px rgba(0,0,0,.14)}
 #zeroState{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center}
 #zeroState.on{display:flex}
 #zeroState .z-title{font-size:16px;font-weight:600}
@@ -180,25 +204,45 @@ svg{display:block}
 .clear-pill{height:36px;padding:0 18px;border-radius:999px;background:var(--surface-pill);font-size:13.5px;font-weight:600}
 .clear-pill:hover{background:#E8EAED}
 
-/* ---------- Composer ---------- */
-#composerWrap{flex-shrink:0;padding:10px 24px calc(14px + env(safe-area-inset-bottom));position:relative;background:#fff}
+/* ---------- Composer (picture box) ---------- */
+#composerWrap{flex-shrink:0;padding:6px 30px calc(16px + env(safe-area-inset-bottom));position:relative;background:#fff}
 #slideHint{display:none;margin:0 auto 8px;width:fit-content;background:#fff;border:1px solid var(--border-hairline);box-shadow:0 2px 8px rgba(0,0,0,.07);color:var(--text-secondary);font-size:12px;padding:6px 14px;border-radius:999px;align-items:center;gap:6px}
 #slideHint.on{display:flex}
-#composerBar{display:flex;align-items:flex-end;gap:8px;background:#fff;border:1.5px solid var(--active-border);border-radius:24px;box-shadow:0 0 0 3px var(--active-glow);padding:6px 6px 6px 8px;transition:border-color .18s var(--ease-standard),box-shadow .18s var(--ease-standard)}
-#composerBar.multi{border-radius:20px}
-.attach-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--text-secondary);flex-shrink:0}
-.attach-btn:hover{background:var(--surface-subtle)}
-#composerInput{flex:1;border:none;outline:none;resize:none;background:transparent;font-family:inherit;font-size:15px;line-height:1.45;color:var(--text-primary);max-height:140px;min-height:40px;padding:10px 4px;caret-color:var(--active-color)}
+#switcherFloat{display:flex;justify-content:center;margin:2px 0 10px}
+.switcher{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--border-hairline);border-radius:999px;padding:3px;box-shadow:0 3px 12px rgba(0,0,0,.07)}
+.seg-btn{display:flex;align-items:center;gap:7px;padding:6px 15px;border-radius:999px;font-size:13.5px;font-weight:500;transition:background .18s ease,transform .12s var(--ease-spring);white-space:nowrap}
+.seg-btn svg{width:15px;height:15px;fill:currentColor}
+.seg-btn[data-ch="email"]{color:var(--ch-email)}
+.seg-btn[data-ch="whatsapp"]{color:var(--ch-wa)}
+.seg-btn[data-ch="sms"]{color:var(--ch-sms)}
+.seg-btn.on{font-weight:700}
+.seg-btn.on[data-ch="email"]{background:var(--ch-email-border)}
+.seg-btn.on[data-ch="whatsapp"]{background:var(--ch-wa-border)}
+.seg-btn.on[data-ch="sms"]{background:var(--ch-sms-border)}
+.seg-btn:active{transform:scale(.95)}
+#composerBox{background:#fff;border:1.5px solid var(--active-border);border-radius:22px;box-shadow:0 0 0 3px var(--active-glow),0 8px 26px var(--active-glow);padding:12px 14px 9px;transition:border-color .18s var(--ease-standard),box-shadow .18s var(--ease-standard)}
+#composerBox.spring{animation:springPop .3s var(--ease-spring)}
+@keyframes springPop{0%{transform:scale(.996)}45%{transform:scale(1.006)}100%{transform:scale(1)}}
+#composerInput{width:100%;border:none;outline:none;resize:none;background:transparent;font-family:inherit;font-size:15px;line-height:1.45;color:var(--text-primary);max-height:140px;min-height:26px;padding:2px 4px;caret-color:var(--active-color)}
 #composerInput::placeholder{color:var(--active-color);opacity:.85;font-weight:400;transition:color .18s var(--ease-standard)}
-.send-wrap{position:relative;flex-shrink:0}
+.box-row{display:flex;align-items:center;gap:4px;margin-top:8px}
+.box-icons{display:flex;align-items:center;gap:2px;flex-shrink:0}
+.box-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#5F6368;transition:background .15s ease}
+.box-ic:hover{background:var(--surface-subtle)}
+.box-ic svg{width:21px;height:21px;fill:none}
+.box-ic svg.clip{fill:currentColor}
+.a-ic{font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:3px;line-height:1}
+.box-switch{flex:1;display:none;justify-content:center}
+.send-wrap{position:relative;flex-shrink:0;margin-left:auto}
 #sendBtn{width:40px;height:40px;border-radius:50%;background:var(--active-color);color:#fff;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;transition:background .18s var(--ease-standard),transform .12s var(--ease-spring)}
 #sendBtn:hover{filter:brightness(.92)}
 #sendBtn:active{transform:scale(.93)}
 #sendBtn.sending svg{animation:spin .7s linear infinite}
 #dock{position:absolute;bottom:52px;right:-4px;transform:translateY(12px) scale(.92);transform-origin:bottom right;width:150px;background:rgba(255,255,255,.98);border:1px solid var(--border-hairline);border-radius:28px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:8px;z-index:100;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .22s var(--ease-spring)}
 #dock.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
-.dock-item{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:999px;transition:transform .12s ease,opacity .12s ease,box-shadow .12s ease}
+.dock-item{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:999px;transition:transform .12s ease,opacity .12s ease,box-shadow .12s ease;cursor:pointer}
 .dock-item .dc{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.dock-item .dc svg{width:19px;height:19px;fill:currentColor}
 .dock-item[data-ch="whatsapp"] .dc{background:var(--ch-wa-accent)}
 .dock-item[data-ch="sms"] .dc{background:var(--ch-sms)}
 .dock-item[data-ch="email"] .dc{background:var(--ch-email)}
@@ -223,12 +267,13 @@ svg{display:block}
   .avatar-item{width:44px;height:44px}
   .avatar-item .ini{font-size:13px}
   .th-name{font-size:14.5px}
-  #msgs{font-size:14px}
+  #msgs{padding:20px 22px 22px}
+  #composerWrap{padding:6px 22px calc(14px + env(safe-area-inset-bottom))}
 }
 
 /* ---------- Mobile ---------- */
 @media (max-width:767px){
-  .tb-brand .tb-words{display:none}
+  .tb-brand{display:none}
   .me-chip{display:none}
   #topbar{gap:8px;padding:0 100px 0 10px;height:52px}
   .searchpill{height:40px}
@@ -242,27 +287,40 @@ svg{display:block}
   .avatar-item[data-last="whatsapp"] .ini{box-shadow:0 0 0 1px var(--ch-wa-accent),0 4px 12px rgba(37,211,102,.16)}
   .avatar-item[data-last="sms"] .ini{box-shadow:0 0 0 1px var(--ch-sms),0 4px 12px rgba(26,115,232,.16)}
   .avatar-item.active{border-color:transparent;border-bottom:1px solid var(--surface-pill);background:#F8F9FA}
-  .avatar-item .unread-badge{position:static;border:none;margin-left:auto}
-  .avatar-item .unread-badge{order:3}
+  .avatar-item .unread-badge{position:static;border:none;margin-left:auto;order:3}
   .cmeta{display:flex;flex-direction:column;min-width:0;flex:1}
   .cmeta .cn{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cmeta .cs{font-size:12.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rail-foot{display:none}
-  #pane{position:fixed;inset:0;z-index:200;transform:translateX(100%);transition:transform .32s var(--ease-emphasized);padding-top:0}
+  #pane{position:fixed;left:0;right:0;bottom:0;top:52px;z-index:200;transform:translateX(100%);transition:transform .32s var(--ease-emphasized)}
   body.thread-open #pane{transform:translateX(0)}
   #backBtn{display:grid}
-  #threadHead{padding:0 96px 0 12px;height:56px}
+  #threadHead{padding:6px 12px;min-height:56px}
   .uni-break{display:none}
   #unifiedStrip{padding:10px 14px 0}
-  #msgs{padding:14px 14px 16px}
+  #msgs{padding:16px 16px 18px;gap:20px}
   .msg-row{max-width:88%}
-  #composerWrap{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+  .msg-row.same-ch{margin-top:-12px}
+  .scroll-line{right:8px;top:180px;height:150px}
+  #composerWrap{padding:6px 10px calc(10px + env(safe-area-inset-bottom))}
+  #composerBox{padding:12px 10px 9px}
+  #switcherFloat{display:none}
+  .box-switch{display:flex;min-width:0}
+  .box-switch .switcher{max-width:100%}
+  .seg-btn{padding:5px 6px;font-size:11.5px;gap:4px}
+  .seg-btn svg{width:14px;height:14px}
+  .box-ic{width:30px;height:34px}
+  .box-ic svg{width:18px;height:18px}
+  .a-ic{font-size:15px}
   #mobileNav{display:flex;position:fixed;left:0;right:0;bottom:0;height:56px;background:#fff;border-top:1px solid var(--border-hairline);z-index:150}
   body.thread-open #mobileNav{display:none}
   #mobileNav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:500;color:var(--text-secondary)}
   #mobileNav button.on{color:var(--ch-sms)}
   #gestureHint{display:none}
   #toast{top:60px}
+}
+@media (max-width:380px){
+  .seg-btn{padding:5px 7px;font-size:11.5px;gap:4px}
 }
 </style>
 </head>
@@ -352,6 +410,7 @@ svg{display:block}
       </div>
     </div>
     <div class="searchpill" id="searchPill">
+      <span class="sg-ring" aria-hidden="true"></span>
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
       <input id="searchInput" type="text" placeholder="Search messages..." aria-label="Search messages" autocomplete="off" />
       <button class="clear-x" id="clearSearch" aria-label="Clear search"><svg class="ic-sm" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
@@ -380,15 +439,14 @@ svg{display:block}
     <main id="pane">
       <div id="threadHead">
         <button class="icon-btn" id="backBtn" aria-label="Back to contacts"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
-        <div class="th-avatar" id="thAvatar">LS</div>
+        <div class="th-avatar" id="thAvatar" data-last="sms">LS</div>
         <div class="th-meta">
           <div class="th-name" id="thName">Lazer Schonfeld</div>
-          <div class="th-sub" id="thSub">(845) 828-7740 · Schonfeld Jewelers</div>
+          <div class="th-sub" id="thSub">(845) 828-7740</div>
         </div>
         <div class="th-actions">
           <button class="icon-btn" id="thCall" aria-label="Call contact"><svg class="ic" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.4 11.4 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.57 1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg></button>
-          <button class="icon-btn" id="thWa" aria-label="Reply via WhatsApp" style="color:var(--ch-wa)"><svg class="ic" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg></button>
-          <button class="icon-btn" id="thMail" aria-label="Reply via Email" style="color:var(--ch-email)"><svg class="ic" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></button>
+          <button class="icon-btn" id="thMail" aria-label="Reply via Email"><svg class="ic" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></button>
         </div>
       </div>
 
@@ -403,6 +461,7 @@ svg{display:block}
       <div id="unifiedStrip"><span class="uni-pill" id="uniPill"></span></div>
 
       <section id="msgs" aria-label="Conversation"></section>
+      <div class="scroll-line" aria-hidden="true"></div>
 
       <div id="zeroState">
         <div class="z-title">No matching conversations</div>
@@ -412,16 +471,36 @@ svg{display:block}
 
       <div id="composerWrap">
         <div id="slideHint"><svg class="ic-sm" viewBox="0 0 24 24" style="color:var(--text-muted)"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14l-6-6z"/></svg>Slide up to change channel</div>
-        <div id="composerBar">
-          <button class="attach-btn" id="attachBtn" aria-label="Attach a file"><svg class="ic" viewBox="0 0 24 24"><path d="M16.5 6v11.5a4 4 0 0 1-8 0V5.5a5.5 5.5 0 0 1 11 0V16a3.5 3.5 0 0 1-7 0V6.5h2V16a1.5 1.5 0 0 0 3 0V5.5a3.5 3.5 0 0 0-7 0v12a2 2 0 0 0 4 0V6h2z" transform="rotate(0 12 12)"/></svg></button>
+        <div id="switcherFloat">
+          <div class="switcher" role="tablist" aria-label="Send channel">
+            <button class="seg-btn on" data-ch="email" role="tab" aria-selected="true"></button>
+            <button class="seg-btn" data-ch="whatsapp" role="tab" aria-selected="false"></button>
+            <button class="seg-btn" data-ch="sms" role="tab" aria-selected="false"></button>
+          </div>
+        </div>
+        <div id="composerBox">
           <textarea id="composerInput" rows="1" dir="auto" aria-label="Message text" placeholder="Type an email reply..."></textarea>
-          <div class="send-wrap">
-            <div id="dock" role="menu" aria-label="Choose send channel">
-              <div class="dock-item" data-ch="whatsapp" role="menuitem" aria-pressed="false"><span class="dc"><svg class="ic" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg></span><span class="dl">WhatsApp</span></div>
-              <div class="dock-item" data-ch="sms" role="menuitem" aria-pressed="false"><span class="dc"><svg class="ic" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg></span><span class="dl">SMS Text</span></div>
-              <div class="dock-item" data-ch="email" role="menuitem" aria-pressed="false"><span class="dc"><svg class="ic" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span><span class="dl">Email</span></div>
+          <div class="box-row">
+            <div class="box-icons">
+              <button class="box-ic" id="attachBtn" aria-label="Attach a file"><svg class="clip" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 6v11.5a4 4 0 0 1-8 0V5.5a5.5 5.5 0 0 1 11 0V16a3.5 3.5 0 0 1-7 0V6.5h2V16a1.5 1.5 0 0 0 3 0V5.5a3.5 3.5 0 0 0-7 0v12a2 2 0 0 0 4 0V6h2z"/></svg></button>
+              <button class="box-ic" id="emojiBtn" aria-label="Insert emoji"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><circle cx="8.7" cy="9.9" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.3" cy="9.9" r="1.15" fill="currentColor" stroke="none"/><path d="M8 14.1c1.1 1.4 2.5 2.1 4 2.1s2.9-.7 4-2.1"/></svg></button>
+              <button class="box-ic" id="formatBtn" aria-label="Text formatting"><span class="a-ic">A</span></button>
             </div>
-            <button id="sendBtn" aria-label="Send message — hold and slide up to switch channel"><svg class="ic" viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+            <div class="box-switch">
+              <div class="switcher" role="tablist" aria-label="Send channel">
+                <button class="seg-btn on" data-ch="email" role="tab" aria-selected="true"></button>
+                <button class="seg-btn" data-ch="whatsapp" role="tab" aria-selected="false"></button>
+                <button class="seg-btn" data-ch="sms" role="tab" aria-selected="false"></button>
+              </div>
+            </div>
+            <div class="send-wrap">
+              <div id="dock" role="menu" aria-label="Choose send channel">
+                <div class="dock-item" data-ch="whatsapp" role="menuitem" aria-pressed="false"><span class="dc"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span class="dl">WhatsApp</span></div>
+                <div class="dock-item" data-ch="sms" role="menuitem" aria-pressed="false"><span class="dc"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/><circle cx="7.6" cy="10" r="1.35" fill="#1A73E8"/><circle cx="12" cy="10" r="1.35" fill="#1A73E8"/><circle cx="16.4" cy="10" r="1.35" fill="#1A73E8"/></svg></span><span class="dl">SMS Text</span></div>
+                <div class="dock-item" data-ch="email" role="menuitem" aria-pressed="false"><span class="dc"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span><span class="dl">Email</span></div>
+              </div>
+              <button id="sendBtn" aria-label="Send message — hold and slide up to switch channel"><svg class="ic" viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+            </div>
           </div>
         </div>
         <div id="gestureHint">Tap the arrow to send · Hold &amp; slide up to switch Email / SMS / WhatsApp</div>
@@ -444,45 +523,54 @@ svg{display:block}
 "use strict";
 /* ================= Data (SAMPLE — preview only) ================= */
 const CH = {
-  email:   {label:"Email",    color:"#D32F2F", border:"#FCE8E6", glow:"rgba(211,47,47,0.16)", placeholder:"Type an email reply..."},
-  whatsapp:{label:"WhatsApp", color:"#128C7E", border:"#E8F5E9", glow:"rgba(37,211,102,0.20)", placeholder:"Type a WhatsApp reply..."},
-  sms:     {label:"SMS",      color:"#1A73E8", border:"#E8F0FE", glow:"rgba(26,115,232,0.16)", placeholder:"Type an SMS reply..."}
+  email:   {label:"Email",    color:"#D32F2F", border:"#FCE8E6", glow:"rgba(211,47,47,0.16)", placeholder:"Type an email reply...",    glowSoft:"rgba(211,47,47,0.13)", sgBorder:"#F2C1BE"},
+  whatsapp:{label:"WhatsApp", color:"#128C7E", border:"#E8F5E9", glow:"rgba(37,211,102,0.20)", placeholder:"Type a WhatsApp reply...", glowSoft:"rgba(37,211,102,0.14)", sgBorder:"#B9DFC0"},
+  sms:     {label:"SMS",      color:"#1A73E8", border:"#E8F0FE", glow:"rgba(26,115,232,0.16)", placeholder:"Type an SMS reply...",     glowSoft:"rgba(26,115,232,0.13)", sgBorder:"#B9CFF5"}
 };
 const GLYPH = {
   email:'<svg class="ic-sm" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>',
-  whatsapp:'<svg class="ic-sm" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>',
-  sms:'<svg class="ic-sm" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>'
+  whatsapp:'<svg class="ic-sm" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>',
+  sms:'<svg class="ic-sm" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/><circle cx="7.6" cy="10" r="1.35" fill="#FFFFFF"/><circle cx="12" cy="10" r="1.35" fill="#FFFFFF"/><circle cx="16.4" cy="10" r="1.35" fill="#FFFFFF"/></svg>'
 };
 const CONTACTS = [
   { id:"lazer", name:"Lazer Schonfeld", initials:"LS", org:"Schonfeld Jewelers", phone:"(845) 828-7740", phoneDigits:"8458287740",
     email:"lazer@schonfeldjewelers.com", lastChannel:"sms", replyChannel:"email",
-    unread:{email:1, whatsapp:1, sms:0},
+    unread:{email:2, whatsapp:1, sms:0},
     messages:[
-      {ch:"email", dir:"in", time:"4:06 PM", subject:"New ad for Schonfeld Jewelers", text:"Hi, attached is the new ad for Schonfeld Jewelers. Please review the Gemstone & Diamonds creative.", unread:true},
-      {ch:"whatsapp", dir:"in", time:"4:18 PM", text:"Let me know when the ad is live on the site.", unread:true},
-      {ch:"sms", dir:"out", time:"4:26 PM", text:"Got it, looks great. Putting it on the schedule now. Thanks."}
-    ]},
-  { id:"chezky", name:"Chezky Stern", initials:"CS", org:"Stern Display Co.", phone:"(845) 555-0117", phoneDigits:"8455550117",
-    email:"", lastChannel:"whatsapp", replyChannel:"email",
-    unread:{email:2, whatsapp:0, sms:0},
-    messages:[
-      {ch:"email", dir:"in", time:"3:41 PM", subject:"Chanukah display photos", text:"Sending over the photos from the display — use whichever ones fit the page.", unread:true},
-      {ch:"email", dir:"in", time:"3:47 PM", text:"Also, the price list I sent yesterday is the newest one.", unread:true},
-      {ch:"whatsapp", dir:"out", time:"3:52 PM", text:"Perfect, I got them. I'll put the best ones up today."}
+      {ch:"email", dir:"in", time:"4:06 PM", subject:"New Ad - Gemstone & Diamonds", text:"Hi,\n\nAttached is the new Schonfeld Jewelers ad for the newsletter. Please review the creative assets and confirm pricing specs before it goes to print. The Gemstone & Diamonds creative is on the second page — check the stone photos, the headline size, and that the carat weights read clearly on a phone. If the price points need changing, send me the updated list today.", unread:true},
+      {ch:"whatsapp", dir:"in", time:"4:18 PM", text:"Hi, can you confirm receipt of the gemstone ad? Let me know if format is good.", unread:true},
+      {ch:"sms", dir:"out", time:"4:26 PM", text:"Got it, downloading now. Looks great!"}
     ]},
   { id:"eli", name:"Eli B.", initials:"EB", org:"", phone:"(845) 555-0194", phoneDigits:"8455550194",
     email:"", lastChannel:"sms", replyChannel:"whatsapp",
-    unread:{email:0, whatsapp:1, sms:0},
+    unread:{email:0, whatsapp:0, sms:1},
     messages:[
-      {ch:"whatsapp", dir:"in", time:"2:40 PM", text:"Are we still on for the evening walkthrough at 7?", unread:true},
-      {ch:"sms", dir:"out", time:"2:45 PM", text:"Yes, heading up from Brooklyn shortly."}
+      {ch:"whatsapp", dir:"in", time:"2:40 PM", text:"Are we still on for the evening walkthrough at 7?"},
+      {ch:"sms", dir:"out", time:"2:45 PM", text:"Yes, heading up from Brooklyn shortly."},
+      {ch:"sms", dir:"in", time:"2:52 PM", text:"Running about five minutes late — see you soon.", unread:true}
     ]},
   { id:"yossi", name:"Yossi S.", initials:"YS", org:"", phone:"(718) 555-0142", phoneDigits:"7185550142",
     email:"", lastChannel:"email", replyChannel:"sms",
-    unread:{email:0, whatsapp:0, sms:1},
+    unread:{email:5, whatsapp:0, sms:0},
     messages:[
-      {ch:"sms", dir:"in", time:"Yesterday", text:"Thanks for sending the updated link!", unread:true},
-      {ch:"email", dir:"out", time:"Yesterday", subject:"Re: Confirmation", text:"All set on our end. Let me know if you need any tweaks."}
+      {ch:"sms", dir:"in", time:"Yesterday", text:"Thanks for sending the updated link!"},
+      {ch:"email", dir:"out", time:"Yesterday", subject:"Re: Confirmation", text:"All set on our end. Let me know if you need any tweaks."},
+      {ch:"email", dir:"in", time:"9:12 AM", subject:"Updated hours", text:"Next week we close early on Friday — 1 PM. The week after is back to regular hours.", unread:true}
+    ]},
+  { id:"chezky", name:"Chezky Stern", initials:"CS", org:"Stern Display Co.", phone:"(845) 555-0117", phoneDigits:"8455550117",
+    email:"", lastChannel:"whatsapp", replyChannel:"email",
+    unread:{email:0, whatsapp:0, sms:0},
+    messages:[
+      {ch:"email", dir:"in", time:"3:41 PM", subject:"Chanukah display photos", text:"Sending over the photos from the display — use whichever ones fit the page."},
+      {ch:"email", dir:"in", time:"3:47 PM", text:"Also, the price list I sent yesterday is the newest one."},
+      {ch:"whatsapp", dir:"out", time:"3:52 PM", text:"Perfect, I got them. I'll put the best ones up today."}
+    ]},
+  { id:"hershy", name:"Hershy K.", initials:"HM", org:"", phone:"(845) 555-0163", phoneDigits:"8455550163",
+    email:"", lastChannel:"email", replyChannel:"whatsapp",
+    unread:{email:0, whatsapp:0, sms:0},
+    messages:[
+      {ch:"whatsapp", dir:"in", time:"11:05 AM", text:"The showcase lights are ready for pickup whenever you are."},
+      {ch:"email", dir:"out", time:"11:20 AM", subject:"Re: Showcase lights", text:"Great — I'll stop by tomorrow morning. Thanks!"}
     ]}
 ];
 const totalUnread = c => c.unread.email + c.unread.whatsapp + c.unread.sms;
@@ -502,8 +590,8 @@ let readTimer = null;
 const $ = s => document.querySelector(s);
 const msgsEl = $("#msgs"), avatarList = $("#avatarList"), peekEl = $("#peek"),
       inputEl = $("#composerInput"), sendBtn = $("#sendBtn"), dockEl = $("#dock"),
-      barEl = $("#composerBar"), searchEl = $("#searchInput"), chipsEl = $("#chips"),
-      zeroEl = $("#zeroState"), toastEl = $("#toast");
+      boxEl = $("#composerBox"), pillEl = $("#searchPill"), searchEl = $("#searchInput"),
+      chipsEl = $("#chips"), zeroEl = $("#zeroState"), toastEl = $("#toast");
 const contact = id => CONTACTS.find(c=>c.id===id);
 const isMobile = () => window.matchMedia("(max-width: 767px)").matches;
 
@@ -513,22 +601,71 @@ function toast(msg, ms){
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>toastEl.classList.remove("on"), ms||3200);
 }
 
-/* ================= Channel / composer ================= */
-function setChannel(ch, focus){
+/* ================= Subtle click sound (WebAudio, gesture-only) ================= */
+let AC = null;
+function tick(freq){
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    AC = AC || new Ctx();
+    if (AC.state === "suspended") AC.resume();
+    const t = AC.currentTime;
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = "sine"; o.frequency.value = freq || 1750;
+    g.gain.setValueAtTime(0.05, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t + 0.06);
+  }catch(e){}
+}
+
+/* ================= Search glow reaction ================= */
+let sgTimer = null;
+function pulseSearchGlow(){
+  pillEl.classList.remove("pulsing");
+  void pillEl.offsetWidth;
+  pillEl.classList.add("pulsing");
+  clearTimeout(sgTimer);
+  sgTimer = setTimeout(()=>pillEl.classList.remove("pulsing"), 720);
+}
+
+/* ================= Channel / composer / switchers ================= */
+function setChannel(ch, focus, opts){
+  opts = opts || {};
+  const changed = ch !== activeChannel;
   activeChannel = ch;
   const m = CH[ch], r = document.documentElement.style;
   r.setProperty("--active-color", m.color);
   r.setProperty("--active-border", m.border);
   r.setProperty("--active-glow", m.glow);
+  r.setProperty("--sgc", m.color);
+  r.setProperty("--sgb", m.sgBorder);
+  r.setProperty("--sgg", m.glowSoft);
+  pillEl.classList.add("glow-on");
   inputEl.placeholder = m.placeholder;
   document.querySelectorAll(".dock-item").forEach(d=>{
     d.classList.toggle("hl", d.dataset.ch===ch);
     d.classList.toggle("dim", d.dataset.ch!==ch);
     d.setAttribute("aria-pressed", d.dataset.ch===ch ? "true":"false");
   });
+  document.querySelectorAll(".seg-btn").forEach(b=>{
+    b.classList.toggle("on", b.dataset.ch===ch);
+    b.setAttribute("aria-selected", b.dataset.ch===ch ? "true":"false");
+  });
+  if (opts.pulse) pulseSearchGlow();
+  if (opts.sound && changed) tick(ch==="whatsapp" ? 1560 : ch==="sms" ? 1660 : 1750);
+  if (opts.spring){
+    boxEl.classList.remove("spring"); void boxEl.offsetWidth; boxEl.classList.add("spring");
+  }
   saveDraft();
   if (focus) inputEl.focus({preventScroll:true});
 }
+/* segmented switcher labels */
+document.querySelectorAll(".seg-btn").forEach(b=>{
+  b.innerHTML = GLYPH[b.dataset.ch] + "<span>" + CH[b.dataset.ch].label + "</span>";
+  b.setAttribute("aria-label", "Send via " + CH[b.dataset.ch].label);
+  b.addEventListener("click", ()=>setChannel(b.dataset.ch, true, {pulse:true, sound:true, spring:true}));
+});
 function draftKey(id){ return "kw_draft_" + id; }
 function saveDraft(){
   const t = inputEl.value;
@@ -545,7 +682,6 @@ function loadDraft(id){
 function autoGrow(){
   inputEl.style.height = "auto";
   inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + "px";
-  barEl.classList.toggle("multi", inputEl.scrollHeight > 52);
 }
 inputEl.addEventListener("input", ()=>{ autoGrow(); saveDraft(); });
 inputEl.addEventListener("keydown", e=>{
@@ -610,16 +746,18 @@ function showPeek(anchor, c){
   let top = r.top + r.height/2 - ph/2;
   top = Math.max(8, Math.min(top, window.innerHeight - ph - 8));
   peekEl.style.left = left + "px"; peekEl.style.top = top + "px";
-  peekEl.style.visibility = ""; 
+  peekEl.style.visibility = "";
 }
 function hidePeek(){ peekEl.classList.remove("on"); }
 
 /* ================= Thread ================= */
+const expandedSet = new Set();
 function renderThread(freshLast){
   const c = contact(activeId);
-  $("#thAvatar").textContent = c.initials;
+  const av = $("#thAvatar");
+  av.textContent = c.initials; av.dataset.last = c.lastChannel;
   $("#thName").textContent = c.name;
-  $("#thSub").textContent = c.phone + (c.org ? " · " + c.org : "");
+  $("#thSub").innerHTML = c.phone + (c.org ? '<span class="th-org"> · ' + c.org + '</span>' : '');
   const chans = contactChannels(c);
   const strip = $("#unifiedStrip");
   if (chans.length >= 2){
@@ -634,29 +772,55 @@ function renderThread(freshLast){
     if (activeFilter==="unread" && !m.unread && m.dir==="in") { prevCh = m.ch; return; }
     const row = document.createElement("div");
     row.className = "msg-row " + (m.dir==="out" ? "out":"in") + (prevCh===m.ch ? " same-ch":"");
-    const isFresh = freshLast && i===c.messages.length-1;
-    let foot = '<div class="msg-foot">';
-    if (m.preview) foot += '<span class="notsent">Preview — not sent</span>';
-    foot += '<span class="msg-time">'+m.time+'</span>';
-    if (m.dir==="out" && !m.preview) foot += '<span class="ticks" aria-label="Delivered">✓✓</span>';
-    foot += '</div>';
-    const card = '<div class="msg-card '+m.ch+(isFresh?' fresh':'')+'"'+(isFresh?' style="color:'+CH[m.ch].color+'"':'')+'>' +
-      '<div class="card-top"><span class="ch-label '+m.ch+'">'+GLYPH[m.ch]+CH[m.ch].label+'</span></div>' +
-      (m.subject ? '<div class="msg-subject" style="color:var(--text-primary)">'+m.subject+'</div>' : '') +
-      '<div class="msg-text" dir="auto" style="color:var(--text-primary)">'+m.text.replace(/</g,"&lt;")+'</div>' + foot + '</div>';
-    if (m.dir==="in"){
-      row.innerHTML = card + '<button class="quick-btn '+m.ch+'" data-reply-channel="'+m.ch+'" aria-label="Reply via '+CH[m.ch].label+'">'+GLYPH[m.ch]+'</button>';
-    } else row.innerHTML = card;
+    const key = c.id + ":" + i;
+    const card = '<div class="msg-card '+m.ch+'" data-mkey="'+key+'">' +
+      (m.subject ? '<div class="msg-subject">'+m.subject.replace(/</g,"&lt;")+'</div>' : '') +
+      '<div class="msg-text" dir="auto">'+m.text.replace(/</g,"&lt;")+'</div>' +
+      '<div class="chev-row" role="button" aria-label="Expand message"><span class="dash"></span><svg viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg><span class="dash"></span></div>' +
+      (m.preview ? '<div class="msg-foot"><span class="notsent">Preview — not sent</span></div>' : '') +
+      '<button class="ch-icon '+m.ch+'" data-reply-channel="'+m.ch+'" aria-label="Reply via '+CH[m.ch].label+'">'+GLYPH[m.ch]+'</button>' +
+      '</div>';
+    row.innerHTML = card;
     msgsEl.appendChild(row);
     prevCh = m.ch;
   });
-  requestAnimationFrame(()=>{ msgsEl.scrollTop = msgsEl.scrollHeight; });
+  requestAnimationFrame(()=>{ msgsEl.scrollTop = msgsEl.scrollHeight; applyClamps(); });
 }
+/* 5-line cap: measure each card's text; clamp + show chevron only when it overflows 5 lines */
+function applyClamps(){
+  msgsEl.querySelectorAll(".msg-card").forEach(card=>{
+    const t = card.querySelector(".msg-text"); if (!t) return;
+    const chev = card.querySelector(".chev-row");
+    t.classList.remove("clamp");
+    const lh = parseFloat(getComputedStyle(t).lineHeight) || 21.75;
+    const full = t.scrollHeight;
+    const isLong = full > lh * 5 + 4;
+    card.dataset.long = isLong ? "1" : "";
+    if (isLong){
+      chev.classList.add("show");
+      const open = expandedSet.has(card.dataset.mkey);
+      chev.classList.toggle("open", open);
+      if (!open) t.classList.add("clamp");
+    } else {
+      chev.classList.remove("show","open");
+    }
+  });
+}
+let rszTimer = null;
+window.addEventListener("resize", ()=>{ clearTimeout(rszTimer); rszTimer = setTimeout(applyClamps, 160); });
 msgsEl.addEventListener("click", e=>{
   const q = e.target.closest("[data-reply-channel]");
-  if (!q) return;
-  setChannel(q.dataset.replyChannel, true);
-  msgsEl.scrollTop = msgsEl.scrollHeight;
+  if (q){
+    setChannel(q.dataset.replyChannel, true, {pulse:true, sound:true, spring:true});
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+    return;
+  }
+  const card = e.target.closest(".msg-card");
+  if (card && card.dataset.long === "1"){
+    const key = card.dataset.mkey;
+    if (expandedSet.has(key)) expandedSet.delete(key); else expandedSet.add(key);
+    applyClamps();
+  }
 });
 
 /* ================= Open contact ================= */
@@ -688,7 +852,7 @@ chipsEl.addEventListener("click", e=>{
 });
 function onSearch(){
   searchQ = searchEl.value.trim();
-  $("#searchPill").classList.toggle("hasq", !!searchQ);
+  pillEl.classList.toggle("hasq", !!searchQ);
   chipsEl.classList.toggle("on", !!searchQ || activeFilter!=="all");
   renderRail();
 }
@@ -697,7 +861,7 @@ $("#clearSearch").addEventListener("click", ()=>{ searchEl.value=""; onSearch();
 $("#clearFilter").addEventListener("click", ()=>{
   searchEl.value=""; searchQ=""; activeFilter="all";
   document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("sel", x.dataset.f==="all"));
-  chipsEl.classList.remove("on"); $("#searchPill").classList.remove("hasq");
+  chipsEl.classList.remove("on"); pillEl.classList.remove("hasq");
   renderRail(); renderThread(false);
 });
 
@@ -720,7 +884,7 @@ function sendMessage(){
 }
 
 /* ================= Long-press slide-up dock (§15/§25) ================= */
-let holdTimer = null, holding = false, startY = 0, startX = 0, pendingCh = null, ptrId = null;
+let holdTimer = null, holding = false, startY = 0, startX = 0, pendingCh = null, ptrId = null, lastX = null;
 function dockHighlight(ch){
   document.querySelectorAll(".dock-item").forEach(d=>{
     d.classList.toggle("hl", d.dataset.ch===ch);
@@ -738,10 +902,11 @@ function closeDock(){ dockEl.classList.remove("open"); $("#slideHint").classList
 sendBtn.addEventListener("pointerdown", e=>{
   ptrId = e.pointerId;
   try{ sendBtn.setPointerCapture(ptrId); }catch(err){}
-  startY = e.clientY; startX = e.clientX; pendingCh = activeChannel;
+  startY = e.clientY; startX = e.clientX; lastX = e.clientX; pendingCh = activeChannel;
   holdTimer = setTimeout(openDock, 200);
 });
 sendBtn.addEventListener("pointermove", e=>{
+  lastX = e.clientX;
   if (!holding) return;
   const dy = startY - e.clientY;
   const next = dy >= 109 ? "whatsapp" : dy >= 53 ? "sms" : "email";
@@ -754,20 +919,18 @@ function endGesture(commit){
   clearTimeout(holdTimer);
   if (holding){
     if (commit){
-      const dx = Math.abs((lastX||startX) - startX);
-      if (dx <= 110) setChannel(pendingCh, true);
+      const dx = Math.abs((lastX==null ? startX : lastX) - startX);
+      if (dx <= 110) setChannel(pendingCh, true, {pulse:true, sound:true, spring:true});
     }
     closeDock();
   } else if (commit) sendMessage();
   holding = false;
 }
-let lastX = null;
-sendBtn.addEventListener("pointermove", e=>{ lastX = e.clientX; });
 sendBtn.addEventListener("pointerup", ()=>endGesture(true));
 sendBtn.addEventListener("pointercancel", ()=>endGesture(false));
 dockEl.addEventListener("click", e=>{
   const it = e.target.closest(".dock-item"); if (!it) return;
-  setChannel(it.dataset.ch, true); closeDock();
+  setChannel(it.dataset.ch, true, {pulse:true, sound:true, spring:true}); closeDock();
 });
 
 /* ================= Header / rail actions ================= */
@@ -778,9 +941,10 @@ $("#railRefresh").addEventListener("click", function(){
 });
 $("#railPlus").addEventListener("click", ()=>toast("New conversations open here once the channels are connected — preview only for now."));
 $("#attachBtn").addEventListener("click", ()=>toast("Attachments open with the live channels — not in this preview."));
+$("#emojiBtn").addEventListener("click", ()=>toast("Emoji arrives with the live channels — not in this preview."));
+$("#formatBtn").addEventListener("click", ()=>toast("Formatting arrives with the live channels — not in this preview."));
 $("#thCall").addEventListener("click", ()=>toast("Calling arrives with the live wiring — preview only."));
-$("#thWa").addEventListener("click", ()=>setChannel("whatsapp", true));
-$("#thMail").addEventListener("click", ()=>setChannel("email", true));
+$("#thMail").addEventListener("click", ()=>setChannel("email", true, {pulse:true, sound:true, spring:true}));
 $("#setupBtn").addEventListener("click", showSignin);
 $("#mnContacts").addEventListener("click", function(){ setMn(this); document.body.classList.remove("thread-open"); });
 $("#mnMessages").addEventListener("click", function(){ setMn(this); document.body.classList.add("thread-open"); });
